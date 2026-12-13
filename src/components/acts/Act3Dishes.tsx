@@ -174,7 +174,7 @@ export function Act3Dishes() {
                     alt={dish.image.alt}
                     loading="lazy"
                     decoding="async"
-                    className="h-auto w-full mix-blend-multiply [--ink:420%] [mask-image:url(/assets/ink-blot.png)] [mask-position:50%_52%] [mask-repeat:no-repeat] [mask-size:var(--ink)]"
+                    className="h-auto w-full mix-blend-multiply ink-reveal"
                   />
                 </figure>
 

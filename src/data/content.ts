@@ -20,6 +20,8 @@ export type StoryContent = {
   paragraphs: [string, string]
   /** Ornement vertical (DA « marges de manuscrit ») : 湖南 = Hunan. Pas dans le copywriting, à valider avec le client. */
   margin: string
+  /** Mot du premier paragraphe mis en vermillon (mise en forme, pas de texte ajouté). */
+  accent: string
   image: { src: string; width: number; height: number; alt: string }
 }
 
@@ -31,6 +33,7 @@ export const story: StoryContent = {
     'Une table de cœur, où chaque plat arrive fumant au centre, prêt à être partagé.',
   ],
   margin: '湖南',
+  accent: 'réveiller',
   // alt descriptif (accessibilité), pas un texte marketing
   image: {
     src: '/assets/piments-hunan.webp',

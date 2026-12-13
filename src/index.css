@@ -40,3 +40,12 @@
   55% { transform: scaleY(1); transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; }
 }
+
+/* Révélation à l'encre : GSAP anime --ink (0% -> 420%). Par défaut l'image est entière (reduced motion, sans JS). */
+@utility ink-reveal {
+  --ink: 420%;
+  mask-image: url(/assets/ink-blot.png);
+  mask-position: 50% 52%;
+  mask-repeat: no-repeat;
+  mask-size: var(--ink);
+}
