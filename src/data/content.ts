@@ -177,3 +177,50 @@ export const secretMenu: SecretMenuContent = {
     },
   ],
 }
+
+export type InvitationContent = {
+  eyebrow: string
+  title: string
+  text: string
+  /** Libellés repris des intitulés de champs du copywriting (« Adresse », « Horaires »). */
+  addressLabel: string
+  address: { street: string; city: string }
+  hoursLabel: string
+  // TODO(client) : horaires « à confirmer avec Jing & Chen »
+  hours: { days: string; slots: string }
+  primaryCta: { label: string; href: string }
+  secondaryCta: { label: string; href: string }
+  closing: string
+  teapot: Illustration
+  map: Illustration
+}
+
+export const invitation: InvitationContent = {
+  eyebrow: 'Nous trouver',
+  title: 'Poussez la porte du 43 Quai Richelieu',
+  text: 'À deux pas du Pont de Pierre, face à la Garonne. Le thé est déjà chaud.',
+  addressLabel: 'Adresse',
+  address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
+  hoursLabel: 'Horaires',
+  hours: { days: 'Du mardi au dimanche', slots: '12h00 – 14h30 / 19h00 – 22h30' },
+  // TODO(client) : même lien de réservation que la nav (TheFork, téléphone, formulaire…)
+  primaryCta: { label: 'Réserver une table', href: nav.reserveHref },
+  secondaryCta: {
+    label: "Voir l'itinéraire",
+    href: 'https://www.google.com/maps/dir/?api=1&destination=43+Quai+Richelieu%2C+33000+Bordeaux',
+  },
+  closing: "L'Hirondelle · Cuisine du Hunan à Bordeaux",
+  // alt descriptifs (accessibilité), pas du texte marketing
+  teapot: {
+    src: '/assets/theiere.webp',
+    width: 1000,
+    height: 990,
+    alt: 'Aquarelle : théière en terre cuite et deux tasses de thé fumantes en porcelaine bleue',
+  },
+  map: {
+    src: '/assets/plan-bordeaux.webp',
+    width: 1800,
+    height: 1163,
+    alt: 'Plan aquarelle du quartier : la Garonne, le Pont de Pierre et, en rouge, le restaurant sur le Quai Richelieu',
+  },
+}
