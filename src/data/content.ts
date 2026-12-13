@@ -76,7 +76,7 @@ export const dishes: DishesContent = {
       tag: 'Plat signature',
       description:
         "Littéralement « Un bol de parfum ». Un grand classique du Hunan où les saveurs sautées au wok s'équilibrent entre chaleur franche et arômes profonds.",
-      image: { src: '/assets/yi-wan-xiang.webp', width: 1103, height: 1400, alt: 'Aquarelle du Yi Wan Xiang' },
+      image: { src: '/assets/yi-wan-xiang.webp', width: 1097, height: 1400, alt: 'Aquarelle du Yi Wan Xiang' },
     },
     {
       name: 'Marmite de poisson aux quatre piments',
@@ -94,7 +94,7 @@ export const dishes: DishesContent = {
       tag: 'Tradition familiale',
       description:
         'Tranches de porc confites et fondantes, longuement cuites à la vapeur sur un lit de légumes moutarde séchés et parfumés.',
-      image: { src: '/assets/mei-cai-kou-rou.webp', width: 941, height: 1200, alt: 'Aquarelle de la poitrine de porc aux légumes marinés' },
+      image: { src: '/assets/mei-cai-kou-rou.webp', width: 945, height: 1200, alt: 'Aquarelle de la poitrine de porc aux légumes marinés' },
     },
     {
       name: 'Poulet croustillant aux piments et poivrons',
@@ -115,7 +115,8 @@ export const dishes: DishesContent = {
   ],
 }
 
-export type SpiceLevel = 1 | 2 | 3
+/** 0 = aucune icône (plat sans piment). */
+export type SpiceLevel = 0 | 1 | 2 | 3
 
 export type SecretDish = { cn: string; pinyin: string; name: string; spice: SpiceLevel; word: string }
 
@@ -156,7 +157,8 @@ export const secretMenu: SecretMenuContent = {
       cn: '梅菜扣肉',
       pinyin: 'Mei Cai Kou Rou',
       name: 'Porc braisé aux légumes confits',
-      spice: 1,
+      // 0 et non 1 : cohérent avec « Zéro piment » (décision client, le copywriting indiquait 1/3)
+      spice: 0,
       word: 'Zéro piment, 100 % patience. Le plat des grands dimanches en famille.',
     },
     {

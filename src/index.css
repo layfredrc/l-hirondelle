@@ -6,6 +6,11 @@
   --color-cobalt: #1e3bc8;
   --color-vermilion: #c8281e;
   --color-ink-muted: rgb(30 59 200 / 0.75);
+  /* Encre de lecture : paragraphes et textes courants (le cobalt est réservé aux titres, au chinois, aux micro-accents) */
+  --color-ink: #1c1f26;
+  --color-ink-soft: #3a3d45;
+  /* Bleu encre nuit : fond de la Carte Secrète ouverte et du header quand il la survole */
+  --color-night: #0e1b44;
 
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;

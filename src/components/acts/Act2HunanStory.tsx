@@ -37,13 +37,13 @@ export function Act2HunanStory() {
       // titre : même encrage que « L'Hirondelle » dans le hero
       gsap
         .timeline({ scrollTrigger: { trigger: '[data-head]', start: 'top 85%' } })
-        .from('[data-eyebrow]', { autoAlpha: 0, y: 12, duration: 0.8, ease: 'power2.out' })
+        .from('[data-eyebrow]', { autoAlpha: 0, y: 12, duration: 0.6, ease: 'power2.out' })
         .from(
           '[data-title-char]',
-          { autoAlpha: 0, yPercent: 14, filter: 'blur(12px)', duration: 0.9, stagger: 0.025, ease: 'power2.out' },
-          0.1,
+          { autoAlpha: 0, yPercent: 14, filter: 'blur(12px)', duration: 0.7, stagger: 0.02, ease: 'power2.out' },
+          0.05,
         )
-        .from('[data-cn-char]', { autoAlpha: 0, y: 10, filter: 'blur(10px)', duration: 0.9, stagger: 0.18, ease: 'power2.out' }, 0.5)
+        .from('[data-cn-char]', { autoAlpha: 0, y: 10, filter: 'blur(10px)', duration: 0.7, stagger: 0.14, ease: 'power2.out' }, 0.35)
 
       // l'aquarelle se répand sur le papier
       gsap.fromTo(
@@ -58,20 +58,22 @@ export function Act2HunanStory() {
         { y: 30, ease: 'none', scrollTrigger: { trigger: '[data-body]', start: 'top bottom', end: 'bottom top', scrub: true } },
       )
 
-      // le texte se remplit au rythme de la lecture
-      gsap.fromTo(
-        '[data-word]',
-        { opacity: 0.14 },
-        { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '[data-fill]', start: 'top 80%', end: 'bottom 50%', scrub: true } },
-      )
+      // le texte s'encre d'un trait, dès qu'il approche (non scrubé : jamais de paragraphe à moitié pâle pendant la lecture)
+      gsap.from('[data-word]', {
+        opacity: 0.12,
+        duration: 0.5,
+        stagger: 0.012,
+        ease: 'power1.out',
+        scrollTrigger: { trigger: '[data-fill]', start: 'top 85%' },
+      })
       gsap.from('[data-quote-word]', {
         autoAlpha: 0,
         y: 8,
         filter: 'blur(8px)',
-        duration: 0.8,
-        stagger: 0.06,
+        duration: 0.55,
+        stagger: 0.04,
         ease: 'power2.out',
-        scrollTrigger: { trigger: '[data-quote]', start: 'top 80%' },
+        scrollTrigger: { trigger: '[data-quote]', start: 'top 85%' },
       })
 
       // fil d'encre qui se déroule et mène vers la table (Acte 3)
@@ -150,7 +152,7 @@ export function Act2HunanStory() {
           />
 
           <div className="mt-14 md:col-span-5 md:col-start-8 md:row-start-1 md:mt-[18vh]">
-            <p data-fill className="max-w-[52ch] text-[1.0625rem] leading-[1.75] text-cobalt/85 md:text-lg">
+            <p data-fill className="max-w-[52ch] text-[1.0625rem] leading-[1.75] text-ink md:text-lg">
               {story.paragraphs[0].split(' ').map((word, i) => (
                 <span key={i}>
                   {i > 0 && ' '}
@@ -165,7 +167,7 @@ export function Act2HunanStory() {
             </p>
             <p
               data-quote
-              className="mt-12 max-w-[22ch] font-serif text-3xl leading-[1.15] italic text-cobalt md:text-4xl"
+              className="mt-12 max-w-[22ch] font-serif text-3xl leading-[1.15] italic text-ink md:text-4xl"
             >
               {story.paragraphs[1].split(' ').map((word, i) => (
                 <span key={i}>

@@ -80,7 +80,7 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
    * **Piment :** 2 / 3
    * **Le mot de la cuisine :** « Fondant à cœur, relevé juste ce qu'il faut : le plat réconfort des soirs d'hiver. »
 3. **梅菜扣肉** — *Mei Cai Kou Rou (Porc braisé aux légumes confits)*
-   * **Piment :** 1 / 3
+   * **Piment :** 0 / 3
    * **Le mot de la cuisine :** « Zéro piment, 100 % patience. Le plat des grands dimanches en famille. »
 4. **川香口水鸡** — *Kou Shui Ji (Poulet « eau à la bouche »)*
    * **Piment :** 2 / 3

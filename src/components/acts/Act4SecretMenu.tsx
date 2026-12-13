@@ -8,6 +8,8 @@ import { secretMenu, type SpiceLevel } from '../../data/content'
 const BLOT_SOLID_RATIO = 0.2
 
 function SpiceGauge({ level }: { level: SpiceLevel }) {
+  // 0 : aucune icône (« Zéro piment »), la jauge reste annoncée aux lecteurs d'écran
+  if (level === 0) return <p className="sr-only">Piment : 0 sur 3</p>
   return (
     <p className="flex items-center gap-1">
       <span className="sr-only">Piment : {level} sur 3</span>
@@ -28,10 +30,11 @@ function SpiceGauge({ level }: { level: SpiceLevel }) {
 }
 
 /**
- * Acte 4 — la Carte Secrète : on appuie sur le sceau (tampon), le cobalt envahit la page
+ * Acte 4 — la Carte Secrète : on appuie sur le sceau (tampon), le bleu encre nuit envahit la page
  * depuis le point d'appui avec un bord d'encre, puis la carte des initiés se révèle.
+ * `onUnlock` prévient le header (qui bascule sur le même bleu nuit) au moment où l'encre se répand.
  */
-export function Act4SecretMenu() {
+export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
   const sectionRef = useRef<HTMLElement>(null)
   const floodRef = useRef<HTMLDivElement>(null)
   const sealRef = useRef<HTMLImageElement>(null)
@@ -45,7 +48,10 @@ export function Act4SecretMenu() {
     const section = sectionRef.current
     const flood = floodRef.current
     if (!section || !flood || tlRef.current) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setOpen(true)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onUnlock?.()
+      return setOpen(true)
+    }
 
     const box = section.getBoundingClientRect()
     // clavier : detail === 0, pas de coordonnées -> on part du centre du sceau
@@ -62,6 +68,7 @@ export function Act4SecretMenu() {
       .to(sealRef.current, { scale: 1, rotate: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' })
       // l'encre part du point d'appui
       .to(flood, { '--s': `${far / BLOT_SOLID_RATIO}px`, duration: 1.5, ease: 'power2.inOut' }, 0.12)
+      .call(() => onUnlock?.(), undefined, 0.45) // le header vire au bleu nuit pendant que l'encre monte
       .to('[data-locked-fade]', { autoAlpha: 0, duration: 0.5, ease: 'power1.out' }, 0.35)
   }
 
@@ -98,7 +105,7 @@ export function Act4SecretMenu() {
       id="carte-secrete"
       aria-labelledby={open ? 'carte-secrete-titre' : undefined}
       aria-label={open ? undefined : secretMenu.title}
-      className={`relative overflow-hidden ${open ? 'bg-cobalt text-paper' : 'bg-paper text-cobalt'}`}
+      className={`relative overflow-hidden ${open ? 'bg-night text-paper' : 'bg-paper text-cobalt'}`}
     >
       {!open ? (
         <div className="relative flex min-h-svh flex-col items-center justify-center gap-12 px-6 py-24 text-center">
@@ -106,11 +113,11 @@ export function Act4SecretMenu() {
             {secretMenu.hook}
           </p>
 
-          {/* l'encre passe sous le sceau : il reste posé, vermillon sur cobalt */}
+          {/* l'encre passe sous le sceau : il reste posé, vermillon sur bleu nuit */}
           <div
             ref={floodRef}
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-cobalt [--s:0px] [mask-image:url(/assets/ink-blot.png)] [mask-position:calc(var(--x)_-_var(--s)/2)_calc(var(--y)_-_var(--s)/2)] [mask-repeat:no-repeat] [mask-size:var(--s)_var(--s)]"
+            className="pointer-events-none absolute inset-0 bg-night [--s:0px] [mask-image:url(/assets/ink-blot.png)] [mask-position:calc(var(--x)_-_var(--s)/2)_calc(var(--y)_-_var(--s)/2)] [mask-repeat:no-repeat] [mask-size:var(--s)_var(--s)]"
           />
 
           <button

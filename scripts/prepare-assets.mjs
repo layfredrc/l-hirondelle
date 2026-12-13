@@ -8,9 +8,9 @@ const OUT = 'public/assets'
 
 const assets = [
   { from: 'epice', to: 'piments-hunan', size: 1400 },
-  { from: 'bol_porc_croustillant', to: 'yi-wan-xiang', size: 1400 },
+  { from: 'bol_porc', to: 'yi-wan-xiang', size: 1400 },
   { from: 'bol_poisson', to: 'shui-zhu-yu', size: 1200 },
-  { from: 'bol_porc', to: 'mei-cai-kou-rou', size: 1200 },
+  { from: 'bol_porc_croustillant', to: 'mei-cai-kou-rou', size: 1200 },
   { from: 'poulet_croustillant', to: 'poulet-croustillant', size: 1200 },
   { from: 'marmite', to: 'bar-marmite', size: 1200 },
   { from: 'the', to: 'theiere', size: 1000 },
