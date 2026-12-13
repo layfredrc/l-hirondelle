@@ -1,13 +1,18 @@
 import { SmoothScroll } from './components/SmoothScroll'
+import { Nav } from './components/Nav'
 import { Act1HeroCanvas } from './components/acts/Act1HeroCanvas'
+import { Act2HunanStory } from './components/acts/Act2HunanStory'
+import { Act3Dishes } from './components/acts/Act3Dishes'
 
 function App() {
   return (
     <SmoothScroll>
+      <Nav />
       <main>
         <Act1HeroCanvas />
-        {/* Acte 2 à venir : on atterrit sur le papier après la porte */}
-        <div className="h-svh" aria-hidden="true" />
+        <Act2HunanStory />
+        <Act3Dishes />
+        {/* Acte 4 à venir : la Carte Secrète */}
       </main>
     </SmoothScroll>
   )
