@@ -1,7 +1,6 @@
 // Illustrations sources (public/assets/img, du WebP malgré l'extension .jpeg)
 // -> public/assets/<nom CLAUDE.md>.webp, rognées au contenu et redimensionnées.
 // Usage : node scripts/prepare-assets.mjs
-// Les PNG détourés de l'Acte 4 (sceau-secret, piment-icone) ne sont pas encore générés ici.
 import sharp from 'sharp'
 
 const SRC = 'public/assets/img'
@@ -26,4 +25,19 @@ for (const { from, to, size } of assets) {
     .webp({ quality: 82 })
     .toFile(`${OUT}/${to}.webp`)
   console.log(`${to}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)} Ko`)
+}
+
+// Acte 4 : sceau et piment sont déjà détourés dans la source (canal alpha) -> PNG transparent rogné.
+const cutouts = [
+  { from: 'sceau-secret', to: 'sceau-secret', size: 480 },
+  { from: 'piment', to: 'piment-icone', size: 160 },
+]
+
+for (const { from, to, size } of cutouts) {
+  const trimmed = await sharp(`${SRC}/${from}.jpeg`).trim({ threshold: 1 }).toBuffer()
+  const info = await sharp(trimmed)
+    .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+    .png({ compressionLevel: 9 })
+    .toFile(`${OUT}/${to}.png`)
+  console.log(`${to}.png ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)} Ko`)
 }

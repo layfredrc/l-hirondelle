@@ -68,7 +68,7 @@ src/
 - `public/assets/piment-icone.png` (Acte 4 — fond transparent)
 - `public/assets/theiere.webp` (Acte 5)
 - `public/assets/plan-bordeaux.webp` (Acte 5)
-- Les `.webp` ci-dessus sont générés depuis `public/assets/img/` (sources) par `node scripts/prepare-assets.mjs` (rognage du blanc + redimensionnement)
+- Les `.webp` ci-dessus sont générés depuis `public/assets/img/` (sources) par `node scripts/prepare-assets.mjs` (rognage du blanc + redimensionnement), ainsi que `sceau-secret.png` et `piment-icone.png` (sources déjà en alpha : rognage + redimensionnement)
 - `public/assets/ink-blot.png` : tache d'encre servant de `mask-image` aux révélations de l'Acte 3 (`node scripts/make-ink-blot.mjs`)
 
 ---

@@ -114,3 +114,64 @@ export const dishes: DishesContent = {
     },
   ],
 }
+
+export type SpiceLevel = 1 | 2 | 3
+
+export type SecretDish = { cn: string; pinyin: string; name: string; spice: SpiceLevel; word: string }
+
+export type SecretMenuContent = {
+  hook: string
+  sealLabel: string
+  eyebrow: string
+  title: string
+  intro: string
+  wordLabel: string
+  dishes: SecretDish[]
+}
+
+// Acte 4 — Doublons volontaires avec l'Acte 3 (水煮鱼, 梅菜扣肉) : à signaler au client.
+export const secretMenu: SecretMenuContent = {
+  hook: "Il existe une autre carte. Celle que l'on ne tend pas toujours du premier coup — la cuisine du Hunan sans filtre, telle que Jing et Chen la préparent pour leurs proches.",
+  sealLabel: 'Appuyer sur le sceau pour ouvrir la Carte Secrète',
+  eyebrow: '秘 · Pour les initiés',
+  title: 'La Carte Secrète',
+  intro: 'Demandez-la à table. Les recettes authentiques, sans compromis sur les épices.',
+  wordLabel: 'Le mot de la cuisine',
+  dishes: [
+    {
+      cn: '水煮鱼',
+      pinyin: 'Shui Zhu Yu',
+      name: 'Poisson au bouillon ardent',
+      spice: 3,
+      word: "À commander avec un grand bol de riz blanc — et surtout, ne buvez pas d'eau.",
+    },
+    {
+      cn: '湘辣豆腐',
+      pinyin: 'Xiang La Dou Fu',
+      name: 'Tofu mijoté façon Hunan',
+      spice: 2,
+      word: "Fondant à cœur, relevé juste ce qu'il faut : le plat réconfort des soirs d'hiver.",
+    },
+    {
+      cn: '梅菜扣肉',
+      pinyin: 'Mei Cai Kou Rou',
+      name: 'Porc braisé aux légumes confits',
+      spice: 1,
+      word: 'Zéro piment, 100 % patience. Le plat des grands dimanches en famille.',
+    },
+    {
+      cn: '川香口水鸡',
+      pinyin: 'Kou Shui Ji',
+      name: 'Poulet « eau à la bouche »',
+      spice: 2,
+      word: "Servi froid dans une huile pimentée aux cacahuètes torréfiées. Parfait pour ouvrir l'appétit.",
+    },
+    {
+      cn: '酸菜肉末',
+      pinyin: 'Suan Cai Rou Mo',
+      name: 'Marmite de porc haché aux légumes fermentés',
+      spice: 2,
+      word: "L'acidité des pickles maison coupe la chaleur du piment. Impossible de poser les baguettes.",
+    },
+  ],
+}
