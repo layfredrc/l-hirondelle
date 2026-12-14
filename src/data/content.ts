@@ -1,23 +1,22 @@
 // Textes issus de docs/copywriting_complet_l_hirondelle.md — ne rien inventer ici.
 
 export type HeroContent = {
-  scrollHint: string
-  scrollHintShort: string
   title: string
   /** Grand titre du hero : la promesse (le nom est déjà dans la nav et sur l'enseigne peinte) */
   headline: string
   subtitle: string
-  /** Repère rassurant affiché dès le pixel 0 (brief client). */
+  /** Repère rassurant affiché sous le titre (brief client). */
   facts: string[]
+  /** Bouton discret pour écourter l'intro animée. */
+  skipLabel: string
 }
 
 export const hero: HeroContent = {
-  scrollHint: "Faites défiler pour suivre l'hirondelle",
-  scrollHintShort: "Suivez l'hirondelle", // petits écrans : la capsule tient sur une ligne
   title: "L'Hirondelle",
   headline: 'Cuisine du Hunan',
   subtitle: 'Face à la Garonne, piment compris.',
-  facts: ['43 Quai Richelieu', 'Menu dès 20,90 €', 'Options végé'],
+  facts: ['43 Quai Richelieu, Bordeaux', 'Menu dès 20,90 €', 'Options végé'],
+  skipLabel: 'Passer',
 }
 
 /** Placeholder unique tant que Jing & Chen n'ont pas donné leurs tarifs. */

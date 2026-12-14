@@ -46,11 +46,10 @@ src/
 │   ├── Nav.tsx                 # Header permanent : La Carte (modale), Accès, Réserver
 │   ├── FullMenuModal.tsx       # Carte complète (<dialog>, data-lenis-prevent)
 │   ├── InkTitle.tsx            # Titres de section encrés lettre à lettre à l'entrée (même geste que le hero)
-│   ├── CursorPreview.tsx       # Aquarelle qui suit la souris, Carte Secrète (left/top, jamais transform : multiply)
 │   ├── acts/
-│   │   ├── Act1HeroCanvas.tsx  # Canvas 2D pinné au scroll
+│   │   ├── Act1HeroCanvas.tsx  # Intro auto-play (canvas 2D) puis hero fixe 100svh
 │   │   ├── Act2HunanStory.tsx  # Titre + aquarelle piments-hunan.webp + récit de Jing & Chen
-│   │   ├── Act3Dishes.tsx      # La Table : 3 plats en carte de restaurant (aquarelle + nom ··· prix)
+│   │   ├── Act3Dishes.tsx      # La Table : 3 plats en grille éditoriale (3 colonnes, empilées sur mobile)
 │   │   ├── Act4SecretMenu.tsx  # Sceau interactif + bascule #1E3BC8
 │   │   └── Act5Footer.tsx      # Plan shui-mo, théière, infos & CTA
 ├── data/
@@ -92,18 +91,21 @@ src/
 - **Ratio :** Dessiner les frames en `object-contain` logique centré (ne jamais déformer le `16:9`).
 - **Chargement LCP :** Charger et dessiner `frame_001.webp` en priorité absolue dès le montage, puis précharger le reste en arrière-plan.
 - **Responsive :** Basculer sur `/frames/mobile/` si `window.innerWidth < 768`.
-- **Pin court :** `end: '+=120%'` (220 vh au total). L'Acte 2 remonte de `-14svh` sous le pin : recalculer ce chevauchement si le pin change.
-- **Accessibilité (`prefers-reduced-motion`) :** Si l'utilisateur active la réduction des animations, désactiver le `pin` et afficher directement la dernière frame (devanture + titre visible).
+- **Pas de scroll-scrubbing ni de pin :** le hero est une section fixe de `100svh` ; le scroll vers l'Acte 2 est immédiat.
+- **Intro auto-play (~2,6 s) :** dès que les 15 premières frames sont chargées, un tween GSAP joue toute la séquence (le reste se charge pendant le vol). Scroll verrouillé pendant l'intro (`lockScroll` / `unlockScroll` de `src/lib/scroll.ts` : Lenis stoppé + `overflow-hidden`), rendu à l'atterrissage. La dernière frame reste en place et devient le visuel du hero (zéro saut). À ~85 % du vol : fondu du header, du titre, du repère et des CTA. Bouton discret « Passer ». Délai de secours de 3 s : sans les premières frames, on atterrit directement.
+- **Une fois par session :** flag `sessionStorage` `lhirondelle_intro_seen` (`src/lib/intro.ts`) ; au rechargement, hero complet directement.
+- **Accessibilité (`prefers-reduced-motion`) :** pas d'intro, dernière frame et hero complet affichés d'emblée.
 
 ### C. Acte 3 — La Table (`Act3Dishes.tsx`)
 - 3 plats accessibles seulement (Yi Wan Xiang, Poulet croustillant, Bar en marmite), aucun doublon avec la Carte Secrète.
-- Mise en page de carte imprimée : aquarelle à gauche (au-dessus sur mobile), nom ··· prix en points de conduite, nom chinois, description. Pas de numérotation ni d'étiquettes.
+- Grille éditoriale : 3 colonnes sur desktop (filets verticaux), empilées sur mobile. Aquarelle visible d'emblée en `mix-blend-multiply` (jamais derrière un survol), nom chinois, nom, description, prix en pointillé de carte. Pas de numérotation ni d'étiquettes.
 - Prix absents = `PRICE_TBC` ; bouton « Voir toute la carte » → `FullMenuModal`.
 - Attribut `loading="lazy"` et `decoding="async"` sur toutes les images sous la ligne de flottaison.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
 - **État verrouillé (par défaut) :** Fond `#F4EFE6`, accroche éditoriale et bouton contenant `sceau-secret.png`.
 - **Interaction :** Au clic sur le sceau, déclencher une animation tactile (effet de tampon / léger `scale`) suivie d'une transition fluide vers le fond `#1E3BC8` et texte `#F4EFE6`.
+- **Pas d'image qui suit le curseur** sur le fond bleu nuit : mise en page purement typographique.
 - **Contenu déverrouillé :** guide à montrer en salle (« Demandez la carte chinoise… »), plats d'initiés uniquement, avec prix. Afficher les plats typés avec le nom chinois en grand (`Noto Serif SC`), le nom français, la jauge de piment (répétition de `piment-icone.png` de 1 à 3 fois) et le « Mot de la cuisine ».
 - Appeler `ScrollTrigger.refresh()` après l'ouverture de la Carte Secrète si la hauteur du DOM change, afin de ne pas décaler les triggers de l'Acte 5.
 

@@ -15,10 +15,11 @@ function Underline() {
 }
 
 /**
- * Header permanent, barre pleine largeur : La Carte (modale), Accès (ancre plan), Réserver.
+ * Header permanent : barre plate pleine largeur, filet fin, papier translucide légèrement flouté.
+ * La Carte (modale), Accès (ancre plan), Réserver. Apparaît en fondu à la fin de l'intro du hero.
  * Sur la Carte Secrète ouverte (fond bleu nuit), il bascule en bleu nuit / texte papier.
  */
-export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMenu: () => void }) {
+export function Nav({ secretOpen, revealed, onOpenMenu }: { secretOpen: boolean; revealed: boolean; onOpenMenu: () => void }) {
   const headerRef = useRef<HTMLElement>(null)
   const [overSecret, setOverSecret] = useState(false)
 
@@ -29,7 +30,6 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
       trigger: '#carte-secrete',
       start: () => `top ${line()}`,
       end: () => `bottom ${line()}`,
-      refreshPriority: -1, // mesuré après le pin-spacer de l'Acte 1, créé plus tard
       onToggle: (self) => setOverSecret(self.isActive),
     })
     return () => st.kill()
@@ -40,15 +40,15 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
   return (
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-500 motion-reduce:transition-none ${
-        night ? 'border-paper/15 bg-night text-paper' : 'border-cobalt/15 bg-paper text-cobalt'
-      }`}
+      className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-sm transition-[background-color,border-color,color,opacity,visibility] duration-700 motion-reduce:transition-none ${
+        night ? 'border-paper/10 bg-night/90 text-paper' : 'border-cobalt/10 bg-paper/80 text-cobalt'
+      } ${revealed ? 'visible opacity-100' : 'invisible opacity-0'}`}
     >
-      <nav aria-label="Navigation principale" className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 max-[379px]:px-3 md:h-20 md:px-12">
-        <a href="#" className="font-serif text-2xl leading-none font-medium tracking-[-0.01em] whitespace-nowrap max-[379px]:text-lg md:text-[1.75rem]">
+      <nav aria-label="Navigation principale" className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 max-[379px]:px-3 md:h-16 md:px-12">
+        <a href="#" className="font-serif text-2xl leading-none font-medium tracking-[-0.01em] whitespace-nowrap max-[379px]:text-lg md:text-[1.6rem]">
           {hero.title}
         </a>
-        <div className="flex items-center md:gap-2">
+        <div className="flex items-center md:gap-3">
           <button type="button" onClick={onOpenMenu} className={`${linkClass} cursor-pointer`}>
             <span className="max-[419px]:hidden">La&nbsp;</span>Carte
             <Underline />
@@ -57,14 +57,12 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
             {nav.accessLabel}
             <Underline />
           </a>
-          {/* bouton plein, angles droits comme l'enseigne émaillée de la devanture */}
-          <a
-            href={nav.reserveHref}
-            className={`ml-1 inline-flex h-11 items-center px-4 font-caps text-base font-semibold tracking-[0.04em] transition-[background-color,color,scale] duration-300 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current max-[379px]:px-2.5 md:ml-3 md:h-12 md:px-6 md:text-lg ${
-              night ? 'bg-paper text-night hover:bg-paper/85' : 'bg-cobalt text-paper hover:bg-night'
-            }`}
-          >
+          {/* Réserver : même petite capitale, séparée par un filet vertical et marquée d'un point vermillon (le sceau) */}
+          <span aria-hidden="true" className="mx-1 h-5 w-px bg-current opacity-20 md:mx-2" />
+          <a href={nav.reserveHref} className={`${linkClass} gap-2`}>
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-vermilion" />
             {nav.reserveLabel}
+            <Underline />
           </a>
         </div>
       </nav>
