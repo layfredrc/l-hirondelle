@@ -65,9 +65,3 @@
     filter: blur(14px);
   }
 }
-
-/* Indication de scroll : la flèche pousse vers le bas puis revient */
-@keyframes hint-nudge {
-  0%, 100% { transform: translateY(-2px); }
-  50% { transform: translateY(3px); }
-}

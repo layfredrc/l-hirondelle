@@ -2,11 +2,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PRICE_TBC, secretMenu } from '../../data/content'
-import { CursorPreview } from '../CursorPreview'
 import { SpiceGauge } from '../SpiceGauge'
 import { InkTitle } from '../InkTitle'
-
-const images = secretMenu.dishes.map((d) => d.image)
 
 // Dans ink-blot.png (512px), la partie pleine de la tache fait ~20 % de la taille du masque :
 // pour couvrir une distance d depuis le clic, le masque doit mesurer d / 0.2.
@@ -149,11 +146,10 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
           </header>
 
           <ol className="mt-12 md:mt-16">
-            {secretMenu.dishes.map((dish, i) => (
+            {secretMenu.dishes.map((dish) => (
               <li
                 key={dish.cn}
                 data-secret-dish
-                data-preview={i}
                 className="group grid gap-5 border-t border-paper/25 py-8 md:grid-cols-12 md:items-start md:gap-8 md:py-10"
               >
                 <p
@@ -193,7 +189,6 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
           </ol>
         </div>
       )}
-      {open && <CursorPreview areaRef={sectionRef} images={images} slip />}
     </section>
   )
 }

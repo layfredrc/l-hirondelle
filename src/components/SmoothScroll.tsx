@@ -13,6 +13,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     const lenis = new Lenis({ lerp: 0.085, autoRaf: false, anchors: { offset: -88 } }) // ancres (Accès, Réserver) : glissé, sous le header fixe
     scroller.lenis = lenis
+    if (scroller.locked) lenis.stop() // l'intro du hero tourne déjà : Lenis naît à l'arrêt
     const raf = (time: number) => lenis.raf(time * 1000)
 
     lenis.on('scroll', ScrollTrigger.update)

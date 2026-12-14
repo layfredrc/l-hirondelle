@@ -4,8 +4,8 @@ import { dishes, PRICE_TBC } from '../../data/content'
 import { InkTitle } from '../InkTitle'
 
 /**
- * Acte 3 — La Table : trois plats pour une première visite, mis en page comme une carte de restaurant.
- * Chaque plat a son aquarelle posée à côté ; nom et prix reliés par des points de conduite.
+ * Acte 3 — La Table : trois plats pour une première visite, en grille éditoriale (3 colonnes, empilées sur mobile).
+ * Aquarelle shui-mo visible d'emblée (pas de survol), nom chinois, nom, description, prix en pointillé de carte.
  */
 export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -41,42 +41,41 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
           </p>
         </header>
 
-        <ul className="mt-10 border-b border-cobalt/15 md:mt-16">
+        {/* grille éditoriale : les trois aquarelles visibles d'emblée, filets verticaux entre les colonnes */}
+        <ul className="mt-12 grid gap-y-14 md:mt-16 md:grid-cols-3 md:gap-y-0 md:divide-x md:divide-cobalt/15">
           {dishes.dishes.map((dish, i) => (
-            <li key={dish.cn} className="border-t border-cobalt/15">
-              <article
-                aria-labelledby={`dish-${i}`}
-                className="grid gap-y-4 py-8 md:grid-cols-12 md:items-center md:gap-x-6 md:py-8"
-              >
-                <img
-                  src={dish.image.src}
-                  width={dish.image.width}
-                  height={dish.image.height}
-                  alt={dish.image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-auto max-h-44 w-auto max-w-44 object-contain mix-blend-multiply md:col-span-3 md:max-h-64 md:w-full md:max-w-none"
-                />
-                <div className="md:col-span-8 md:col-start-5">
-                  {/* nom ……… prix : le pointillé remplit l'espace restant, comme sur une carte imprimée */}
-                  <div className="flex items-baseline gap-3 max-md:flex-col max-md:gap-1">
-                    <h3 id={`dish-${i}`} className="font-serif text-[1.75rem] leading-[1.05] font-medium text-cobalt md:text-[2.5rem]">
-                      {dish.name}
-                    </h3>
-                    <span aria-hidden="true" className="hidden min-w-8 flex-1 border-b border-dotted border-cobalt/40 md:block" />
-                    <p className="font-serif text-xl whitespace-nowrap text-ink tabular-nums md:text-2xl">{dish.price ?? PRICE_TBC}</p>
-                  </div>
-                  <p lang="zh-Hans" className="mt-2 font-cn text-xl font-medium tracking-[0.2em] text-cobalt/70 md:text-2xl">
-                    {dish.cn}
-                  </p>
-                  <p className="mt-3 max-w-[52ch] text-lg leading-[1.55] text-ink md:text-xl">{dish.description}</p>
+            <li key={dish.cn} className="md:px-8 md:first:pl-0 md:last:pr-0 lg:px-10">
+              <article aria-labelledby={`dish-${i}`} className="flex h-full flex-col">
+                {/* cadre de hauteur fixe : les trois plats partagent la même ligne d'horizon */}
+                <div className="flex h-56 items-end justify-center md:h-64 lg:h-72">
+                  <img
+                    src={dish.image.src}
+                    width={dish.image.width}
+                    height={dish.image.height}
+                    alt={dish.image.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-auto max-w-full object-contain mix-blend-multiply"
+                  />
                 </div>
+                <p lang="zh-Hans" className="mt-8 font-cn text-xl font-medium tracking-[0.2em] text-cobalt/70 md:text-2xl">
+                  {dish.cn}
+                </p>
+                <h3 id={`dish-${i}`} className="mt-2 font-serif text-[1.75rem] leading-[1.08] font-medium text-cobalt md:text-[2rem]">
+                  {dish.name}
+                </h3>
+                <p className="mt-3 text-lg leading-[1.55] text-ink">{dish.description}</p>
+                {/* prix en pied de colonne, après un pointillé de carte imprimée */}
+                <p className="mt-auto flex items-baseline gap-3 pt-5 font-serif text-xl text-ink tabular-nums md:text-2xl">
+                  <span aria-hidden="true" className="min-w-8 flex-1 border-b border-dotted border-cobalt/40" />
+                  <span className="whitespace-nowrap">{dish.price ?? PRICE_TBC}</span>
+                </p>
               </article>
             </li>
           ))}
         </ul>
 
-        <div className="mt-10 md:mt-12">
+        <div className="mt-14 md:mt-16">
           <button
             type="button"
             onClick={onOpenMenu}

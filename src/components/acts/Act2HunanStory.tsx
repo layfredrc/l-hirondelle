@@ -6,10 +6,7 @@ import { InkTitle } from '../InkTitle'
 const [titleLead, titleTail] = story.title.split(', ')
 
 /**
- * Acte 2 — on ressort de la porte bleue sur le papier : titre encré, aquarelle qui « coule », le récit.
- * La section remonte sous la fin du pin de l'Acte 1 (motion-safe:-mt) : le titre émerge
- * pendant que le voile cobalt vire au papier, sans écran vide. -14svh ≈ 12 % du pin (+=120%),
- * soit l'entrée à ~88 % de la timeline du hero, juste après le début du voile (0.84).
+ * Acte 2 — sous le hero d'un écran, le récit : titre encré, aquarelle qui « coule », Jing & Chen.
  */
 export function Act2HunanStory() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -42,7 +39,7 @@ export function Act2HunanStory() {
       ref={sectionRef}
       id="histoire"
       aria-labelledby="histoire-title"
-      className="relative z-10 pb-[12vh] motion-safe:-mt-[14svh] md:pb-[14vh]"
+      className="relative z-10 pb-[12vh] md:pb-[14vh]"
     >
       <div className="relative mx-auto max-w-[1440px] px-6 pt-[8vh] md:px-12">
         <h2
