@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { scroller } from '../lib/scroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,7 +11,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const lenis = new Lenis({ lerp: 0.085, autoRaf: false, anchors: true }) // anchors : « Réserver » glisse jusqu'à l'Acte 5
+    const lenis = new Lenis({ lerp: 0.085, autoRaf: false, anchors: { offset: -88 } }) // ancres (Accès, Réserver) : glissé, sous le header fixe
+    scroller.lenis = lenis
     const raf = (time: number) => lenis.raf(time * 1000)
 
     lenis.on('scroll', ScrollTrigger.update)
@@ -20,6 +22,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => {
       gsap.ticker.remove(raf)
       lenis.destroy()
+      scroller.lenis = null
     }
   }, [])
 

@@ -1,33 +1,16 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { secretMenu, type SpiceLevel } from '../../data/content'
+import { PRICE_TBC, secretMenu } from '../../data/content'
+import { CursorPreview } from '../CursorPreview'
+import { SpiceGauge } from '../SpiceGauge'
+import { InkTitle } from '../InkTitle'
+
+const images = secretMenu.dishes.map((d) => d.image)
 
 // Dans ink-blot.png (512px), la partie pleine de la tache fait ~20 % de la taille du masque :
 // pour couvrir une distance d depuis le clic, le masque doit mesurer d / 0.2.
 const BLOT_SOLID_RATIO = 0.2
-
-function SpiceGauge({ level }: { level: SpiceLevel }) {
-  // 0 : aucune icône (« Zéro piment »), la jauge reste annoncée aux lecteurs d'écran
-  if (level === 0) return <p className="sr-only">Piment : 0 sur 3</p>
-  return (
-    <p className="flex items-center gap-1">
-      <span className="sr-only">Piment : {level} sur 3</span>
-      {Array.from({ length: level }, (_, i) => (
-        <img
-          key={i}
-          src="/assets/piment-icone.png"
-          alt=""
-          width={158}
-          height={160}
-          loading="lazy"
-          decoding="async"
-          className="h-9 w-auto"
-        />
-      ))}
-    </p>
-  )
-}
 
 /**
  * Acte 4 — la Carte Secrète : on appuie sur le sceau (tampon), le bleu encre nuit envahit la page
@@ -135,43 +118,51 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
               decoding="async"
               className="w-32 transition-transform duration-500 group-hover:-rotate-2 group-hover:scale-[1.03] motion-reduce:transition-none md:w-40"
             />
-            <span data-locked-fade className="text-xs font-medium tracking-[0.2em] text-ink-muted uppercase">
+            <span data-locked-fade className="font-caps text-base font-semibold tracking-[0.04em] text-ink-muted">
               {secretMenu.sealLabel}
             </span>
           </button>
         </div>
       ) : (
-        <div className="mx-auto max-w-7xl px-6 py-[16vh] md:px-12">
+        <div className="mx-auto max-w-[1440px] px-6 py-[12vh] md:px-12">
           <header className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-7">
-              <p data-open-reveal lang="zh-Hans" className="text-xs font-medium tracking-[0.25em] text-paper/75 uppercase">
+              <p data-open-reveal lang="zh-Hans" className="font-caps text-base font-semibold tracking-[0.04em] text-paper/75">
                 {secretMenu.eyebrow}
               </p>
               <h2
                 ref={titleRef}
                 id="carte-secrete-titre"
                 tabIndex={-1}
-                data-open-reveal
                 className="mt-5 font-serif text-5xl leading-none outline-none md:text-8xl"
               >
-                {secretMenu.title}
+                <InkTitle text={secretMenu.title} />
               </h2>
             </div>
-            <p data-open-reveal className="self-end font-serif text-xl italic md:col-span-4 md:col-start-9 md:text-2xl">
-              {secretMenu.intro}
-            </p>
+            <div data-open-reveal className="self-end md:col-span-4 md:col-start-9">
+              <p className="font-serif text-xl italic text-paper/80 md:text-2xl">{secretMenu.intro}</p>
+              {/* mode d'emploi en salle : la phrase à retenir, mise en avant */}
+              <p className="mt-5 border-l-2 border-vermilion pl-4 font-serif text-2xl leading-snug md:text-3xl">
+                {secretMenu.howTo}
+              </p>
+            </div>
           </header>
 
-          <ol className="mt-[12vh]">
-            {secretMenu.dishes.map((dish) => (
+          <ol className="mt-12 md:mt-16">
+            {secretMenu.dishes.map((dish, i) => (
               <li
                 key={dish.cn}
                 data-secret-dish
-                className="grid gap-6 border-t border-paper/25 py-10 md:grid-cols-12 md:items-start md:gap-8 md:py-14"
+                data-preview={i}
+                className="group grid gap-5 border-t border-paper/25 py-8 md:grid-cols-12 md:items-start md:gap-8 md:py-10"
               >
-                <p lang="zh-Hans" aria-hidden className="font-cn text-5xl leading-none font-semibold md:col-span-4 md:text-7xl">
-                  {[...dish.cn].map((c, i) => (
-                    <span key={i} data-cn-char className="inline-block">
+                <p
+                  lang="zh-Hans"
+                  aria-hidden
+                  className="font-cn text-5xl leading-none font-semibold transition-colors duration-500 group-hover:text-vermilion md:col-span-4 md:text-7xl"
+                >
+                  {[...dish.cn].map((c, k) => (
+                    <span key={k} data-cn-char className="inline-block">
                       {c}
                     </span>
                   ))}
@@ -186,14 +177,15 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                   <p className="mt-2 font-serif text-lg text-paper/75 italic">{dish.pinyin}</p>
                 </div>
                 <div className="flex flex-col gap-4 md:col-span-4">
-                  <div data-line>
+                  <div data-line className="flex min-h-9 items-center justify-between gap-6">
                     <SpiceGauge level={dish.spice} />
+                    <p className="font-serif text-xl tabular-nums md:text-2xl">{dish.price ?? PRICE_TBC}</p>
                   </div>
                   <figure data-line>
-                    <figcaption className="text-xs font-medium tracking-[0.2em] text-paper/75 uppercase">
+                    <figcaption className="font-caps text-base font-semibold tracking-[0.04em] text-paper/75">
                       {secretMenu.wordLabel}
                     </figcaption>
-                    <blockquote className="mt-2 leading-relaxed">« {dish.word} »</blockquote>
+                    <blockquote className="mt-2 leading-relaxed text-paper/90">« {dish.word} »</blockquote>
                   </figure>
                 </div>
               </li>
@@ -201,6 +193,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
           </ol>
         </div>
       )}
+      {open && <CursorPreview areaRef={sectionRef} images={images} slip />}
     </section>
   )
 }

@@ -6,21 +6,25 @@ import { Act2HunanStory } from './components/acts/Act2HunanStory'
 import { Act3Dishes } from './components/acts/Act3Dishes'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
+import { FullMenuModal } from './components/FullMenuModal'
 
 function App() {
   // ouverture de la Carte Secrète : partagée entre l'Acte 4 et le header, qui en adopte le bleu nuit
   const [secretOpen, setSecretOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const openMenu = () => setMenuOpen(true)
 
   return (
     <SmoothScroll>
-      <Nav secretOpen={secretOpen} />
+      <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
       <main>
         <Act1HeroCanvas />
         <Act2HunanStory />
-        <Act3Dishes />
+        <Act3Dishes onOpenMenu={openMenu} />
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
       </main>
       <Act5Footer />
+      <FullMenuModal open={menuOpen} onClose={() => setMenuOpen(false)} />
     </SmoothScroll>
   )
 }

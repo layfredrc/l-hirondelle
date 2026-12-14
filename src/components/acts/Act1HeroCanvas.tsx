@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { hero } from '../../data/content'
+import { scrollToY } from '../../lib/scroll'
 
 type Sequence = { path: string; count: number }
 
@@ -119,7 +120,7 @@ export function Act1HeroCanvas() {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top top', end: '+=500%', scrub: true, pin: true },
+        scrollTrigger: { trigger: section, start: 'top top', end: '+=120%' /* 220vh au total : deux gestes de scroll jusqu'à la porte */, scrub: true, pin: true },
       })
 
       tl.to('[data-hint]', { autoAlpha: 0, duration: 0.04 }, 0)
@@ -147,39 +148,83 @@ export function Act1HeroCanvas() {
     }
   }, [])
 
+  // atterrissage = 66 % du pin (+=120 % de l'écran) : titre posé, porte pas encore ouverte
+  const fly = () => {
+    const section = sectionRef.current
+    if (section) scrollToY(section.getBoundingClientRect().top + window.scrollY + window.innerHeight * 1.2 * 0.66)
+  }
+
   return (
     <section ref={sectionRef} className="relative h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
 
-      <div data-copy className="relative mx-auto max-w-[1440px] px-6 pt-24 md:px-12 md:pt-[9vh]">
-        <p data-eyebrow className="font-sans text-xs font-medium uppercase tracking-[0.28em] text-ink-muted md:text-sm">
-          {hero.eyebrow}
-        </p>
+      <div data-copy className="relative mx-auto max-w-[1440px] px-6 pt-24 md:px-12 md:pt-[max(9vh,7rem)]">
+        {/* 湘 : abréviation officielle du Hunan, posée comme un sceau */}
+        <span
+          data-eyebrow
+          aria-hidden="true"
+          className="grid size-9 place-items-center bg-cobalt font-cn text-lg font-bold text-paper md:size-12 md:text-2xl"
+        >
+          湘
+        </span>
         <h1
           id="hero-title"
-          className="mt-4 font-serif text-[clamp(3.5rem,9vw,9rem)] leading-[0.9] font-medium tracking-[-0.02em] text-cobalt"
+          className="mt-4 font-serif text-[clamp(3.25rem,7vw,7rem)] leading-[0.92] font-medium tracking-[-0.02em] text-cobalt md:mt-5"
         >
-          <span className="sr-only">{hero.title}</span>
+          <span className="sr-only">
+            {hero.title} · {hero.headline}
+          </span>
+          {/* mot par mot (insécables), lettre par lettre : l'encre se dépose à l'atterrissage */}
           <span aria-hidden="true">
-            {[...hero.title].map((char, i) => (
-              <span key={i} data-letter className="inline-block">
-                {char}
+            {hero.headline.split(' ').map((word, w) => (
+              <span key={w}>
+                {w > 0 && ' '}
+                <span className="inline-block whitespace-nowrap">
+                  {[...word].map((char, i) => (
+                    <span key={i} data-letter className="inline-block">
+                      {char}
+                    </span>
+                  ))}
+                </span>
               </span>
             ))}
           </span>
         </h1>
-        <p data-subtitle className="mt-5 max-w-[26ch] md:max-w-none font-serif text-xl italic leading-snug text-cobalt md:text-2xl">
+        <p data-subtitle className="mt-4 max-w-[26ch] font-serif text-xl font-medium italic leading-snug text-cobalt mist-wash md:w-fit md:max-w-none md:text-3xl">
           {hero.subtitle}
         </p>
       </div>
 
-      <div data-hint className="absolute inset-x-0 bottom-8 flex justify-center motion-reduce:hidden">
-        <div data-hint-inner className="flex flex-col items-center gap-3">
-          <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.3em] text-cobalt">
-            {hero.scrollHint}
-          </span>
-          <span className="block h-10 w-px origin-top animate-[ink-drip_2.8s_ease-in-out_infinite] bg-cobalt/60" />
+      <div className="absolute inset-x-0 bottom-5 flex flex-col items-center gap-4 px-6 md:bottom-7 md:gap-5">
+        {/* indication de scroll : lien texte souligné ; au clic, l'hirondelle vole jusqu'à la porte */}
+        <div data-hint className="motion-reduce:hidden">
+          <button
+            type="button"
+            data-hint-inner
+            onClick={fly}
+            className="group inline-flex h-11 cursor-pointer items-center gap-2.5 whitespace-nowrap font-caps text-lg font-bold tracking-[0.04em] text-cobalt mist-wash focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt md:text-xl"
+          >
+            <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">
+              <span className="max-[419px]:hidden">{hero.scrollHint}</span>
+              <span className="min-[420px]:hidden">{hero.scrollHintShort}</span>
+            </span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 animate-[hint-nudge_1.8s_ease-in-out_infinite] md:size-5" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" />
+            </svg>
+          </button>
         </div>
+        {/* repère rassurant, lisible dès le pixel 0 ; s'efface avec le titre quand on pousse la porte */}
+        <ul
+          data-copy
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-caps text-base font-bold tracking-[0.04em] text-cobalt mist-wash md:text-xl"
+        >
+          {hero.facts.map((fact, i) => (
+            <li key={fact} className="flex items-center gap-3 max-md:first:basis-full max-md:first:justify-center">
+              {i > 0 && <span aria-hidden="true" className={`size-1 rounded-full bg-cobalt/50 ${i === 1 ? 'max-md:hidden' : ''}`} />}
+              {fact}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div data-veil className="invisible absolute inset-0 bg-cobalt opacity-0" aria-hidden="true" />
