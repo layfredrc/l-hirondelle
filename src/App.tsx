@@ -14,7 +14,7 @@ function App() {
   const [secretOpen, setSecretOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const openMenu = () => setMenuOpen(true)
-  // intro auto-play : décidée une fois au montage (session, mouvement réduit) ; le header attend l'atterrissage
+  // intro auto-play : décidée une fois au montage (mouvement réduit, lien profond) ; le header attend l'atterrissage
   const [playIntro] = useState(shouldPlayIntro)
   const [heroRevealed, setHeroRevealed] = useState(!playIntro)
   const revealHero = useCallback(() => setHeroRevealed(true), [])
