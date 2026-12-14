@@ -1,21 +1,9 @@
-const SEEN_KEY = 'lhirondelle_intro_seen'
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** L'intro auto-play ne joue qu'une fois par session, et jamais en mouvement réduit. */
+/**
+ * L'intro auto-play joue à chaque chargement de la home, sauf :
+ * - en mouvement réduit ;
+ * - sur un lien profond (#acces, #reserver…) : le visiteur vise une section, on ne le ramène pas en haut.
+ */
 export function shouldPlayIntro(): boolean {
-  if (reducedMotion()) return false
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === null
-  } catch {
-    return true // stockage indisponible (navigation privée stricte) : on joue l'intro
-  }
-}
-
-export function markIntroSeen() {
-  try {
-    sessionStorage.setItem(SEEN_KEY, '1')
-  } catch {
-    // sans stockage, l'intro rejouera au prochain chargement : sans gravité
-  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  return window.location.hash === ''
 }

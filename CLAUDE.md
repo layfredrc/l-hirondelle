@@ -93,7 +93,7 @@ src/
 - **Responsive :** Basculer sur `/frames/mobile/` si `window.innerWidth < 768`.
 - **Pas de scroll-scrubbing ni de pin :** le hero est une section fixe de `100svh` ; le scroll vers l'Acte 2 est immédiat.
 - **Intro auto-play (~2,6 s) :** dès que les 15 premières frames sont chargées, un tween GSAP joue toute la séquence (le reste se charge pendant le vol). Scroll verrouillé pendant l'intro (`lockScroll` / `unlockScroll` de `src/lib/scroll.ts` : Lenis stoppé + `overflow-hidden`), rendu à l'atterrissage. La dernière frame reste en place et devient le visuel du hero (zéro saut). À ~85 % du vol : fondu du header, du titre, du repère et des CTA. Bouton discret « Passer ». Délai de secours de 3 s : sans les premières frames, on atterrit directement.
-- **Une fois par session :** flag `sessionStorage` `lhirondelle_intro_seen` (`src/lib/intro.ts`) ; au rechargement, hero complet directement.
+- **À chaque chargement de la home** (`src/lib/intro.ts`), position de scroll non restaurée au rechargement ; sautée sur un lien profond (`#ancre`) : le visiteur arrive directement sur la section visée.
 - **Accessibilité (`prefers-reduced-motion`) :** pas d'intro, dernière frame et hero complet affichés d'emblée.
 
 ### C. Acte 3 — La Table (`Act3Dishes.tsx`)

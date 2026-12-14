@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { hero, nav } from '../../data/content'
-import { markIntroSeen } from '../../lib/intro'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
 
 type Sequence = { path: string; count: number }
@@ -23,8 +22,8 @@ const frameUrl = (seq: Sequence, i: number) =>
 /**
  * Acte 1 — intro auto-play puis hero fixe d'un écran (100svh).
  * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~2,6 s, scroll verrouillé, bouton « Passer »),
- * la dernière frame reste en place et devient le visuel du hero. Une seule fois par session ;
- * en mouvement réduit ou au rechargement, on arrive directement sur la devanture.
+ * la dernière frame reste en place et devient le visuel du hero. Joue à chaque chargement de la home ;
+ * en mouvement réduit ou sur un lien profond (#ancre), on arrive directement sur la devanture.
  */
 export function Act1HeroCanvas({
   playIntro,
@@ -131,7 +130,8 @@ export function Act1HeroCanvas({
       }
     }
 
-    markIntroSeen()
+    // l'intro part toujours du haut : pas de restauration de la position au rechargement
+    history.scrollRestoration = 'manual'
     lockScroll()
     window.scrollTo(0, 0)
 
