@@ -17,25 +17,23 @@ function Underline() {
 /**
  * Header permanent : barre plate pleine largeur, filet fin, papier translucide légèrement flouté.
  * La Carte (modale), Accès (ancre plan), Réserver. Apparaît en fondu à la fin de l'intro du hero.
- * Sur la Carte Secrète ouverte (fond bleu nuit), il bascule en bleu nuit / texte papier.
+ * Sur les fonds bleu nuit (Carte Secrète ouverte, footer), il bascule en bleu nuit / texte papier.
  */
 export function Nav({ secretOpen, revealed, onOpenMenu }: { secretOpen: boolean; revealed: boolean; onOpenMenu: () => void }) {
   const headerRef = useRef<HTMLElement>(null)
   const [overSecret, setOverSecret] = useState(false)
+  const [overFooter, setOverFooter] = useState(false)
 
   useEffect(() => {
-    // actif tant que la Carte Secrète passe sous le header (bord bas du header comme ligne de déclenchement)
+    // actif tant qu'une zone bleu nuit passe sous le header (bord bas du header comme ligne de déclenchement)
     const line = () => `${headerRef.current?.offsetHeight ?? 0}px`
-    const st = ScrollTrigger.create({
-      trigger: '#carte-secrete',
-      start: () => `top ${line()}`,
-      end: () => `bottom ${line()}`,
-      onToggle: (self) => setOverSecret(self.isActive),
-    })
-    return () => st.kill()
+    const watch = (trigger: string, set: (v: boolean) => void) =>
+      ScrollTrigger.create({ trigger, start: () => `top ${line()}`, end: () => `bottom ${line()}`, onToggle: (self) => set(self.isActive) })
+    const triggers = [watch('#carte-secrete', setOverSecret), watch('#reserver', setOverFooter)]
+    return () => triggers.forEach((st) => st.kill())
   }, [])
 
-  const night = secretOpen && overSecret
+  const night = (secretOpen && overSecret) || overFooter
 
   return (
     <header

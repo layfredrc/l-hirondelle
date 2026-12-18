@@ -26,3 +26,6 @@ dist-ssr
 # Captures et réglages locaux
 .playwright-mcp/
 .claude/settings.local.json
+
+# sorties de vérification du skill taste
+.taste-skill/

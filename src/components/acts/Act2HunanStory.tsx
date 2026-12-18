@@ -22,13 +22,9 @@ export function Act2HunanStory() {
         { '--ink': '0%' },
         { '--ink': '420%', ease: 'power1.in', scrollTrigger: { trigger: '[data-ink]', start: 'top 85%', end: 'center 45%', scrub: true } },
       )
-      gsap.from('[data-story]', {
-        autoAlpha: 0,
-        y: 16,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '[data-story]', start: 'top 85%' },
-      })
+      gsap.utils.toArray<HTMLElement>('[data-story]').forEach((el) =>
+        gsap.from(el, { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }),
+      )
     }, section)
 
     return () => ctx.revert()
@@ -39,7 +35,7 @@ export function Act2HunanStory() {
       ref={sectionRef}
       id="histoire"
       aria-labelledby="histoire-title"
-      className="relative z-10 pb-[12vh] md:pb-[14vh]"
+      className="vignette z-10 pb-[12vh] md:pb-[14vh]"
     >
       <div className="relative mx-auto max-w-[1440px] px-6 pt-[8vh] md:px-12">
         <h2
@@ -66,23 +62,41 @@ export function Act2HunanStory() {
 
           <div data-story className="mt-10 md:col-span-5 md:col-start-8 md:mt-0">
             <p className="max-w-[44ch] font-serif text-2xl leading-[1.4] text-ink md:text-[1.75rem]">{story.text}</p>
-            {/* Cadre photo de Jing & Chen : s'affiche dès que story.photo est renseigné dans content.ts.
+
+            {/* Cadre 4/3 prêt pour la photo de Jing & Chen (story.photo dans content.ts).
                 Vraie photo : pas de mix-blend-multiply, juste un filet discret. */}
-            {story.photo && (
-              <figure className="mt-10 max-w-xs border border-cobalt/15 p-2">
-                <img
-                  src={story.photo.src}
-                  width={story.photo.width}
-                  height={story.photo.height}
-                  alt={story.photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-auto w-full"
-                />
-              </figure>
-            )}
+            <figure className="mt-10 max-w-[20rem]">
+              <div className="aspect-[4/3] border border-cobalt/15 p-2">
+                {story.photo ? (
+                  <img
+                    src={story.photo.src}
+                    width={story.photo.width}
+                    height={story.photo.height}
+                    alt={story.photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <div aria-hidden="true" className="grid size-full place-items-center bg-cobalt/[0.05] font-cn text-5xl text-cobalt/15">
+                    湘
+                  </div>
+                )}
+              </div>
+              <figcaption className="mt-3 font-serif text-base italic text-ink-soft">{story.photoCaption}</figcaption>
+            </figure>
           </div>
         </div>
+
+        {/* repères maison */}
+        <ul data-story className="mt-14 grid grid-cols-2 border-t border-cobalt/15 md:mt-[8vh] md:grid-cols-4">
+          {story.facts.map((fact) => (
+            <li key={fact.lead} className="border-b border-cobalt/15 py-5 pr-4 md:border-b-0 md:border-l md:py-6 md:pl-6 md:first:border-l-0 md:first:pl-0">
+              <p className="font-serif text-[1.75rem] leading-none font-medium text-cobalt md:text-[2.25rem]">{fact.lead}</p>
+              <p className="mt-2 font-caps text-base font-semibold tracking-[0.04em] text-ink-muted md:text-lg">{fact.detail}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

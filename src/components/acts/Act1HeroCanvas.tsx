@@ -1,30 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { hero, nav } from '../../data/content'
-import { markIntroSeen } from '../../lib/intro'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
 
-type Sequence = { path: string; count: number }
-
-const DESKTOP: Sequence = { path: '/frames/desktop', count: 120 }
-const MOBILE: Sequence = { path: '/frames/mobile', count: 60 }
-/** Durée du vol complet, en secondes. */
-const INTRO_DURATION = 2.6
-/** Frames chargées avant de lancer le vol (le reste se charge pendant qu'il joue). */
-const READY_FRAMES = 15
-/** Réseau trop lent : passé ce délai sans les premières frames, on atterrit directement. */
+/** Le vol (5 s, générée par scripts/prepare-intro.mjs) et sa dernière image, visuel fixe du hero. */
+const VIDEO_URL = '/intro/vol.mp4'
+const STILL_URL = '/intro/hero.webp'
+/** Réseau trop lent ou lecture auto bloquée (iOS économie d'énergie) : passé ce délai sans lecture, on atterrit. */
 const READY_TIMEOUT_MS = 3000
 /** Part du vol à laquelle le hero (titre, repère, CTA) et la navigation apparaissent. */
-const REVEAL_AT = 0.85
-
-const frameUrl = (seq: Sequence, i: number) =>
-  `${seq.path}/frame_${String(i + 1).padStart(3, '0')}.webp`
+const REVEAL_AT = 0.7
+const fitEase = gsap.parseEase('power2.inOut')
 
 /**
  * Acte 1 — intro auto-play puis hero fixe d'un écran (100svh).
- * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~2,6 s, scroll verrouillé, bouton « Passer »),
- * la dernière frame reste en place et devient le visuel du hero. Une seule fois par session ;
- * en mouvement réduit ou au rechargement, on arrive directement sur la devanture.
+ * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~5 s, scroll verrouillé, bouton « Passer »),
+ * la dernière image reste en place et devient le visuel du hero. À chaque chargement ;
+ * en mouvement réduit, on arrive directement sur la devanture.
+ * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
  */
 export function Act1HeroCanvas({
   playIntro,
@@ -38,6 +31,7 @@ export function Act1HeroCanvas({
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const skipRef = useRef<() => void>(() => {})
   const [introRunning, setIntroRunning] = useState(playIntro)
 
@@ -47,34 +41,32 @@ export function Act1HeroCanvas({
     const ctx2d = canvas?.getContext('2d')
     if (!section || !canvas || !ctx2d) return
 
-    // shortcut: la séquence est choisie au montage, pas au resize ; recharger la page si on franchit 768px
-    const seq = window.innerWidth < 768 ? MOBILE : DESKTOP
-    const last = seq.count - 1
-    const images: (HTMLImageElement | undefined)[] = new Array(seq.count)
-    // fit : 0 = plan serré d'ouverture (portrait), 1 = cadrage final du hero
-    const state = { frame: playIntro ? 0 : last, fit: playIntro ? 0 : 1 }
+    // fit : 0 = cadrage d'ouverture, 1 = cadrage final du hero
+    const state = { fit: playIntro ? 0 : 1 }
+    let source: HTMLVideoElement | HTMLImageElement | null = null
     let cancelled = false
 
     const render = () => {
-      let i = Math.round(state.frame)
-      while (i > 0 && !images[i]) i-- // frame pas encore chargée : on garde la plus proche avant
-      const img = images[i]
-      if (!img) return
+      if (!source) return
+      const iw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth
+      const ih = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight
+      if (!iw || !ih) return
 
       const { width: cw, height: ch } = canvas
-      // object-contain ; en portrait la scène s'ouvre en plan serré sur l'oiseau (×3, cadré à gauche, en haut)
-      // puis recule à ×1.5, centrée sous le titre — seuls les bords de papier vide sortent du cadre
+      // object-contain ; pendant le vol le cadrage glisse vers la devanture (centrée à ~54 % de la vidéo).
+      // Portrait : ×1.5 (l'oiseau traverse tout le cadre, un plan plus serré le perdrait), centré sous le titre.
+      // Paysage : recule à ×0.75 et se décale à droite pour laisser la colonne du titre libre.
       const portrait = cw < ch
       const f = state.fit
-      const boost = portrait ? 3 - 1.5 * f : 1
-      const s = Math.min(cw / img.naturalWidth, ch / img.naturalHeight) * boost
-      const dw = img.naturalWidth * s
-      const dh = img.naturalHeight * s
-      const dx = portrait ? cw / 2 - (0.3 + 0.2 * f) * dw : (cw - dw) / 2
+      const boost = portrait ? 1.5 : 1 - 0.25 * f
+      const s = Math.min(cw / iw, ch / ih) * boost
+      const dw = iw * s
+      const dh = ih * s
+      const dx = cw * (portrait ? 0.5 : 0.5 + 0.1 * f) - (0.5 + 0.04 * f) * dw
       const dy = portrait ? ch * (0.39 + 0.25 * f) - dh / 2 : (ch - dh) / 2
 
       ctx2d.clearRect(0, 0, cw, ch)
-      ctx2d.drawImage(img, dx, dy, dw, dh)
+      ctx2d.drawImage(source, dx, dy, dw, dh)
       feather(dx, dy, dw, dh)
     }
 
@@ -95,21 +87,6 @@ export function Act1HeroCanvas({
       }
     }
 
-    const load = (i: number) =>
-      new Promise<void>((resolve) => {
-        const img = new Image()
-        img.src = frameUrl(seq, i)
-        img
-          .decode()
-          .then(() => {
-            if (cancelled) return
-            images[i] = img
-            render()
-          })
-          .catch(() => {})
-          .finally(resolve)
-      })
-
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(canvas.clientWidth * dpr)
@@ -121,9 +98,22 @@ export function Act1HeroCanvas({
 
     const ctx = gsap.context(() => {}, section)
 
-    // Pas d'intro (déjà vue, mouvement réduit) : seule la devanture est chargée, le hero est en place
-    if (!playIntro) {
-      void load(last)
+    // L'image fixe du hero devient la source dès l'atterrissage (d'emblée sans intro)
+    let landed = !playIntro
+    const still = new Image()
+    still.src = STILL_URL
+    still
+      .decode()
+      .then(() => {
+        if (cancelled || !landed) return
+        source = still
+        render()
+      })
+      .catch(() => {})
+
+    // Pas d'intro (mouvement réduit) : seule la devanture est chargée, le hero est en place
+    const video = videoRef.current
+    if (!playIntro || !video) {
       return () => {
         cancelled = true
         observer.disconnect()
@@ -131,13 +121,10 @@ export function Act1HeroCanvas({
       }
     }
 
-    markIntroSeen()
     lockScroll()
     window.scrollTo(0, 0)
 
-    let tl: gsap.core.Timeline | null = null
     let revealed = false
-    let landed = false
 
     const reveal = (duration: number) => {
       if (revealed) return
@@ -152,13 +139,24 @@ export function Act1HeroCanvas({
       })
     }
 
-    // Atterrissage (fin du vol ou « Passer ») : dernière frame, hero visible, scroll rendu
+    // Calé sur la vidéo, pas sur l'horloge : si elle bufferise, le cadrage et le titre l'attendent
+    const tick = () => {
+      const p = video.duration ? video.currentTime / video.duration : 0
+      // le cadrage glisse vers celui du hero et s'arrête quand le titre apparaît (sinon la devanture frôle le titre)
+      state.fit = fitEase(gsap.utils.clamp(0, 1, (p - (REVEAL_AT - 0.4)) / 0.4))
+      render()
+      if (p >= REVEAL_AT) reveal(1)
+    }
+
+    // Atterrissage (fin du vol, « Passer » ou lecture impossible) : image fixe, hero visible, scroll rendu
     const land = () => {
-      if (landed) return
+      // cancelled : le nettoyage (StrictMode) interrompt play(), ce rejet ne doit pas faire atterrir le montage suivant
+      if (landed || cancelled) return
       landed = true
       window.clearTimeout(timer)
-      tl?.kill()
-      state.frame = last
+      gsap.ticker.remove(tick)
+      video.pause()
+      if (still.complete && still.naturalWidth) source = still // sinon la vidéo reste, l'image la remplacera au décodage
       state.fit = 1
       render()
       reveal(0.5)
@@ -166,34 +164,36 @@ export function Act1HeroCanvas({
       setIntroRunning(false)
     }
     skipRef.current = land
-
-    const start = () => {
-      if (tl || landed || cancelled) return
-      window.clearTimeout(timer)
-      ctx.add(() => {
-        tl = gsap
-          .timeline({ onComplete: land })
-          .to(state, { frame: last, duration: INTRO_DURATION, ease: 'power1.inOut', onUpdate: render }, 0)
-          // portrait : le plan serré sur l'oiseau recule pendant la seconde moitié du vol
-          .to(state, { fit: 1, duration: INTRO_DURATION * 0.4, ease: 'power2.inOut', onUpdate: render }, INTRO_DURATION * 0.45)
-          .call(() => reveal(1), undefined, INTRO_DURATION * REVEAL_AT)
-      })
-    }
     const timer = window.setTimeout(land, READY_TIMEOUT_MS)
 
-    const ready = () => images.slice(0, Math.min(READY_FRAMES, seq.count)).every(Boolean)
-    const loadAndCheck = (i: number) => load(i).then(() => ready() && start())
-
-    // LCP : la première frame d'abord, puis la devanture (l'atterrissage est garanti), puis le vol dans l'ordre
-    void load(0).then(() => {
-      if (cancelled) return
-      void load(last)
-      for (let i = 1; i < last; i++) void loadAndCheck(i)
-    })
+    const onFirstFrame = () => {
+      if (landed || cancelled) return
+      source = video
+      render()
+    }
+    video.addEventListener('loadeddata', onFirstFrame)
+    video.addEventListener('ended', land)
+    video.muted = true // propriété exigée par la lecture auto (iOS), l'attribut React ne suffit pas
+    video.preload = 'auto'
+    video.src = VIDEO_URL
+    video
+      .play()
+      .then(() => {
+        if (landed || cancelled) return
+        window.clearTimeout(timer)
+        gsap.ticker.add(tick)
+      })
+      .catch(land) // lecture auto refusée (économie d'énergie iOS…) : on atterrit
 
     return () => {
       cancelled = true
       window.clearTimeout(timer)
+      gsap.ticker.remove(tick)
+      video.removeEventListener('loadeddata', onFirstFrame)
+      video.removeEventListener('ended', land)
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
       observer.disconnect()
       ctx.revert()
       skipRef.current = () => {}
@@ -201,12 +201,14 @@ export function Act1HeroCanvas({
     }
   }, [playIntro, onReveal])
 
-  // masqué jusqu'à la révélation quand l'intro joue ; GSAP l'affiche (autoAlpha) à ~85 % du vol
+  // masqué jusqu'à la révélation quand l'intro joue ; GSAP l'affiche (autoAlpha) à REVEAL_AT du vol
   const hidden = playIntro ? 'invisible opacity-0' : ''
 
   return (
-    <section ref={sectionRef} className="relative h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
+    <section ref={sectionRef} className="vignette h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
+      {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
+      <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
 
       <div className="relative mx-auto max-w-[1440px] px-6 pt-24 md:px-12 md:pt-[max(8vh,6.5rem)]">
         {/* 湘 : abréviation officielle du Hunan, posée comme un sceau */}
@@ -226,9 +228,10 @@ export function Act1HeroCanvas({
         </h1>
         <p
           data-reveal
-          className={`mt-3 max-w-[26ch] font-serif text-xl font-medium italic leading-snug text-cobalt mist-wash md:w-fit md:max-w-none md:text-3xl ${hidden}`}
+          className={`mt-3 max-w-[26ch] font-serif text-xl font-medium italic leading-snug text-cobalt mist-wash md:max-w-[17ch] md:text-3xl ${hidden}`}
         >
-          {hero.headline}. {hero.subtitle}
+          {/* desktop : la promesse sur sa propre ligne, le bloc reste étroit et ne touche jamais la devanture */}
+          <span className="md:block">{hero.headline}.</span> {hero.subtitle}
         </p>
         <div data-reveal className={`mt-6 flex items-center gap-2 md:mt-8 md:gap-4 ${hidden}`}>
           {/* angles droits, comme l'enseigne émaillée de la devanture */}
@@ -248,6 +251,27 @@ export function Act1HeroCanvas({
             </span>
           </button>
         </div>
+      </div>
+
+      {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite, sceau vermillon 燕 (l'hirondelle) au pied */}
+      <div
+        data-reveal
+        className={`absolute top-24 right-6 flex flex-col items-center gap-3 md:top-[max(14vh,7rem)] md:right-12 md:gap-4 lg:right-[max(3rem,calc((100vw-1440px)/2+3rem))] ${hidden}`}
+      >
+        <p className="font-cn text-[1.75rem] leading-[1.15] font-bold tracking-[0.12em] text-night [writing-mode:vertical-rl] md:text-[clamp(2.5rem,4.2vw,4.25rem)]">
+          <span lang="zh-Hans">{hero.cnName.text}</span>
+          <span className="sr-only">
+            {' '}
+            ({hero.cnName.pinyin} — {hero.cnName.fr})
+          </span>
+        </p>
+        <span
+          aria-hidden="true"
+          lang="zh-Hans"
+          className="grid size-7 place-items-center bg-vermilion font-cn text-sm font-bold text-paper md:size-9 md:text-base"
+        >
+          燕
+        </span>
       </div>
 
       {/* repère rassurant, au pied de la devanture */}

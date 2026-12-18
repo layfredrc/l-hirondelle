@@ -6,6 +6,7 @@ import { Act2HunanStory } from './components/acts/Act2HunanStory'
 import { Act3Dishes } from './components/acts/Act3Dishes'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
+import { Reviews } from './components/acts/Reviews'
 import { FullMenuModal } from './components/FullMenuModal'
 import { shouldPlayIntro } from './lib/intro'
 
@@ -14,7 +15,7 @@ function App() {
   const [secretOpen, setSecretOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const openMenu = () => setMenuOpen(true)
-  // intro auto-play : décidée une fois au montage (session, mouvement réduit) ; le header attend l'atterrissage
+  // intro auto-play : décidée une fois au montage (mouvement réduit) ; le header attend l'atterrissage
   const [playIntro] = useState(shouldPlayIntro)
   const [heroRevealed, setHeroRevealed] = useState(!playIntro)
   const revealHero = useCallback(() => setHeroRevealed(true), [])
@@ -27,6 +28,7 @@ function App() {
         <Act2HunanStory />
         <Act3Dishes onOpenMenu={openMenu} />
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
+        <Reviews />
       </main>
       <Act5Footer />
       <FullMenuModal open={menuOpen} onClose={() => setMenuOpen(false)} />

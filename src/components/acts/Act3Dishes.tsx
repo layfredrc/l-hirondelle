@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { dishes, PRICE_TBC } from '../../data/content'
 import { InkTitle } from '../InkTitle'
+import { SpiceGauge } from '../SpiceGauge'
+
+const badgeClass =
+  'inline-flex h-7 items-center gap-1 border border-cobalt/25 px-2 font-caps text-sm font-semibold tracking-[0.04em] text-cobalt'
 
 /**
  * Acte 3 — La Table : trois plats pour une première visite, en grille éditoriale (3 colonnes, empilées sur mobile).
@@ -27,7 +31,7 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
   }, [])
 
   return (
-    <section ref={sectionRef} id="table" aria-labelledby="table-title" className="relative py-[10vh] md:py-[14vh]">
+    <section ref={sectionRef} id="table" aria-labelledby="table-title" className="vignette py-[10vh] md:py-[14vh]">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <header data-table-head className="max-w-[40rem]">
           <h2
@@ -64,6 +68,19 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
                 <h3 id={`dish-${i}`} className="mt-2 font-serif text-[1.75rem] leading-[1.08] font-medium text-cobalt md:text-[2rem]">
                   {dish.name}
                 </h3>
+                {/* micro-badges : piment (icône maison) puis repères utiles */}
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {dish.spice > 0 && (
+                    <li className={badgeClass}>
+                      <SpiceGauge level={dish.spice} className="h-4" />
+                    </li>
+                  )}
+                  {dish.tags.map((tag) => (
+                    <li key={tag} className={badgeClass}>
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
                 <p className="mt-3 text-lg leading-[1.55] text-ink">{dish.description}</p>
                 {/* prix en pied de colonne, après un pointillé de carte imprimée */}
                 <p className="mt-auto flex items-baseline gap-3 pt-5 font-serif text-xl text-ink tabular-nums md:text-2xl">
@@ -75,7 +92,20 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
           ))}
         </ul>
 
-        <div className="mt-14 md:mt-16">
+        {/* bandeau discret « Formules & Sur place » */}
+        <div className="mt-14 border-y border-cobalt/15 py-5 md:mt-16 md:flex md:items-baseline md:gap-10">
+          <p className="font-caps text-base font-semibold tracking-[0.04em] text-ink-muted md:text-lg">{dishes.onSite.label}</p>
+          <ul className="mt-3 flex flex-col gap-2 text-lg text-ink md:mt-0 md:flex-row md:flex-wrap md:gap-x-0">
+            {dishes.onSite.points.map((point, i) => (
+              <li key={point} className="flex items-center">
+                {i > 0 && <span aria-hidden="true" className="mx-4 size-1 rounded-full bg-vermilion max-md:hidden" />}
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-8 md:mt-10">
           <button
             type="button"
             onClick={onOpenMenu}

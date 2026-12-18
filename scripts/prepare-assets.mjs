@@ -1,9 +1,9 @@
-// Illustrations sources (public/assets/img, du WebP malgré l'extension .jpeg)
+// Illustrations sources (sources/img, du WebP malgré l'extension .jpeg)
 // -> public/assets/<nom CLAUDE.md>.webp, rognées au contenu et redimensionnées.
 // Usage : node scripts/prepare-assets.mjs
 import sharp from 'sharp'
 
-const SRC = 'public/assets/img'
+const SRC = 'sources/img'
 const OUT = 'public/assets'
 
 const assets = [

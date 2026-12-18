@@ -2,7 +2,8 @@
 @import 'lenis/dist/lenis.css';
 
 @theme {
-  --color-paper: #f4efe6;
+  /* parchemin chaud du soir : plus profond, les aquarelles en multiply y gardent leur blanc fondu */
+  --color-paper: #ebe2d3;
   --color-cobalt: #1e3bc8;
   --color-vermilion: #c8281e;
   --color-ink-muted: rgb(30 59 200 / 0.75);
@@ -35,7 +36,7 @@
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    opacity: 0.35;
+    opacity: 0.2; /* ≈ 3,5 % de grain effectif (alpha du bruit 0,18) */
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -50,7 +51,21 @@
   mask-size: var(--ink);
 }
 
-/* Acte 5 : onde vermillon autour du point du restaurant sur le plan */
+/* Lumière tamisée : vignette radiale posée PAR-DESSUS le contenu en multiply.
+   Au-dessus (et non derrière) : elle assombrit papier et aquarelles d'un même geste, sans rectangle de papier visible. */
+@utility vignette {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background: radial-gradient(ellipse 110% 95% at 50% 45%, transparent 55%, rgb(90 60 30 / 0.16) 100%);
+  }
+}
+
 /* Brume de papier derrière un texte posé sur l'illustration : efface les traits d'encre sous la ligne, bords flous */
 @utility mist-wash {
   position: relative;

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { PRICE_TBC, secretMenu } from '../../data/content'
+import { PRICE_TBC, secretMenu, type SecretDish } from '../../data/content'
 import { SpiceGauge } from '../SpiceGauge'
 import { InkTitle } from '../InkTitle'
+import { ShowDishModal } from '../ShowDishModal'
 
 // Dans ink-blot.png (512px), la partie pleine de la tache fait ~20 % de la taille du masque :
 // pour couvrir une distance d depuis le clic, le masque doit mesurer d / 0.2.
@@ -21,6 +22,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const [open, setOpen] = useState(false)
+  const [shown, setShown] = useState<SecretDish | null>(null)
 
   useEffect(() => () => void tlRef.current?.kill(), [])
 
@@ -85,7 +87,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
       id="carte-secrete"
       aria-labelledby={open ? 'carte-secrete-titre' : undefined}
       aria-label={open ? undefined : secretMenu.title}
-      className={`relative overflow-hidden ${open ? 'bg-night text-paper' : 'bg-paper text-cobalt'}`}
+      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'vignette bg-paper text-cobalt'}`}
     >
       {!open ? (
         <div className="relative flex min-h-svh flex-col items-center justify-center gap-12 px-6 py-24 text-center">
@@ -145,13 +147,29 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
             </div>
           </header>
 
-          <ol className="mt-12 md:mt-16">
+          {/* Le réflexe du Hunan : composer sa commande */}
+          <aside data-open-reveal aria-label={secretMenu.reflex.label} className="mt-12 border-y border-paper/20 py-6 md:mt-16 md:grid md:grid-cols-12 md:items-baseline md:gap-8">
+            <p className="flex items-center gap-3 font-caps text-base font-semibold tracking-[0.04em] text-paper/75 md:col-span-4 md:text-lg">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-vermilion" />
+              {secretMenu.reflex.label}
+            </p>
+            <p className="mt-3 max-w-[52ch] font-serif text-xl leading-snug md:col-span-8 md:mt-0 md:text-2xl">{secretMenu.reflex.text}</p>
+          </aside>
+
+          <ol className="mt-4 md:mt-6">
             {secretMenu.dishes.map((dish) => (
               <li
                 key={dish.cn}
                 data-secret-dish
-                className="group grid gap-5 border-t border-paper/25 py-8 md:grid-cols-12 md:items-start md:gap-8 md:py-10"
+                className="group relative grid gap-5 border-t border-paper/25 py-8 first:border-t-0 md:grid-cols-12 md:items-start md:gap-8 md:py-10"
               >
+                {/* tout le plat est cliquable : ouvre « Montrer en salle » (nom en grand pour la salle) */}
+                <button
+                  type="button"
+                  onClick={() => setShown(dish)}
+                  aria-label={`${secretMenu.show.aria} ${dish.name}`}
+                  className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vermilion"
+                />
                 <p
                   lang="zh-Hans"
                   aria-hidden
@@ -171,6 +189,10 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                     {dish.name}
                   </h3>
                   <p className="mt-2 font-serif text-lg text-paper/75 italic">{dish.pinyin}</p>
+                  <p aria-hidden="true" className="mt-4 inline-flex items-center gap-2 font-caps text-base font-semibold tracking-[0.04em] text-paper/75 transition-colors duration-300 group-hover:text-paper">
+                    {secretMenu.show.hint}
+                    <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
+                  </p>
                 </div>
                 <div className="flex flex-col gap-4 md:col-span-4">
                   <div data-line className="flex min-h-9 items-center justify-between gap-6">
@@ -189,6 +211,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
           </ol>
         </div>
       )}
+      <ShowDishModal dish={shown} onClose={() => setShown(null)} />
     </section>
   )
 }

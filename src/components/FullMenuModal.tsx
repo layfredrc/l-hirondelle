@@ -1,5 +1,6 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useRef } from 'react'
 import { fullMenu, PRICE_TBC } from '../data/content'
+import { useDialog } from '../lib/useDialog'
 import { SpiceGauge } from './SpiceGauge'
 
 /**
@@ -10,32 +11,14 @@ import { SpiceGauge } from './SpiceGauge'
  * overflow hidden sur <html> fige la page derrière.
  */
 export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-      bodyRef.current?.scrollTo(0, 0)
-    }
-    if (!open && dialog.open) dialog.close()
-    document.documentElement.style.overflow = open ? 'hidden' : ''
-    return () => {
-      document.documentElement.style.overflow = ''
-    }
-  }, [open])
+  const { ref: dialogRef, onBackdrop } = useDialog(open, onClose, () => bodyRef.current?.scrollTo(0, 0))
 
   const jump = (id: string) => {
     const target = document.getElementById(`carte-${id}`)
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
     if (target) bodyRef.current?.scrollTo({ top: target.offsetTop - (headRef.current?.offsetHeight ?? 0), behavior: smooth ? 'smooth' : 'auto' })
-  }
-
-  const onBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) onClose()
   }
 
   return (
