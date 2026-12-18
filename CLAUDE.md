@@ -95,7 +95,7 @@ src/
 - **Chargement :** la `<video>` (muette, `playsinline`, invisible dans le DOM pour iOS) démarre au montage ; sa première image est dessinée dès `loadeddata`. Une seule vidéo pour desktop et mobile.
 - **Pas de scroll-scrubbing ni de pin :** le hero est une section fixe de `100svh` ; le scroll vers l'Acte 2 est immédiat.
 - **Intro auto-play (~5 s) :** la vidéo joue en entier ; le cadrage, l'apparition du hero et l'atterrissage se calent sur son `currentTime` (si elle bufferise, tout l'attend). Scroll verrouillé pendant l'intro (`lockScroll` / `unlockScroll` de `src/lib/scroll.ts` : Lenis stoppé + `overflow-hidden`), rendu à l'atterrissage. À la fin, `hero.webp` (identique à la dernière image) prend le relais (zéro saut). À ~70 % du vol : fondu du header, du titre, du repère et des CTA. Bouton discret « Passer ». Délai de secours de 3 s : lecture pas démarrée (réseau lent, lecture auto bloquée par l'économie d'énergie iOS) → on atterrit directement.
-- **À chaque chargement :** l'intro rejoue à chaque visite et rechargement (`src/lib/intro.ts`).
+- **À chaque chargement de la home** (`src/lib/intro.ts`), position de scroll non restaurée au rechargement ; sautée sur un lien profond (`#ancre`) : le visiteur arrive directement sur la section visée.
 - **Accessibilité (`prefers-reduced-motion`) :** pas d'intro, dernière frame et hero complet affichés d'emblée.
 
 ### C. Acte 3 — La Table (`Act3Dishes.tsx`)

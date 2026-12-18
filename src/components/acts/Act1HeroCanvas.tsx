@@ -15,8 +15,8 @@ const fitEase = gsap.parseEase('power2.inOut')
 /**
  * Acte 1 — intro auto-play puis hero fixe d'un écran (100svh).
  * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~5 s, scroll verrouillé, bouton « Passer »),
- * la dernière image reste en place et devient le visuel du hero. À chaque chargement ;
- * en mouvement réduit, on arrive directement sur la devanture.
+ * la dernière image reste en place et devient le visuel du hero. Joue à chaque chargement de la home ;
+ * en mouvement réduit ou sur un lien profond (#ancre), on arrive directement sur la devanture.
  * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
  */
 export function Act1HeroCanvas({
@@ -111,7 +111,7 @@ export function Act1HeroCanvas({
       })
       .catch(() => {})
 
-    // Pas d'intro (mouvement réduit) : seule la devanture est chargée, le hero est en place
+    // Pas d'intro (mouvement réduit, lien profond) : seule la devanture est chargée, le hero est en place
     const video = videoRef.current
     if (!playIntro || !video) {
       return () => {
@@ -121,6 +121,8 @@ export function Act1HeroCanvas({
       }
     }
 
+    // l'intro part toujours du haut : pas de restauration de la position au rechargement
+    history.scrollRestoration = 'manual'
     lockScroll()
     window.scrollTo(0, 0)
 
