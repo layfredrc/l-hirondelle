@@ -286,7 +286,9 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
         data-reveal
         className={`absolute top-24 right-6 md:top-[max(14vh,7rem)] md:right-12 lg:right-[max(3rem,calc((100vw-1440px)/2+3rem))] ${hidden}`}
       >
-        <p className="font-brush text-[2.25rem] leading-[1.05] text-cobalt [writing-mode:vertical-rl] md:text-[clamp(3rem,5vw,5rem)]">
+        {/* w-[1.05em] = une colonne (leading) : sans largeur fixée, WebKit la calcule avec la police de repli et ne la
+            recalcule pas au chargement de Ma Shan Zheng (la colonne sortait de l'écran sur iPhone) */}
+        <p className="w-[1.05em] font-brush text-[2.25rem] leading-[1.05] text-cobalt [writing-mode:vertical-rl] md:text-[clamp(3rem,5vw,5rem)]">
           <span lang="zh-Hans">{hero.cnName.text}</span>
           <span className="sr-only">
             {' '}
