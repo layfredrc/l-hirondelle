@@ -7,7 +7,7 @@ import { invitation, reviews } from '../../data/content'
  */
 export function Reviews() {
   return (
-    <section id="avis" aria-labelledby="avis-title" className="vignette py-[10vh] md:py-[12vh]">
+    <section id="avis" aria-labelledby="avis-title" className="relative py-[10vh] md:py-[12vh]">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div className="flex items-end gap-5">
@@ -23,11 +23,11 @@ export function Reviews() {
                 className="h-auto w-full mix-blend-multiply"
               />
             </span>
-            <h2 id="avis-title" className="font-serif text-[clamp(2.25rem,4vw,3.75rem)] leading-none font-medium tracking-[-0.02em] text-cobalt">
+            <h2 id="avis-title" className="font-serif text-[clamp(2.25rem,4vw,3.75rem)] leading-none text-cobalt">
               {reviews.title}
             </h2>
           </div>
-          <p className="font-serif text-xl text-ink">
+          <p className="text-xl text-ink">
             <span className="text-3xl font-medium text-cobalt tabular-nums md:text-4xl">{reviews.rating.score}</span>
             <span className="text-ink-soft"> / 5 · {reviews.rating.count} {reviews.rating.source}</span>
           </p>
@@ -37,10 +37,10 @@ export function Reviews() {
           {reviews.reviews.map((review, i) => (
             <li key={i} className="border-t border-cobalt/15 pt-6 md:border-t-0 md:px-8 md:pt-0 md:first:pl-0 md:last:pr-0">
               <figure>
-                <blockquote className="font-serif text-2xl leading-snug italic text-ink">« {review.text} »</blockquote>
-                <figcaption className="mt-4 font-caps text-base font-semibold tracking-[0.04em] text-ink-muted">
+                <blockquote className="text-2xl leading-snug font-serif italic text-ink">« {review.text} »</blockquote>
+                <figcaption className="mt-4 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
                   {review.author}
-                  <span className="mt-1 block font-serif text-sm font-normal tracking-normal text-vermilion italic">{reviews.placeholderNote}</span>
+                  <span className="mt-1 block text-sm font-normal tracking-normal text-vermilion font-serif italic">{reviews.placeholderNote}</span>
                 </figcaption>
               </figure>
             </li>
@@ -51,7 +51,7 @@ export function Reviews() {
           href={reviews.cta.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="group relative mt-10 inline-flex h-11 items-center font-caps text-base font-semibold tracking-[0.04em] text-cobalt md:mt-12 md:text-lg"
+          className="group relative mt-10 inline-flex h-11 items-center font-caps text-lg font-semibold tracking-[0.01em] text-cobalt md:mt-12 md:text-lg"
         >
           {reviews.cta.label}
           <span aria-hidden="true">&nbsp;↗</span>

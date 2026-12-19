@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { fullMenu, PRICE_TBC } from '../data/content'
+import { fullMenu } from '../data/content'
 import { useDialog } from '../lib/useDialog'
 import { SpiceGauge } from './SpiceGauge'
 
@@ -10,6 +10,9 @@ import { SpiceGauge } from './SpiceGauge'
  * data-lenis-prevent : Lenis laisse la molette / le toucher au scroll natif du tiroir ;
  * overflow hidden sur <html> fige la page derrière.
  */
+// sections encore vides (en attente de Jing & Chen) : masquées plutôt qu'affichées « à confirmer »
+const sections = fullMenu.sections.filter((section) => section.items.length > 0)
+
 export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
@@ -34,8 +37,8 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
         <header ref={headRef} className="sticky top-0 z-10 border-b border-cobalt/15 bg-paper/95 px-6 pt-5 backdrop-blur-sm md:px-10 md:pt-8">
           <div className="flex items-start justify-between gap-6">
             <div>
-              <p className="font-caps text-base font-semibold tracking-[0.04em] text-ink-muted">{fullMenu.eyebrow}</p>
-              <h2 id="carte-complete-titre" className="mt-2 font-serif text-5xl leading-none font-medium text-cobalt md:text-6xl">
+              <p className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">{fullMenu.eyebrow}</p>
+              <h2 id="carte-complete-titre" className="mt-2 font-serif text-5xl leading-none text-cobalt md:text-6xl">
                 {fullMenu.title}
               </h2>
             </div>
@@ -43,20 +46,20 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
               type="button"
               onClick={onClose}
               aria-label={fullMenu.closeLabel}
-              className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center text-cobalt transition-[color,rotate] duration-300 hover:rotate-90 hover:text-vermilion focus-visible:outline-2 focus-visible:outline-vermilion"
+              className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center text-cobalt transition-[color,rotate] duration-300 hover:rotate-90 hover:text-vermilion focus-visible:outline-2 focus-visible:outline-cobalt"
             >
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
                 <path d="M5 5l14 14M19 5L5 19" />
               </svg>
             </button>
           </div>
-          <nav aria-label="Sections de la carte" className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-4 md:mx-0 md:flex-wrap md:px-0">
-            {fullMenu.sections.map((section) => (
+          <nav aria-label="Sections de la carte" className="-mx-6 mt-3 flex gap-x-5 overflow-x-auto px-6 pb-3 md:mx-0 md:flex-wrap md:px-0">
+            {sections.map((section) => (
               <button
                 key={section.id}
                 type="button"
                 onClick={() => jump(section.id)}
-                className="inline-flex h-11 shrink-0 cursor-pointer items-center border border-cobalt/20 px-4 font-caps text-base font-semibold tracking-[0.04em] whitespace-nowrap text-cobalt transition-colors duration-300 hover:border-cobalt hover:bg-cobalt hover:text-paper"
+                className="inline-flex h-11 shrink-0 cursor-pointer items-center font-caps text-lg font-semibold tracking-[0.01em] whitespace-nowrap text-cobalt underline decoration-transparent decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
               >
                 {section.label}
               </button>
@@ -65,16 +68,16 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
         </header>
 
         <div className="px-6 pb-16 md:px-10">
-          {fullMenu.sections.map((section) => (
+          {sections.map((section) => (
             <section key={section.id} id={`carte-${section.id}`} aria-labelledby={`carte-${section.id}-titre`} className="pt-10">
-              <h3 id={`carte-${section.id}-titre`} className="font-serif text-3xl font-medium text-cobalt md:text-4xl">
+              <h3 id={`carte-${section.id}-titre`} className="font-serif text-3xl text-cobalt md:text-4xl">
                 {section.label}
               </h3>
               <ul className="mt-3 divide-y divide-cobalt/10">
                 {section.items.map((item) => (
                   <li key={item.name} className="grid grid-cols-[1fr_auto] gap-x-6 py-4">
                     <div>
-                      <p className="font-serif text-xl leading-snug text-ink">
+                      <p className="text-xl leading-snug text-ink">
                         {item.cn && (
                           <span lang="zh-Hans" className="mr-2 font-cn text-lg text-cobalt">
                             {item.cn}
@@ -89,7 +92,7 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
                         </div>
                       )}
                     </div>
-                    <p className="font-serif text-lg whitespace-nowrap text-ink tabular-nums">{item.price ?? PRICE_TBC}</p>
+                    {item.price && <p className="text-lg whitespace-nowrap text-ink tabular-nums">{item.price}</p>}
                   </li>
                 ))}
               </ul>

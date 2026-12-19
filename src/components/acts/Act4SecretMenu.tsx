@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { PRICE_TBC, secretMenu, type SecretDish } from '../../data/content'
+import { secretMenu, type SecretDish } from '../../data/content'
 import { SpiceGauge } from '../SpiceGauge'
 import { InkTitle } from '../InkTitle'
 import { ShowDishModal } from '../ShowDishModal'
@@ -63,20 +63,8 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
 
     const ctx = gsap.context(() => {
       // opacity et non autoAlpha : visibility:hidden ferait perdre le focus au titre
+      // un seul fondu à l'ouverture : l'encre a déjà fait le spectacle
       gsap.from('[data-open-reveal]', { opacity: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.1 })
-      gsap.utils.toArray<HTMLElement>('[data-secret-dish]').forEach((dish) => {
-        gsap
-          .timeline({ scrollTrigger: { trigger: dish, start: 'top 85%' } })
-          .from(dish.querySelectorAll('[data-cn-char]'), {
-            autoAlpha: 0,
-            filter: 'blur(10px)',
-            yPercent: 12,
-            duration: 0.9,
-            ease: 'power2.out',
-            stagger: 0.08,
-          })
-          .from(dish.querySelectorAll('[data-line]'), { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.2)
-      })
     }, section)
     return () => ctx.revert()
   }, [open])
@@ -87,11 +75,11 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
       id="carte-secrete"
       aria-labelledby={open ? 'carte-secrete-titre' : undefined}
       aria-label={open ? undefined : secretMenu.title}
-      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'vignette bg-paper text-cobalt'}`}
+      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative bg-paper text-cobalt'}`}
     >
       {!open ? (
-        <div className="relative flex min-h-svh flex-col items-center justify-center gap-12 px-6 py-24 text-center">
-          <p data-locked-fade className="max-w-2xl font-serif text-2xl leading-snug italic md:text-4xl">
+        <div className="relative flex min-h-[60svh] flex-col items-center justify-center gap-10 px-6 py-[12vh] text-center">
+          <p data-locked-fade className="max-w-2xl text-2xl leading-snug font-serif italic md:text-4xl">
             {secretMenu.hook}
           </p>
 
@@ -105,7 +93,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
           <button
             type="button"
             onClick={unlock}
-            className="group relative z-10 flex cursor-pointer flex-col items-center gap-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-vermilion"
+            className="group relative z-10 flex cursor-pointer flex-col items-center gap-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-cobalt"
           >
             <img
               ref={sealRef}
@@ -117,7 +105,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
               decoding="async"
               className="w-32 transition-transform duration-500 group-hover:-rotate-2 group-hover:scale-[1.03] motion-reduce:transition-none md:w-40"
             />
-            <span data-locked-fade className="font-caps text-base font-semibold tracking-[0.04em] text-ink-muted">
+            <span data-locked-fade className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
               {secretMenu.sealLabel}
             </span>
           </button>
@@ -126,22 +114,22 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
         <div className="mx-auto max-w-[1440px] px-6 py-[12vh] md:px-12">
           <header className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-7">
-              <p data-open-reveal lang="zh-Hans" className="font-caps text-base font-semibold tracking-[0.04em] text-paper/75">
+              <p data-open-reveal lang="zh-Hans" className="font-caps text-lg font-semibold tracking-[0.01em] text-paper/75">
                 {secretMenu.eyebrow}
               </p>
               <h2
                 ref={titleRef}
                 id="carte-secrete-titre"
                 tabIndex={-1}
-                className="mt-5 font-serif text-5xl leading-none outline-none md:text-8xl"
+                className="mt-5 font-serif text-[clamp(2.5rem,4.2vw,4rem)] leading-none outline-none"
               >
                 <InkTitle text={secretMenu.title} />
               </h2>
             </div>
             <div data-open-reveal className="self-end md:col-span-4 md:col-start-9">
-              <p className="font-serif text-xl italic text-paper/80 md:text-2xl">{secretMenu.intro}</p>
+              <p className="text-xl font-serif italic text-paper/80 md:text-2xl">{secretMenu.intro}</p>
               {/* mode d'emploi en salle : la phrase à retenir, mise en avant */}
-              <p className="mt-5 border-l-2 border-vermilion pl-4 font-serif text-2xl leading-snug md:text-3xl">
+              <p className="mt-5 border-l border-paper/40 pl-4 text-2xl leading-snug md:text-3xl">
                 {secretMenu.howTo}
               </p>
             </div>
@@ -149,11 +137,10 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
 
           {/* Le réflexe du Hunan : composer sa commande */}
           <aside data-open-reveal aria-label={secretMenu.reflex.label} className="mt-12 border-y border-paper/20 py-6 md:mt-16 md:grid md:grid-cols-12 md:items-baseline md:gap-8">
-            <p className="flex items-center gap-3 font-caps text-base font-semibold tracking-[0.04em] text-paper/75 md:col-span-4 md:text-lg">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-vermilion" />
+            <p className="flex items-center gap-3 font-caps text-lg font-semibold tracking-[0.01em] text-paper/75 md:col-span-4 md:text-lg">
               {secretMenu.reflex.label}
             </p>
-            <p className="mt-3 max-w-[52ch] font-serif text-xl leading-snug md:col-span-8 md:mt-0 md:text-2xl">{secretMenu.reflex.text}</p>
+            <p className="mt-3 max-w-[52ch] text-xl leading-snug md:col-span-8 md:mt-0 md:text-2xl">{secretMenu.reflex.text}</p>
           </aside>
 
           <ol className="mt-4 md:mt-6">
@@ -168,39 +155,35 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                   type="button"
                   onClick={() => setShown(dish)}
                   aria-label={`${secretMenu.show.aria} ${dish.name}`}
-                  className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vermilion"
+                  className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
                 />
                 <p
                   lang="zh-Hans"
                   aria-hidden
-                  className="font-cn text-5xl leading-none font-semibold transition-colors duration-500 group-hover:text-vermilion md:col-span-4 md:text-7xl"
+                  className="font-cn text-5xl leading-none transition-colors duration-500 group-hover:text-paper/70 md:col-span-4 md:text-7xl"
                 >
-                  {[...dish.cn].map((c, k) => (
-                    <span key={k} data-cn-char className="inline-block">
-                      {c}
-                    </span>
-                  ))}
+                  {dish.cn}
                 </p>
-                <div data-line className="md:col-span-4">
+                <div className="md:col-span-4">
                   <h3 className="font-serif text-3xl leading-tight md:text-4xl">
                     <span className="sr-only" lang="zh-Hans">
                       {dish.cn},{' '}
                     </span>
                     {dish.name}
                   </h3>
-                  <p className="mt-2 font-serif text-lg text-paper/75 italic">{dish.pinyin}</p>
-                  <p aria-hidden="true" className="mt-4 inline-flex items-center gap-2 font-caps text-base font-semibold tracking-[0.04em] text-paper/75 transition-colors duration-300 group-hover:text-paper">
+                  <p className="mt-2 text-lg text-paper/75 font-serif italic">{dish.pinyin}</p>
+                  <p aria-hidden="true" className="mt-4 inline-flex items-center gap-2 font-caps text-lg font-semibold tracking-[0.01em] text-paper/75 transition-colors duration-300 group-hover:text-paper">
                     {secretMenu.show.hint}
                     <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
                   </p>
                 </div>
                 <div className="flex flex-col gap-4 md:col-span-4">
-                  <div data-line className="flex min-h-9 items-center justify-between gap-6">
+                  <div className="flex min-h-9 items-center justify-between gap-6">
                     <SpiceGauge level={dish.spice} />
-                    <p className="font-serif text-xl tabular-nums md:text-2xl">{dish.price ?? PRICE_TBC}</p>
+                    {dish.price && <p className="text-xl tabular-nums md:text-2xl">{dish.price}</p>}
                   </div>
-                  <figure data-line>
-                    <figcaption className="font-caps text-base font-semibold tracking-[0.04em] text-paper/75">
+                  <figure>
+                    <figcaption className="font-caps text-lg font-semibold tracking-[0.01em] text-paper/75">
                       {secretMenu.wordLabel}
                     </figcaption>
                     <blockquote className="mt-2 leading-relaxed text-paper/90">« {dish.word} »</blockquote>

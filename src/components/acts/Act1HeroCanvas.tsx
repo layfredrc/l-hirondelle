@@ -1,39 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { hero, nav } from '../../data/content'
+import { hero, invitation, nav, primaryAction } from '../../data/content'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
+import { openStatus } from '../../lib/openStatus'
 
 /** Le vol (5 s, générée par scripts/prepare-intro.mjs) et sa dernière image, visuel fixe du hero. */
 const VIDEO_URL = '/intro/vol.mp4'
 const STILL_URL = '/intro/hero.webp'
 /** Réseau trop lent ou lecture auto bloquée (iOS économie d'énergie) : passé ce délai sans lecture, on atterrit. */
 const READY_TIMEOUT_MS = 3000
+/** Vol de 5 s joué en ~3 s : le visiteur affamé n'attend pas. */
+const PLAYBACK_RATE = 1.6
 /** Part du vol à laquelle le hero (titre, repère, CTA) et la navigation apparaissent. */
 const REVEAL_AT = 0.7
 const fitEase = gsap.parseEase('power2.inOut')
 
 /**
  * Acte 1 — intro auto-play puis hero fixe d'un écran (100svh).
- * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~5 s, scroll verrouillé, bouton « Passer »),
- * la dernière image reste en place et devient le visuel du hero. Joue à chaque chargement de la home ;
- * en mouvement réduit ou sur un lien profond (#ancre), on arrive directement sur la devanture.
+ * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~3 s, bouton « Passer l'intro ») ; le premier
+ * geste (molette, toucher, touche) atterrit aussitôt. La dernière image devient le visuel du hero.
+ * Une fois par session ; en mouvement réduit ou sur un lien profond (#ancre), on arrive directement sur la devanture.
  * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
  */
-export function Act1HeroCanvas({
-  playIntro,
-  onReveal,
-  onOpenMenu,
-}: {
-  playIntro: boolean
-  /** Appelé quand le hero se révèle : le header apparaît en même temps. */
-  onReveal: () => void
-  onOpenMenu: () => void
-}) {
+export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; onOpenMenu: () => void }) {
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const skipRef = useRef<() => void>(() => {})
   const [introRunning, setIntroRunning] = useState(playIntro)
+  const [status] = useState(() => openStatus(invitation.hours))
 
   useEffect(() => {
     const section = sectionRef.current
@@ -63,7 +58,8 @@ export function Act1HeroCanvas({
       const dw = iw * s
       const dh = ih * s
       const dx = cw * (portrait ? 0.5 : 0.5 + 0.1 * f) - (0.5 + 0.04 * f) * dw
-      const dy = portrait ? ch * (0.39 + 0.25 * f) - dh / 2 : (ch - dh) / 2
+      // portrait : le vol au centre de l'écran (plus de moitié basse vide), puis glisse sous le titre
+      const dy = portrait ? ch * (0.5 + 0.14 * f) - dh / 2 : (ch - dh) / 2
 
       ctx2d.clearRect(0, 0, cw, ch)
       ctx2d.drawImage(source, dx, dy, dw, dh)
@@ -131,7 +127,6 @@ export function Act1HeroCanvas({
     const reveal = (duration: number) => {
       if (revealed) return
       revealed = true
-      onReveal()
       ctx.add(() => {
         gsap.fromTo(
           '[data-reveal]',
@@ -156,6 +151,7 @@ export function Act1HeroCanvas({
       if (landed || cancelled) return
       landed = true
       window.clearTimeout(timer)
+      gestures.forEach((g) => window.removeEventListener(g, land))
       gsap.ticker.remove(tick)
       video.pause()
       if (still.complete && still.naturalWidth) source = still // sinon la vidéo reste, l'image la remplacera au décodage
@@ -167,6 +163,9 @@ export function Act1HeroCanvas({
     }
     skipRef.current = land
     const timer = window.setTimeout(land, READY_TIMEOUT_MS)
+    // le visiteur veut descendre : on ne le retient pas
+    const gestures = ['wheel', 'touchmove', 'keydown'] as const
+    gestures.forEach((g) => window.addEventListener(g, land, { once: true, passive: true }))
 
     const onFirstFrame = () => {
       if (landed || cancelled) return
@@ -178,6 +177,8 @@ export function Act1HeroCanvas({
     video.muted = true // propriété exigée par la lecture auto (iOS), l'attribut React ne suffit pas
     video.preload = 'auto'
     video.src = VIDEO_URL
+    video.playbackRate = PLAYBACK_RATE
+    video.defaultPlaybackRate = PLAYBACK_RATE
     video
       .play()
       .then(() => {
@@ -190,6 +191,7 @@ export function Act1HeroCanvas({
     return () => {
       cancelled = true
       window.clearTimeout(timer)
+      gestures.forEach((g) => window.removeEventListener(g, land))
       gsap.ticker.remove(tick)
       video.removeEventListener('loadeddata', onFirstFrame)
       video.removeEventListener('ended', land)
@@ -201,52 +203,47 @@ export function Act1HeroCanvas({
       skipRef.current = () => {}
       if (!landed) unlockScroll() // démontage en plein vol (StrictMode) : ne jamais laisser la page figée
     }
-  }, [playIntro, onReveal])
+  }, [playIntro])
 
   // masqué jusqu'à la révélation quand l'intro joue ; GSAP l'affiche (autoAlpha) à REVEAL_AT du vol
   const hidden = playIntro ? 'invisible opacity-0' : ''
 
   return (
-    <section ref={sectionRef} className="vignette h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
+    <section ref={sectionRef} id="accueil" className="relative h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
+      <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
       {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
       <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
 
-      <div className="relative mx-auto max-w-[1440px] px-6 pt-24 md:px-12 md:pt-[max(8vh,6.5rem)]">
-        {/* 湘 : abréviation officielle du Hunan, posée comme un sceau */}
-        <span
-          data-reveal
-          aria-hidden="true"
-          className={`grid size-9 place-items-center bg-cobalt font-cn text-lg font-bold text-paper md:size-11 md:text-xl ${hidden}`}
-        >
-          湘
-        </span>
+      <div className="relative mx-auto max-w-[1440px] px-6 pt-24 max-md:pr-20 md:px-12 md:pt-[max(8vh,6.5rem)]">
         <h1
           id="hero-title"
           data-reveal
-          className={`mt-4 font-serif text-[clamp(3.25rem,6.4vw,6.5rem)] leading-[0.92] font-medium tracking-[-0.02em] text-cobalt md:mt-5 ${hidden}`}
+          className={`font-serif text-[clamp(3.25rem,6vw,6rem)] leading-[1.02] text-cobalt ${hidden}`}
         >
           {hero.title}
         </h1>
         <p
           data-reveal
-          className={`mt-3 max-w-[26ch] font-serif text-xl font-medium italic leading-snug text-cobalt mist-wash md:max-w-[17ch] md:text-3xl ${hidden}`}
+          className={`mt-3 max-w-[26ch] text-xl font-serif italic leading-snug text-cobalt mist-wash md:max-w-[17ch] md:text-3xl ${hidden}`}
         >
           {/* desktop : la promesse sur sa propre ligne, le bloc reste étroit et ne touche jamais la devanture */}
           <span className="md:block">{hero.headline}.</span> {hero.subtitle}
         </p>
         <div data-reveal className={`mt-6 flex items-center gap-2 md:mt-8 md:gap-4 ${hidden}`}>
-          {/* angles droits, comme l'enseigne émaillée de la devanture */}
+          {/* action principale : aplat rouge sceau, angles droits comme l'enseigne émaillée */}
           <a
-            href={nav.reserveHref}
-            className="inline-flex h-12 items-center bg-cobalt px-6 font-caps text-lg font-semibold tracking-[0.04em] text-paper transition-[background-color,scale] duration-300 hover:bg-night active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
+            href={primaryAction.href}
+            {...(primaryAction.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="inline-flex h-12 items-center bg-cobalt px-6 font-caps text-lg font-semibold tracking-[0.01em] text-paper transition-[background-color,scale] duration-300 hover:bg-night active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
           >
-            {nav.reserveLabel}
+            {primaryAction.label}
+            {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
           </a>
           <button
             type="button"
             onClick={onOpenMenu}
-            className="group inline-flex h-12 cursor-pointer items-center px-4 font-caps text-lg font-semibold tracking-[0.04em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
+            className="group inline-flex h-12 cursor-pointer items-center px-4 font-caps text-lg font-semibold tracking-[0.01em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
           >
             <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">
               {nav.menuLabel}
@@ -255,35 +252,28 @@ export function Act1HeroCanvas({
         </div>
       </div>
 
-      {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite, sceau vermillon 燕 (l'hirondelle) au pied */}
+      {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite, à l'encre cobalt */}
       <div
         data-reveal
-        className={`absolute top-24 right-6 flex flex-col items-center gap-3 md:top-[max(14vh,7rem)] md:right-12 md:gap-4 lg:right-[max(3rem,calc((100vw-1440px)/2+3rem))] ${hidden}`}
+        className={`absolute top-24 right-6 md:top-[max(14vh,7rem)] md:right-12 lg:right-[max(3rem,calc((100vw-1440px)/2+3rem))] ${hidden}`}
       >
-        <p className="font-cn text-[1.75rem] leading-[1.15] font-bold tracking-[0.12em] text-night [writing-mode:vertical-rl] md:text-[clamp(2.5rem,4.2vw,4.25rem)]">
+        <p className="font-brush text-[2.25rem] leading-[1.05] text-cobalt [writing-mode:vertical-rl] md:text-[clamp(3rem,5vw,5rem)]">
           <span lang="zh-Hans">{hero.cnName.text}</span>
           <span className="sr-only">
             {' '}
             ({hero.cnName.pinyin} — {hero.cnName.fr})
           </span>
         </p>
-        <span
-          aria-hidden="true"
-          lang="zh-Hans"
-          className="grid size-7 place-items-center bg-vermilion font-cn text-sm font-bold text-paper md:size-9 md:text-base"
-        >
-          燕
-        </span>
       </div>
 
-      {/* repère rassurant, au pied de la devanture */}
+      {/* repère rassurant, au pied de la devanture : ouvert maintenant ?, adresse, prix, végé */}
       <ul
         data-reveal
-        className={`absolute inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 font-caps text-base font-bold tracking-[0.04em] text-cobalt mist-wash md:bottom-7 md:text-xl ${hidden}`}
+        className={`absolute inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 font-caps text-base font-bold tracking-[0.01em] text-cobalt mist-wash md:bottom-7 md:text-xl ${hidden}`}
       >
-        {hero.facts.map((fact, i) => (
-          <li key={fact} className="flex items-center gap-3 max-md:first:basis-full max-md:first:justify-center">
-            {i > 0 && <span aria-hidden="true" className={`size-1 rounded-full bg-cobalt/50 ${i === 1 ? 'max-md:hidden' : ''}`} />}
+        {[status, ...hero.facts].map((fact, i) => (
+          <li key={fact} className="flex items-center gap-3 max-md:[&:nth-child(-n+2)]:basis-full max-md:[&:nth-child(-n+2)]:justify-center">
+            {i > 0 && <span aria-hidden="true" className={`size-1 rounded-full bg-cobalt/50 ${i <= 2 ? 'max-md:hidden' : ''}`} />}
             {fact}
           </li>
         ))}
@@ -293,9 +283,10 @@ export function Act1HeroCanvas({
         <button
           type="button"
           onClick={() => skipRef.current()}
-          className="absolute right-4 bottom-4 z-10 inline-flex h-11 cursor-pointer items-center px-3 font-caps text-base font-semibold tracking-[0.04em] text-cobalt/70 transition-colors duration-300 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:right-8 md:bottom-6"
+          className="group absolute right-4 bottom-4 z-10 inline-flex h-11 cursor-pointer items-center gap-2 px-3 font-caps text-lg font-semibold tracking-[0.01em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:right-8 md:bottom-6"
         >
-          {hero.skipLabel}
+          <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">{hero.skipLabel}</span>
+          <span aria-hidden="true">→</span>
         </button>
       )}
     </section>

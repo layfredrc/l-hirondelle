@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Nav } from './components/Nav'
 import { Act1HeroCanvas } from './components/acts/Act1HeroCanvas'
@@ -14,16 +14,14 @@ function App() {
   const [secretOpen, setSecretOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const openMenu = () => setMenuOpen(true)
-  // intro auto-play : décidée une fois au montage (mouvement réduit, lien profond) ; le header attend l'atterrissage
+  // intro auto-play : décidée une fois au montage (mouvement réduit, lien profond, déjà vue dans la session)
   const [playIntro] = useState(shouldPlayIntro)
-  const [heroRevealed, setHeroRevealed] = useState(!playIntro)
-  const revealHero = useCallback(() => setHeroRevealed(true), [])
 
   return (
     <SmoothScroll>
-      <Nav secretOpen={secretOpen} revealed={heroRevealed} onOpenMenu={openMenu} />
+      <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
       <main>
-        <Act1HeroCanvas playIntro={playIntro} onReveal={revealHero} onOpenMenu={openMenu} />
+        <Act1HeroCanvas playIntro={playIntro} onOpenMenu={openMenu} />
         <Act2HunanStory />
         <Act3Dishes onOpenMenu={openMenu} />
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />

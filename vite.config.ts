@@ -23,7 +23,7 @@ function cnFontSubset(): Plugin {
   return {
     name: 'cn-font-subset',
     transformIndexHtml: (html) =>
-      html.replace('__CN_FONT_TEXT__', encodeURIComponent([...cjkChars('src')].sort().join(''))),
+      html.replaceAll('__CN_FONT_TEXT__', encodeURIComponent([...cjkChars('src')].sort().join(''))),
   }
 }
 

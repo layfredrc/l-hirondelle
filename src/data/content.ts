@@ -18,12 +18,9 @@ export const hero: HeroContent = {
   headline: 'Cuisine du Hunan',
   subtitle: 'Face à la Garonne, piment compris.',
   facts: ['43 Quai Richelieu, Bordeaux', 'Menu dès 20,90 €', 'Options végé'],
-  skipLabel: 'Passer',
+  skipLabel: 'Passer l’intro',
   cnName: { text: '湘辣诱惑', pinyin: 'Xiāng Là Yòu Huò', fr: 'Tentation épicée du Hunan' },
 }
-
-/** Placeholder unique tant que Jing & Chen n'ont pas donné leurs tarifs. */
-export const PRICE_TBC = '[Prix à confirmer]'
 
 export type Phone = { display: string; tel: string }
 
@@ -41,8 +38,6 @@ export type StoryContent = {
   /** Photo de Jing & Chen : remplace le cadre d'attente dès que ce champ est rempli. */
   photo?: { src: string; width: number; height: number; alt: string }
   photoCaption: string
-  /** Repères maison : un mot fort + son détail. */
-  facts: { lead: string; detail: string }[]
 }
 
 export const story: StoryContent = {
@@ -55,13 +50,7 @@ export const story: StoryContent = {
     height: 839,
     alt: "Aquarelle : piments rouges frais et hachés, pâte de piment dans un bol de porcelaine bleue, tête d'ail",
   },
-  photoCaption: 'Jing & Chen en cuisine — photo à venir',
-  facts: [
-    { lead: '2 cartes', detail: 'française & chinoise' },
-    { lead: 'Au wok', detail: 'cuisiné minute' },
-    { lead: 'Dès 20,90 €', detail: 'menu · options végé' },
-    { lead: 'Terrasse', detail: 'Quai Richelieu' },
-  ],
+  photoCaption: 'Jing & Chen en cuisine',
   // TODO(client) : photo de Jing & Chen, ex. { src: '/assets/jing-chen.webp', width: 1200, height: 1500, alt: 'Jing et Chen devant la devanture bleue' }
 }
 
@@ -70,17 +59,26 @@ export type NavContent = {
   accessLabel: string
   accessHref: string
   reserveLabel: string
-  reserveHref: string
+  /** Action principale sans numéro : venir (itinéraire), jamais un bouton mort. */
+  visitLabel: string
+  visitHref: string
 }
+
+const DIRECTIONS_HREF = 'https://www.google.com/maps/dir/?api=1&destination=43+Quai+Richelieu%2C+33000+Bordeaux'
 
 export const nav: NavContent = {
   menuLabel: 'La Carte',
-  accessLabel: 'Accès',
+  accessLabel: 'Horaires & Accès',
   accessHref: '#acces',
   reserveLabel: 'Réserver',
-  // sans numéro, « Réserver » mène aux infos pratiques ; avec, il appelle directement
-  reserveHref: contact.phone ? `tel:${contact.phone.tel}` : '#reserver',
+  visitLabel: 'Venir ce soir',
+  visitHref: DIRECTIONS_HREF,
 }
+
+/** Action principale partout (hero, barre mobile, footer) : appeler dès qu'un numéro existe, sinon l'itinéraire. */
+export const primaryAction = contact.phone
+  ? { label: nav.reserveLabel, href: `tel:${contact.phone.tel}`, external: false }
+  : { label: nav.visitLabel, href: nav.visitHref, external: true }
 
 export type Illustration = { src: string; width: number; height: number; alt: string }
 
@@ -92,7 +90,7 @@ export type Dish = {
   cn: string
   pinyin?: string
   description: string
-  /** Prix indicatif ; absent = PRICE_TBC. */
+  /** Prix indicatif ; absent = rien d'affiché. */
   price?: string
   image: Illustration
   spice: SpiceLevel
@@ -116,7 +114,7 @@ export const dishes: DishesContent = {
   cta: 'Voir toute la carte',
   onSite: {
     label: 'Formules & Sur place',
-    points: ['Menu dès 20,90 €', 'Piment dosé à la demande, du doux au très relevé', 'Options végétariennes à la carte'],
+    points: ['Menu dès 20,90 €', 'Piment dosé à la demande, du doux au très relevé', 'Terrasse sur le Quai Richelieu'],
   },
   // TODO(client) : niveaux de piment et badges à valider avec Jing & Chen
   dishes: [
@@ -125,7 +123,7 @@ export const dishes: DishesContent = {
       cn: '一碗香',
       description:
         "Littéralement « Un bol de parfum ». Un grand classique du Hunan où les saveurs sautées au wok s'équilibrent entre chaleur franche et arômes profonds.",
-      image: { src: '/assets/yi-wan-xiang.webp', width: 1097, height: 1400, alt: 'Aquarelle du Yi Wan Xiang' },
+      image: { src: '/assets/yi-wan-xiang.webp', width: 1097, height: 1400, alt: 'Aquarelle : bol de porcelaine bleue fumant, porc sauté aux piments rouges et verts et œuf brouillé, baguettes' },
       spice: 2,
       tags: ['Option végé'],
     },
@@ -134,7 +132,7 @@ export const dishes: DishesContent = {
       cn: '辣子鸡',
       description:
         'Morceaux de poulet dorés et croquants, sautés à feu vif avec poivrons frais, oignons nouveaux et éclats de piments séchés.',
-      image: { src: '/assets/poulet-croustillant.webp', width: 995, height: 1200, alt: 'Aquarelle du poulet croustillant aux piments et poivrons' },
+      image: { src: '/assets/poulet-croustillant.webp', width: 995, height: 1200, alt: 'Aquarelle : bol de porcelaine bleue fumant, morceaux de poulet dorés, poivrons et ciboule, baguettes' },
       spice: 2,
       tags: ['À partager'],
     },
@@ -143,7 +141,7 @@ export const dishes: DishesContent = {
       cn: '姜葱焖鲈鱼',
       description:
         'Un bar entier mijoté en marmite de terre cuite, relevé de lamelles de gingembre frais, ciboule et sauce soja délicate.',
-      image: { src: '/assets/bar-marmite.webp', width: 1200, height: 1176, alt: 'Aquarelle du bar entier en marmite au gingembre' },
+      image: { src: '/assets/bar-marmite.webp', width: 1200, height: 1176, alt: 'Aquarelle : bar entier fumant dans une marmite de terre cuite, julienne de gingembre et coriandre, baguettes et cuillère' },
       spice: 0,
       tags: ['Sans piment', 'À partager'],
     },
@@ -250,16 +248,14 @@ export const fullMenu: { title: string; eyebrow: string; closeLabel: string; sec
       id: 'menus',
       label: 'Menus',
       // TODO(client) : formules exactes (midi / soir, composition)
-      items: [{ name: 'Menu', note: '[Composition à confirmer]', price: 'dès 20,90 €' }],
+      items: [{ name: 'Menu', price: 'dès 20,90 €' }],
     },
     {
       id: 'entrees',
       label: 'Entrées',
       items: [
         { name: secret('Kou Shui Ji').name, cn: secret('Kou Shui Ji').cn, note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
-        // TODO(client) : entrées de la carte
-        { name: '[Raviolis, brioches vapeur… à confirmer]', price: '' },
-        { name: '[Autres entrées à confirmer]', price: '' },
+        // TODO(client) : entrées de la carte (raviolis, brioches vapeur…)
       ],
     },
     {
@@ -279,25 +275,22 @@ export const fullMenu: { title: string; eyebrow: string; closeLabel: string; sec
       // TODO(client) : accompagnements et prix
       items: [
         { name: 'Riz blanc', cn: '米饭', note: 'Le compagnon des plats pimentés.' },
-        { name: '[Riz sauté, nouilles, légumes sautés… à confirmer]', price: '' },
+        // TODO(client) : riz sauté, nouilles, légumes sautés…
       ],
     },
     {
       id: 'vege',
       label: 'Options Végé',
       items: [
-        { name: secret('Xiang La Dou Fu').name, cn: secret('Xiang La Dou Fu').cn, note: '[Version végétarienne à confirmer]', spice: 2 },
-        { name: '[Autres options végétariennes à confirmer]', price: '' },
+        // TODO(client) : version végétarienne du tofu à confirmer, autres options végé
+        { name: secret('Xiang La Dou Fu').name, cn: secret('Xiang La Dou Fu').cn, spice: 2 },
       ],
     },
     {
       id: 'desserts',
       label: 'Desserts & Thés',
-      // TODO(client) : desserts et sélection de thés
-      items: [
-        { name: '[Desserts à confirmer]', price: '' },
-        { name: '[Thés chinois à confirmer]', cn: '茶', price: '' },
-      ],
+      // TODO(client) : desserts et sélection de thés — section masquée tant qu'elle est vide
+      items: [],
     },
   ],
 }
@@ -312,7 +305,6 @@ export type InvitationContent = {
   hoursLabel: string
   // TODO(client) : horaires « à confirmer avec Jing & Chen »
   hours: { days: string; slots: string[] }[]
-  phoneMissing: string
   accessLabel: string
   access: string[]
   callCta: string
@@ -334,15 +326,11 @@ export const invitation: InvitationContent = {
     { days: 'Mardi – Dimanche', slots: ['12h00 – 14h30', '19h00 – 22h30'] },
     { days: 'Lundi', slots: ['Fermé'] },
   ],
-  phoneMissing: '[Téléphone à confirmer]',
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A
   access: ['Tram A & C — Porte de Bourgogne', 'Tram C — Place de la Bourse'],
   callCta: 'Appeler pour réserver',
-  secondaryCta: {
-    label: 'Itinéraire Google Maps',
-    href: 'https://www.google.com/maps/dir/?api=1&destination=43+Quai+Richelieu%2C+33000+Bordeaux',
-  },
+  secondaryCta: { label: 'Itinéraire Google Maps', href: DIRECTIONS_HREF },
   mapLabel: 'Ouvrir dans Google Maps',
   closing: "L'Hirondelle · Cuisine du Hunan à Bordeaux",
   // alt descriptifs (accessibilité), pas du texte marketing

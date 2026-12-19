@@ -20,20 +20,22 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ### Palette de couleurs
 Définir ces tokens dans Tailwind / CSS variables :
-- `--color-paper` : `#EBE2D3` (Fond principal — parchemin chaud « ambiance soir » ; grain SVG ~3,5 % + utilitaire `vignette` sur les sections claires)
-- `--color-cobalt` : `#1E3BC8` (Encre principale, typographie, fond de l'Acte 4)
-- `--color-vermilion` : `#C8281E` (Accent subtil — sceau, piments, détails)
-- `--color-ink-muted` : `#1E3BC8` à 70–80 % d'opacité pour les surtitres et métadonnées.
-- `--color-night` : `#0E1B44` (bleu encre nuit : Carte Secrète ouverte **et Footer**, texte papier ; la navbar bascule en nuit sur ces deux zones)
+**Direction : néo-bistro bordelais × porcelaine chinoise.** Fond porcelaine net, cobalt électrique de la façade en grand, rouge piment pour agir. Rien de terne : pas de voile brun ni de vignette.
+- `--color-paper` : `#F7F4EE` (porcelaine émaillée ; grain SVG léger à 10 %, sans vignette)
+- `--color-cobalt` : `#1E3BC8` (le bleu de la façade : titres, chinois, labels, calligraphie **et fond du Footer** ; 7,6:1 avec la porcelaine)
+- `--color-vermilion` : `#C8281E` (piment / sceau 秘 uniquement ; **jamais un bouton** : toutes les actions sont cobalt, aplat porcelaine sur fond cobalt)
+- `--color-ink` / `--color-ink-soft` : `#1C1F26` / `#3A3D45` (encre de lecture des paragraphes)
+- `--color-ink-muted` : `#1E3BC8` à 90 % d'opacité pour les surtitres et métadonnées (5,4:1 ; en dessous, contraste insuffisant), 18 px minimum.
+- `--color-night` : `#192E8A` (bleu façade à l'ombre, mesuré sur la corniche : Carte Secrète ouverte, texte porcelaine). La navbar prend le cobalt sur le Footer, ce bleu sur la Carte Secrète ouverte.
 
 ### Typographie (Google Fonts)
-- **Titres (Editorial Serif) :** `Cormorant Garamond` ou `Playfair Display`
-- **Labels, nav, boutons :** `Cormorant SC` (petites capitales, jamais de `uppercase` espacé). **Texte courant :** `Cormorant Garamond` (police racine, plus de sans-serif sur le site)
-- **Caractères chinois :** `Noto Serif SC` (poids 500–700, utilisé pour les noms de plats et le caractère `秘`)
+- **Titres (h1, h2, noms de plats, wordmark) et phrases italiques :** `Soria` (`font-serif`, Didone Art nouveau, licence SIL OFL ; fichier `public/fonts/Soria.ttf` ; pas d'italique dessinée ; une seule graisse : jamais `font-medium`)
+- **Texte courant, labels, nav, boutons :** `Satoshi` (Fontshare, gratuite en commercial ; `public/fonts/Satoshi-Variable.ttf`, graisses 300–900 ; `font-sans` et `font-caps`)
+- **Caractères chinois :** tous au pinceau `Ma Shan Zheng` (`font-cn` et `font-brush`, une seule graisse : jamais `font-medium`/`font-bold`), chargée réduite aux caractères du site via `__CN_FONT_TEXT__` (`vite.config.ts`) ; `Noto Serif SC` en repli si un caractère manque
 
 ### Traitement des Assets (*Shui-Mo* / Aquarelle)
-- **Fusion sur fond clair (`#EBE2D3`) :** Tous les assets sur fond blanc pur (`.webp` et `<canvas>` du Hero) **DOIVENT** avoir `mix-blend-multiply` (et `contrast-[1.03]` si nécessaire) pour que le fond blanc disparaisse totalement sur le papier. **Jamais de multiply sur `#0E1B44`** (l'aquarelle noircit) : sur fond nuit, poser l'illustration dans un encart `bg-paper` (ex. plan du Footer).
-- **Vignette :** `vignette` pose un dégradé radial en multiply *par-dessus* le contenu, pour ne pas révéler le rectangle `bg-paper` des figures.
+- **Fusion sur fond clair (`#F7F4EE`) :** Tous les assets sur fond blanc pur (`.webp` et `<canvas>` du Hero) **DOIVENT** avoir `mix-blend-multiply` (et `contrast-[1.03]` si nécessaire) pour que le fond blanc disparaisse totalement sur le papier. **Jamais de multiply sur un fond bleu** (cobalt ou nuit : l'aquarelle noircit) : sur fond bleu, poser l'illustration dans un encart `bg-paper` (ex. plan du Footer).
+- **Pas de vignette :** le voile brun ternissait la porcelaine (et par section, il créait des coutures).
 - **Assets transparents (`.png`) :** `sceau-secret.png` et `piment-icone.png` sont déjà détourés. **Ne pas** appliquer `mix-blend-multiply` dessus lorsqu'ils sont posés sur le fond bleu cobalt `#1E3BC8`.
 - **Zéro effet "carte SaaS" :** Pas de `box-shadow` lourdes, pas de bordures arrondies génériques autour des plats. Les illustrations aquarelles doivent flotter organiquement sur le papier.
 
@@ -45,16 +47,16 @@ Définir ces tokens dans Tailwind / CSS variables :
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header permanent : La Carte (modale), Accès, Réserver
+│   ├── Nav.tsx                 # Header permanent (visible dès l'intro) : La Carte, Horaires & Accès, Réserver (si numéro) + barre d'action mobile
 │   ├── FullMenuModal.tsx       # Carte complète : Menus, Entrées, Plats, Riz & Accompagnements, Options Végé, Desserts & Thés
-│   ├── InkTitle.tsx            # Titres de section encrés lettre à lettre à l'entrée (même geste que le hero)
+│   ├── InkTitle.tsx            # Contenu des titres de section (seconde ligne en italique), sans animation
 │   ├── acts/
 │   │   ├── Act1HeroCanvas.tsx  # Intro auto-play (canvas 2D) puis hero fixe 100svh
 │   │   ├── Act2HunanStory.tsx  # Titre + aquarelle piments-hunan.webp + récit de Jing & Chen
 │   │   ├── Act3Dishes.tsx      # La Table : 3 plats en grille éditoriale (3 colonnes, empilées sur mobile)
-│   │   ├── Act4SecretMenu.tsx  # Sceau interactif + bascule #1E3BC8
+│   │   ├── Act4SecretMenu.tsx  # Sceau interactif + bascule bleu façade à l'ombre #192E8A
 │   │   ├── Reviews.tsx         # Preuve sociale (note Google + 3 avis, placeholders marqués) + théière
-│   │   └── Act5Footer.tsx      # Fond nuit : plan shui-mo en encart papier, accès tram, Appeler / Itinéraire
+│   │   └── Act5Footer.tsx      # Fond cobalt (la façade) : plan shui-mo en encart papier, horaires, accès tram, Appeler (si numéro) / Itinéraire
 │   ├── ShowDishModal.tsx       # « Montrer en salle » : nom chinois en très grand (<dialog>, data-lenis-prevent)
 ├── data/
 │   └── content.ts              # Données typées extraites de docs/copywriting_complet_l_hirondelle.md
@@ -94,19 +96,19 @@ src/
 - **Ratio :** Dessiner la vidéo en `object-contain` logique (ne jamais déformer le `16:9`) ; le cadrage glisse vers la devanture pendant le vol (×0.75 décalé à droite sur desktop, ×1.5 sur mobile).
 - **Chargement :** la `<video>` (muette, `playsinline`, invisible dans le DOM pour iOS) démarre au montage ; sa première image est dessinée dès `loadeddata`. Une seule vidéo pour desktop et mobile.
 - **Pas de scroll-scrubbing ni de pin :** le hero est une section fixe de `100svh` ; le scroll vers l'Acte 2 est immédiat.
-- **Intro auto-play (~5 s) :** la vidéo joue en entier ; le cadrage, l'apparition du hero et l'atterrissage se calent sur son `currentTime` (si elle bufferise, tout l'attend). Scroll verrouillé pendant l'intro (`lockScroll` / `unlockScroll` de `src/lib/scroll.ts` : Lenis stoppé + `overflow-hidden`), rendu à l'atterrissage. À la fin, `hero.webp` (identique à la dernière image) prend le relais (zéro saut). À ~70 % du vol : fondu du header, du titre, du repère et des CTA. Bouton discret « Passer ». Délai de secours de 3 s : lecture pas démarrée (réseau lent, lecture auto bloquée par l'économie d'énergie iOS) → on atterrit directement.
-- **À chaque chargement de la home** (`src/lib/intro.ts`), position de scroll non restaurée au rechargement ; sautée sur un lien profond (`#ancre`) : le visiteur arrive directement sur la section visée.
+- **Intro auto-play (~3 s, vidéo ×1,6) :** le cadrage, l'apparition du hero et l'atterrissage se calent sur son `currentTime` (si elle bufferise, tout l'attend). Le premier geste (molette, toucher, touche) atterrit aussitôt ; `lockScroll` n'empêche que le défilement sous le vol. À la fin, `hero.webp` (identique à la dernière image) prend le relais (zéro saut). Le header est visible dès la première image ; à ~70 % du vol : fondu du titre, du repère et des CTA. Bouton « Passer l'intro ». Délai de secours de 3 s : lecture pas démarrée (réseau lent, lecture auto bloquée par l'économie d'énergie iOS) → on atterrit directement.
+- **Une fois par session** (`src/lib/intro.ts`, `sessionStorage`), position de scroll non restaurée au rechargement ; sautée sur un lien profond (`#ancre`) : le visiteur arrive directement sur la section visée.
 - **Accessibilité (`prefers-reduced-motion`) :** pas d'intro, dernière frame et hero complet affichés d'emblée.
 
 ### C. Acte 3 — La Table (`Act3Dishes.tsx`)
 - 3 plats accessibles seulement (Yi Wan Xiang, Poulet croustillant, Bar en marmite), aucun doublon avec la Carte Secrète.
-- Grille éditoriale : 3 colonnes sur desktop (filets verticaux), empilées sur mobile. Aquarelle visible d'emblée en `mix-blend-multiply` (jamais derrière un survol), nom chinois, nom, micro-badges utiles (piment, « À partager », « Option végé »), description, prix en pointillé de carte. Pas de numérotation. Bandeau « Formules & Sur place » sous les plats.
-- Prix absents = `PRICE_TBC` ; bouton « Voir toute la carte » → `FullMenuModal`.
+- Grille éditoriale : 3 colonnes sur desktop (filets verticaux), empilées sur mobile. Aquarelle visible d'emblée en `mix-blend-multiply` (jamais derrière un survol), nom chinois, nom, repères utiles (piment, « À partager », « Option végé »), description, prix en pointillé de carte. Pas de numérotation. Bandeau « Formules & Sur place » sous les plats.
+- Prix absents = rien d'affiché (jamais de crochet « à confirmer » visible) ; repères en Satoshi semi-gras séparés par « · » (pas de badges encadrés) ; lien « Voir toute la carte » → `FullMenuModal`.
 - Attribut `loading="lazy"` et `decoding="async"` sur toutes les images sous la ligne de flottaison.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
-- **État verrouillé (par défaut) :** Fond papier `#EBE2D3`, accroche éditoriale et bouton contenant `sceau-secret.png`.
-- **Interaction :** Au clic sur le sceau, déclencher une animation tactile (effet de tampon / léger `scale`) suivie d'une transition fluide vers le fond bleu nuit `#0E1B44` et texte papier.
+- **État verrouillé (par défaut) :** Fond porcelaine `#F7F4EE`, accroche éditoriale et bouton contenant `sceau-secret.png`.
+- **Interaction :** Au clic sur le sceau, déclencher une animation tactile (effet de tampon / léger `scale`) suivie d'une transition fluide vers le fond bleu `#192E8A` et texte porcelaine.
 - **Pas d'image qui suit le curseur** sur le fond bleu nuit : mise en page purement typographique.
 - **« Montrer en salle » :** chaque plat est cliquable et ouvre `ShowDishModal`. Encart « Le réflexe du Hunan » avant la liste.
 - **Contenu déverrouillé :** guide à montrer en salle (« Demandez la carte chinoise… »), plats d'initiés uniquement, avec prix. Afficher les plats typés avec le nom chinois en grand (`Noto Serif SC`), le nom français, la jauge de piment (répétition de `piment-icone.png` de 1 à 3 fois) et le « Mot de la cuisine ».
