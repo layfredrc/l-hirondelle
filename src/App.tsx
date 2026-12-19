@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Nav } from './components/Nav'
+import { Lointain } from './components/Lointain'
 import { Act1HeroCanvas } from './components/acts/Act1HeroCanvas'
 import { Act2HunanStory } from './components/acts/Act2HunanStory'
 import { Act3Dishes } from './components/acts/Act3Dishes'
@@ -19,6 +20,7 @@ function App() {
 
   return (
     <SmoothScroll>
+      <Lointain />
       <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
       <main>
         <Act1HeroCanvas playIntro={playIntro} onOpenMenu={openMenu} />

@@ -41,3 +41,28 @@ for (const { from, to, size } of cutouts) {
     .toFile(`${OUT}/${to}.png`)
   console.log(`${to}.png ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)} Ko`)
 }
+
+// Fond « lointain » (montagnes et nuages de la première image du vol) : sources déjà en alpha.
+// On efface la poussière d'alpha faible (points épars dans le ciel) puis on rogne au contenu.
+// duotone : les montagnes repeintes en bleu de la devanture (#2238A8) sur blanc, comme sur une porcelaine qinghua
+const landscape = [
+  { from: 'montagne', to: 'lointain-montagnes', size: 2200, duotone: [0x22, 0x38, 0xa8] },
+  { from: 'nuages', to: 'lointain-nuages', size: 1600 },
+]
+
+for (const { from, to, size, duotone } of landscape) {
+  const { data, info: raw } = await sharp(`${SRC}/${from}.jpeg`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 40) data[i + 3] = 0
+    if (!duotone) continue
+    const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
+    for (let c = 0; c < 3; c++) data[i + c] = Math.round(duotone[c] + (255 - duotone[c]) * lum)
+  }
+  const cleaned = await sharp(data, { raw }).png().toBuffer()
+  const trimmed = await sharp(cleaned).trim({ threshold: 1 }).toBuffer()
+  const info = await sharp(trimmed)
+    .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 78, alphaQuality: 80 })
+    .toFile(`${OUT}/${to}.webp`)
+  console.log(`${to}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)} Ko`)
+}

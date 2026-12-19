@@ -2,18 +2,28 @@
 @import 'lenis/dist/lenis.css';
 
 @theme {
-  /* Porcelaine émaillée : blanc chaud et net, les aquarelles en multiply s'y fondent sans jaunir */
-  --color-paper: #f7f4ee;
-  --color-cobalt: #1e3bc8;
-  /* Rouge piment : sémantique épice / sceau 秘 uniquement, jamais un bouton (les actions sont cobalt) */
-  --color-vermilion: #c8281e;
-  /* 90 % : 5,4:1 sur le papier (75 % tombait à 4:1) */
-  --color-ink-muted: rgb(30 59 200 / 0.9);
-  /* Encre de lecture : paragraphes et textes courants (le cobalt est réservé aux titres, au chinois, aux micro-accents) */
-  --color-ink: #1c1f26;
-  --color-ink-soft: #3a3d45;
-  /* Bleu façade à l'ombre (corniche, mesurée sur la photo) : fond de la Carte Secrète ouverte */
-  --color-night: #192e8a;
+  /* Porcelaine bleu et blanc (qinghua) : chaque bleu est mesuré sur l'aquarelle de la façade (hero.webp) */
+  /* Glaçure : blanc froid à peine bleuté, les aquarelles en multiply s'y fondent */
+  --color-paper: #f6f5f1;
+  /* Glaçure teintée : fonds d'assiettes et petits champs, jamais une section entière */
+  --color-glaze: #e8edf4;
+  /* Lavis : bleu très dilué de l'aquarelle, filets, bords d'assiette, motifs (décor seulement : 2:1) */
+  --color-wash: #a9bdd9;
+  /* Bleu ardoise, demi-teinte de la façade : ornements et grands caractères décoratifs */
+  --color-slate: #5b73a3;
+  /* Bleu de la devanture au soleil (photo) : titres, chinois, actions, liens */
+  --color-cobalt: #2238a8;
+  /* La devanture à l'ombre : en fond seulement (plaque d'adresse, bandeau de clôture) */
+  --color-indigo: #15226e;
+  /* Rouge sceau : épice / sceau 秘 uniquement, jamais un bouton */
+  --color-vermilion: #b8352a;
+  /* 90 % du cobalt : surtitres et métadonnées */
+  --color-ink-muted: rgb(34 56 168 / 0.92);
+  /* Encre de lecture des paragraphes */
+  --color-ink: #1b1e27;
+  --color-ink-soft: #3d4150;
+  /* Nuit : la Carte Secrète ouverte, seul grand champ bleu de la page */
+  --color-night: #111c5c;
 
   /* Titres et phrases italiques : Soria, Didone Art nouveau (une seule graisse : jamais font-medium) */
   --font-serif: 'Soria', 'Georgia', serif;
@@ -52,17 +62,37 @@
     color: var(--color-paper);
   }
 
-  /* Grain papier de riz : bruit SVG fixe, multiplié très légèrement sur toute la page */
+  /* Porcelaine : lumière de glaçure (reflets larges), fixe derrière tout ; le lointain (Lointain.tsx) se pose dessus */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(110% 70% at 12% -10%, rgb(255 255 255 / 0.95), transparent 55%),
+      radial-gradient(80% 60% at 108% 40%, rgb(169 189 217 / 0.16), transparent 70%),
+      radial-gradient(90% 60% at -10% 110%, rgb(169 189 217 / 0.14), transparent 70%),
+      var(--color-paper);
+  }
+
+  /* Grain de biscuit sous la glaçure : bruit fin et froid, multiplié très légèrement */
   body::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    opacity: 0.1; /* grain léger : la porcelaine reste nette, sans voile brun */
+    opacity: 0.07;
     mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.3 0 0 0 0 0.45 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+}
+
+/* Dérive des nuages du lointain : quelques pourcents, sur plus d'une minute */
+@keyframes drift {
+  from { translate: -3vw 0; }
+  to { translate: 4vw -1vh; }
 }
 
 /* Révélation à l'encre : GSAP anime --ink (0% -> 420%). Par défaut l'image est entière (reduced motion, sans JS). */

@@ -209,7 +209,7 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   const hidden = playIntro ? 'invisible opacity-0' : ''
 
   return (
-    <section ref={sectionRef} id="accueil" className="relative h-svh overflow-hidden bg-paper" aria-labelledby="hero-title">
+    <section ref={sectionRef} id="accueil" className="relative h-svh overflow-hidden" aria-labelledby="hero-title">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
       <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
       {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}

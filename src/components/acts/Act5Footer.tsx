@@ -2,19 +2,20 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { contact, invitation } from '../../data/content'
 import { InkTitle } from '../InkTitle'
+import { Meander } from '../Porcelain'
 
 const ctaClass =
-  'group inline-flex min-h-14 items-center justify-between gap-6 px-6 py-3 font-caps text-lg font-semibold tracking-[0.01em] transition-[background-color,border-color,scale] duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper'
+  'group inline-flex min-h-14 items-center justify-between gap-6 px-6 py-3 font-caps text-lg font-semibold tracking-[0.01em] transition-[background-color,border-color,scale] duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
-/** Action principale : sur le fond cobalt, le bouton s'inverse en aplat porcelaine. */
-const primaryClass = `${ctaClass} bg-paper text-cobalt hover:bg-white`
-const secondaryClass = `${ctaClass} border border-paper/40 text-paper hover:border-paper hover:bg-paper/10`
+/** Action principale : aplat cobalt, angles droits comme l'enseigne émaillée. */
+const primaryClass = `${ctaClass} bg-cobalt text-paper hover:bg-indigo`
+const secondaryClass = `${ctaClass} border border-cobalt/40 text-cobalt hover:border-cobalt hover:bg-glaze`
 
-const labelClass = 'font-caps text-lg font-semibold tracking-[0.01em] text-paper/80 md:text-lg'
+const labelClass = 'font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted'
 
 /**
- * Acte 5 — l'invitation, peinte du cobalt de la façade : le plan shui-mo se dépose à l'encre dans un encart
- * papier (le multiply exige du papier dessous), infos pratiques et boutons francs à côté.
+ * Acte 5 — l'invitation, sur la glaçure : le plan shui-mo se dépose à l'encre directement sur la porcelaine,
+ * l'adresse en plaque émaillée indigo, infos pratiques et boutons francs à côté.
  * Fin sur l'adresse : le nom est déjà sur l'enseigne peinte et dans le header.
  */
 export function Act5Footer() {
@@ -57,8 +58,10 @@ export function Act5Footer() {
   }, [])
 
   return (
-    <footer ref={rootRef} id="reserver" aria-labelledby="reserver-title" className="relative overflow-hidden bg-cobalt pt-[12vh] text-paper md:pt-[14vh]">
+    <footer ref={rootRef} id="reserver" aria-labelledby="reserver-title" className="relative overflow-hidden pt-[8vh] text-cobalt md:pt-[10vh]">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+        {/* bord de plat 回纹 : on passe de la table à la porte */}
+        <Meander className="mb-[8vh] text-cobalt/70 md:mb-[10vh]" />
         <header data-head className="relative md:grid md:grid-cols-12 md:gap-x-6">
           <div className="md:col-span-8">
             <p data-head-reveal className={labelClass}>
@@ -66,26 +69,26 @@ export function Act5Footer() {
             </p>
             <h2
               id="reserver-title"
-              className="mt-5 max-w-[18ch] font-serif text-[clamp(2.5rem,4.2vw,4rem)] leading-[1] text-balance text-paper"
+              className="mt-5 max-w-[18ch] font-serif text-[clamp(2.75rem,5vw,5rem)] leading-[0.98] text-balance text-cobalt"
             >
               <InkTitle text={invitation.title} />
             </h2>
           </div>
           <p
             data-head-reveal
-            className="mt-8 max-w-[34ch] text-2xl leading-snug font-serif italic text-paper/85 md:col-span-5 md:col-start-1 md:mt-10 md:text-3xl"
+            className="mt-8 max-w-[34ch] text-2xl leading-snug font-serif italic text-ink-soft md:col-span-5 md:col-start-1 md:mt-10 md:text-3xl"
           >
             {invitation.text}
           </p>
         </header>
 
         <div id="acces" className="mt-10 md:mt-[8vh] md:grid md:grid-cols-12 md:items-end md:gap-x-6">
-          <figure data-figure data-map className="relative bg-paper p-2 md:col-span-7 md:p-3">
+          <figure data-figure data-map className="relative md:col-span-7">
             <a
               href={contact.mapsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              className="group relative block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
             >
               <img
                 data-ink
@@ -98,7 +101,7 @@ export function Act5Footer() {
                 className="ink-reveal h-auto w-full mix-blend-multiply contrast-[1.03] transition-[scale] duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
               />
               {/* sous le plan, jamais sur les traits de la carte */}
-              <span className="mt-2 block border-t border-cobalt/15 pt-2 text-right font-caps text-lg font-semibold tracking-[0.01em] text-cobalt">
+              <span className="mt-3 block text-right font-caps text-lg font-semibold tracking-[0.01em] text-cobalt">
                 <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">
                   {invitation.mapLabel}
                 </span>
@@ -110,23 +113,24 @@ export function Act5Footer() {
 
           <div data-infos className="mt-12 md:col-span-4 md:col-start-9 md:mt-0 md:pb-[4vh]">
             <dl className="space-y-6 text-lg md:text-xl">
-              <div data-info className="border-t border-paper/15 pt-4">
-                <dt className={labelClass}>{invitation.addressLabel}</dt>
+              {/* plaque émaillée : indigo à double filet, comme l'enseigne de la façade */}
+              <div data-info className="bg-indigo p-6 text-paper outline-1 -outline-offset-8 outline-paper/35 md:p-8">
+                <dt className="font-caps text-lg font-semibold tracking-[0.01em] text-paper/80">{invitation.addressLabel}</dt>
                 <dd className="mt-3">
-                  <address className="text-2xl leading-snug not-italic text-paper md:text-[1.625rem]">
+                  <address className="font-serif text-[1.75rem] leading-[1.15] not-italic text-paper md:text-[2rem]">
                     {invitation.address.street}
                     <br />
                     {invitation.address.city}
                   </address>
                 </dd>
               </div>
-              <div data-info className="border-t border-paper/15 pt-4">
+              <div data-info className="border-t border-cobalt/15 pt-4">
                 <dt className={labelClass}>{invitation.hoursLabel}</dt>
                 <dd className="mt-3 space-y-2">
                   {invitation.hours.map((row) => (
-                    <div key={row.days} className="flex items-baseline justify-between gap-4 text-paper">
+                    <div key={row.days} className="flex items-baseline justify-between gap-4 text-ink">
                       <span className="font-medium">{row.days}</span>
-                      <span className="text-right whitespace-nowrap text-paper/80 tabular-nums">
+                      <span className="text-right whitespace-nowrap text-ink-soft tabular-nums">
                         {row.slots.map((slot) => (
                           <span key={slot} className="block">
                             {slot}
@@ -137,9 +141,9 @@ export function Act5Footer() {
                   ))}
                 </dd>
               </div>
-              <div data-info className="border-t border-paper/15 pt-4">
+              <div data-info className="border-t border-cobalt/15 pt-4">
                 <dt className={labelClass}>{invitation.accessLabel}</dt>
-                <dd className="mt-3 space-y-1 text-paper">
+                <dd className="mt-3 space-y-1 text-ink">
                   {invitation.access.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
@@ -175,8 +179,8 @@ export function Act5Footer() {
       </div>
 
       {/* fin sur l'adresse ; pb : la barre d'action mobile est masquée ici, rien ne recouvre la dernière ligne */}
-      <div className="mt-[12vh] border-t border-paper/15">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-6 font-caps text-lg font-semibold tracking-[0.01em] text-paper/80 md:flex-row md:items-center md:justify-between md:px-12">
+      <div className="mt-[12vh] bg-indigo">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-6 font-caps text-lg font-semibold tracking-[0.01em] text-paper/85 md:flex-row md:items-center md:justify-between md:px-12">
           <span>{invitation.closing}</span>
           <span>
             {invitation.address.street} · {invitation.address.city}

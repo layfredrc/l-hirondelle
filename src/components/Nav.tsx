@@ -20,7 +20,7 @@ const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
 /**
  * Header permanent (visible dès la première image, même pendant l'intro) : La Carte (modale),
  * Horaires & Accès (ancre), Réserver (tel:) dès qu'un numéro existe.
- * Sur les fonds bleu nuit (Carte Secrète ouverte, footer), il bascule en bleu nuit / texte papier.
+ * Sur la Carte Secrète ouverte, il bascule en bleu nuit / texte papier.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée sur le footer (qui porte déjà les actions).
  */
 export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMenu: () => void }) {
@@ -42,8 +42,8 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
     return () => triggers.forEach((st) => st.kill())
   }, [])
 
-  // sur le footer : le cobalt de la façade ; sur la Carte Secrète ouverte : le bleu de l'ombre
-  const tone = overFooter ? 'border-paper/15 bg-cobalt/95 text-paper' : secretOpen && overSecret ? 'border-paper/10 bg-night/90 text-paper' : 'border-cobalt/10 bg-paper/85 text-cobalt'
+  // porcelaine partout ; sur la Carte Secrète ouverte, le bleu nuit (le seul grand champ bleu de la page)
+  const tone = secretOpen && overSecret ? 'border-paper/10 bg-night/90 text-paper' : 'border-cobalt/10 bg-paper/85 text-cobalt'
   const showBar = pastHero && !overFooter
 
   return (

@@ -5,6 +5,7 @@ import { secretMenu, type SecretDish } from '../../data/content'
 import { SpiceGauge } from '../SpiceGauge'
 import { InkTitle } from '../InkTitle'
 import { ShowDishModal } from '../ShowDishModal'
+import { Meander, Plate } from '../Porcelain'
 
 // Dans ink-blot.png (512px), la partie pleine de la tache fait ~20 % de la taille du masque :
 // pour couvrir une distance d depuis le clic, le masque doit mesurer d / 0.2.
@@ -75,11 +76,11 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
       id="carte-secrete"
       aria-labelledby={open ? 'carte-secrete-titre' : undefined}
       aria-label={open ? undefined : secretMenu.title}
-      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative bg-paper text-cobalt'}`}
+      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative text-cobalt'}`}
     >
       {!open ? (
-        <div className="relative flex min-h-[60svh] flex-col items-center justify-center gap-10 px-6 py-[12vh] text-center">
-          <p data-locked-fade className="max-w-2xl text-2xl leading-snug font-serif italic md:text-4xl">
+        <div className="relative flex min-h-[80svh] flex-col items-center justify-center gap-6 px-6 py-[12vh] text-center">
+          <p data-locked-fade className="max-w-2xl text-2xl leading-snug font-serif italic text-balance md:text-4xl">
             {secretMenu.hook}
           </p>
 
@@ -95,7 +96,10 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
             onClick={unlock}
             className="group relative z-10 flex cursor-pointer flex-col items-center gap-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-cobalt"
           >
-            <img
+            {/* le sceau au creux d'une grande assiette peinte ; l'assiette s'efface avec le texte quand l'encre monte */}
+            <span className="relative grid size-64 place-items-center md:size-80">
+              <span data-locked-fade className="absolute inset-0"><Plate seed={9} className="size-full" /></span>
+              <img
               ref={sealRef}
               src="/assets/sceau-secret.png"
               alt=""
@@ -103,8 +107,9 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
               height={480}
               loading="lazy"
               decoding="async"
-              className="w-32 transition-transform duration-500 group-hover:-rotate-2 group-hover:scale-[1.03] motion-reduce:transition-none md:w-40"
-            />
+              className="relative w-28 transition-transform duration-500 group-hover:-rotate-2 group-hover:scale-[1.03] motion-reduce:transition-none md:w-36"
+              />
+            </span>
             <span data-locked-fade className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
               {secretMenu.sealLabel}
             </span>
@@ -112,6 +117,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
         </div>
       ) : (
         <div className="mx-auto max-w-[1440px] px-6 py-[12vh] md:px-12">
+          <Meander className="mb-12 text-wash/45 md:mb-16" />
           <header className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-7">
               <p data-open-reveal lang="zh-Hans" className="font-caps text-lg font-semibold tracking-[0.01em] text-paper/75">
@@ -192,6 +198,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
               </li>
             ))}
           </ol>
+          <Meander className="mt-8 text-wash/45" />
         </div>
       )}
       <ShowDishModal dish={shown} onClose={() => setShown(null)} />

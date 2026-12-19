@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { dishes, type SpiceLevel } from '../../data/content'
 import { InkTitle } from '../InkTitle'
 import { SpiceGauge } from '../SpiceGauge'
+import { BrushRule, Meander, Plate } from '../Porcelain'
 
 /** Légende de la jauge : mots repris du bandeau (« du doux au très relevé »). */
 const SPICE_LEGEND: [SpiceLevel, string][] = [
@@ -35,20 +36,21 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
   }, [])
 
   return (
-    <section ref={sectionRef} id="table" aria-labelledby="table-title" className="relative py-[12vh] md:py-[14vh]">
+    <section ref={sectionRef} id="table" aria-labelledby="table-title" className="relative py-[12vh] md:py-[16vh]">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-        <header data-table-head className="max-w-[40rem]">
+        <header data-table-head className="mx-auto max-w-[44rem] text-center">
           <h2
             id="table-title"
-            className="font-serif text-[clamp(2.5rem,4.2vw,4rem)] leading-[1] text-balance text-cobalt"
+            className="font-serif text-[clamp(2.75rem,5vw,5rem)] leading-[0.98] text-balance text-cobalt"
           >
             <InkTitle text={dishes.title} />
           </h2>
-          <p data-head-reveal className="mt-5 text-xl leading-snug text-ink md:text-2xl">
+          <BrushRule className="mx-auto mt-6 h-3 w-40 text-cobalt md:w-56" />
+          <p data-head-reveal className="mt-6 text-xl leading-snug text-ink md:text-2xl">
             {dishes.lede}
           </p>
           {/* légende de la jauge de piment, une fois pour les trois plats */}
-          <ul data-head-reveal aria-label="Légende du piment" className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
+          <ul data-head-reveal aria-label="Légende du piment" className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
             {SPICE_LEGEND.map(([level, word]) => (
               <li key={level} className="flex items-center gap-2">
                 <SpiceGauge level={level} className="h-4" />
@@ -58,61 +60,83 @@ export function Act3Dishes({ onOpenMenu }: { onOpenMenu: () => void }) {
           </ul>
         </header>
 
-        {/* grille éditoriale : les trois aquarelles visibles d'emblée, filets verticaux entre les colonnes */}
-        <ul className="mt-12 grid gap-y-14 md:mt-16 md:grid-cols-3 md:gap-y-0 md:divide-x md:divide-cobalt/15">
-          {dishes.dishes.map((dish, i) => (
-            <li key={dish.cn} className="md:px-8 md:first:pl-0 md:last:pr-0 lg:px-10">
-              <article aria-labelledby={`dish-${i}`} className="flex h-full flex-col">
-                {/* cadre de hauteur fixe : les trois plats partagent la même ligne d'horizon */}
-                <div className="flex h-56 items-end justify-center md:h-64 lg:h-72">
-                  <img
-                    src={dish.image.src}
-                    width={dish.image.width}
-                    height={dish.image.height}
-                    alt={dish.image.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-auto max-w-full object-contain mix-blend-multiply"
-                  />
-                </div>
-                <p lang="zh-Hans" className="mt-8 font-cn text-xl tracking-[0.2em] text-cobalt md:text-2xl">
-                  {dish.cn}
-                </p>
-                <h3 id={`dish-${i}`} className="mt-2 font-serif text-[1.75rem] leading-[1.08] text-cobalt md:text-[2rem]">
-                  {dish.name}
-                </h3>
-                {/* repères comme sur une carte imprimée : piment puis petites capitales séparées par « · » */}
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
-                  {dish.spice > 0 && <SpiceGauge level={dish.spice} className="h-4" />}
-                  <p>{dish.tags.join(' · ')}</p>
-                </div>
-                <p className="mt-3 text-lg leading-[1.55] text-ink">{dish.description}</p>
-                {/* prix en pied de colonne, après un pointillé de carte imprimée ; absent = rien (jamais de crochet) */}
-                {dish.price && (
-                  <p className="mt-auto flex items-baseline gap-3 pt-5 text-xl text-ink tabular-nums md:text-2xl">
-                    <span aria-hidden="true" className="min-w-8 flex-1 border-b border-dotted border-cobalt/40" />
-                    <span className="whitespace-nowrap">{dish.price}</span>
+        {/* service de porcelaine : chaque aquarelle sur son assiette qinghua, en quinconce gauche / droite */}
+        <ul className="mt-14 space-y-16 md:mt-20 md:space-y-0">
+          {dishes.dishes.map((dish, i) => {
+            const flip = i % 2 === 1
+            return (
+              <li key={dish.cn} className={i > 0 ? 'md:-mt-10 lg:-mt-20' : ''}>
+                <article aria-labelledby={`dish-${i}`} className="md:grid md:grid-cols-12 md:items-center md:gap-x-6">
+                  {/* l'assiette : décor peint, l'aquarelle posée dessus en multiply (la glaçure remplace son blanc) */}
+                  <div
+                    className={`relative mx-auto aspect-square w-[min(100%,26rem)] md:w-full md:col-span-5 ${flip ? 'md:col-start-8 md:row-start-1' : 'md:col-start-1'}`}
+                  >
+                    <Plate seed={i + 2} className="absolute inset-0 size-full" />
+                    <img
+                      src={dish.image.src}
+                      width={dish.image.width}
+                      height={dish.image.height}
+                      alt={dish.image.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-[16%] size-[68%] object-contain mix-blend-multiply"
+                    />
+                  </div>
+
+                  {/* le nom chinois en colonne, au pinceau, entre l'assiette et le texte (horizontal sur mobile) */}
+                  <p
+                    lang="zh-Hans"
+                    aria-hidden="true"
+                    className={`hidden font-cn text-[clamp(2.5rem,4vw,4rem)] leading-[1.05] text-cobalt md:col-span-1 md:block md:justify-self-center md:[writing-mode:vertical-rl] ${flip ? 'md:col-start-7 md:row-start-1' : 'md:col-start-6'}`}
+                  >
+                    {dish.cn}
                   </p>
-                )}
-              </article>
-            </li>
-          ))}
+
+                  <div className={`mt-8 md:col-span-5 md:mt-0 ${flip ? 'md:col-start-2 md:row-start-1 md:text-right' : 'md:col-start-7'}`}>
+                    <p lang="zh-Hans" className="font-cn text-2xl tracking-[0.15em] text-cobalt md:sr-only">
+                      {dish.cn}
+                    </p>
+                    <h3 id={`dish-${i}`} className="mt-2 font-serif text-[2rem] leading-[1.05] text-balance text-cobalt md:mt-0 md:text-[2.75rem]">
+                      {dish.name}
+                    </h3>
+                    {/* repères comme sur une carte imprimée : piment puis mots séparés par « · » */}
+                    <div className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted ${flip ? 'md:justify-end' : ''}`}>
+                      {dish.spice > 0 && <SpiceGauge level={dish.spice} className="h-4" />}
+                      <p>{dish.tags.join(' · ')}</p>
+                    </div>
+                    <p className={`mt-4 max-w-[38ch] text-lg leading-[1.55] text-ink md:text-xl ${flip ? 'md:ml-auto' : ''}`}>{dish.description}</p>
+                    {/* prix après un pointillé de carte imprimée ; absent = rien (jamais de crochet) */}
+                    {dish.price && (
+                      <p className="mt-5 flex max-w-[38ch] items-baseline gap-3 text-xl text-ink tabular-nums md:text-2xl">
+                        <span aria-hidden="true" className="min-w-8 flex-1 border-b border-dotted border-cobalt/40" />
+                        <span className="whitespace-nowrap">{dish.price}</span>
+                      </p>
+                    )}
+                  </div>
+                </article>
+              </li>
+            )
+          })}
         </ul>
 
-        {/* bandeau discret « Formules & Sur place » */}
-        <div className="mt-14 border-y border-cobalt/15 py-5 md:mt-16 md:flex md:items-baseline md:gap-10">
-          <p className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">{dishes.onSite.label}</p>
-          <ul className="mt-3 flex flex-col gap-2 text-lg text-ink md:mt-0 md:flex-row md:flex-wrap md:gap-x-0">
-            {dishes.onSite.points.map((point, i) => (
-              <li key={point} className="flex items-center">
-                {i > 0 && <span aria-hidden="true" className="mx-4 size-1 rounded-full bg-cobalt/50 max-md:hidden" />}
-                {point}
-              </li>
-            ))}
-          </ul>
+        {/* Formules & Sur place : un ruban de frise 回纹, comme le bord d'un plat */}
+        <div className="mt-20 text-cobalt md:mt-28">
+          <Meander className="text-wash" />
+          <div className="flex flex-col items-center gap-4 py-8 text-center md:flex-row md:justify-center md:gap-10">
+            <p className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">{dishes.onSite.label}</p>
+            <ul className="flex flex-col gap-2 text-lg text-ink md:flex-row md:flex-wrap md:items-center">
+              {dishes.onSite.points.map((point, i) => (
+                <li key={point} className="flex items-center">
+                  {i > 0 && <span aria-hidden="true" className="mx-4 size-1.5 rotate-45 bg-vermilion/70 max-md:hidden" />}
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Meander className="text-wash" />
         </div>
 
-        <div className="mt-8 md:mt-10">
+        <div className="mt-10 text-center md:mt-12">
           <button
             type="button"
             onClick={onOpenMenu}

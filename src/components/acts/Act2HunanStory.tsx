@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { story } from '../../data/content'
+import { hero, story } from '../../data/content'
+import { BrushRule } from '../Porcelain'
 import { InkTitle } from '../InkTitle'
 
 const [titleLead, titleTail] = story.title.split(', ')
@@ -31,37 +32,45 @@ export function Act2HunanStory() {
   }, [])
 
   return (
-    <section
-      ref={sectionRef}
-      id="histoire"
-      aria-labelledby="histoire-title"
-      className="relative z-10 py-[12vh] md:py-[14vh]"
-    >
+    <section ref={sectionRef} id="histoire" aria-labelledby="histoire-title" className="relative py-[14vh] md:py-[18vh]">
       <div className="relative mx-auto max-w-[1440px] px-6 md:px-12">
-        <h2
-          id="histoire-title"
-          className="font-serif text-[clamp(2.5rem,4.2vw,4rem)] leading-[1] text-balance text-cobalt"
+        {/* 湘 (le Hunan, premier caractère de l'enseigne) en filigrane de lavis : décor, la page le dit déjà en toutes lettres */}
+        <span
+          aria-hidden="true"
+          lang="zh-Hans"
+          className="pointer-events-none absolute -top-[6vh] right-0 font-brush text-[clamp(14rem,30vw,30rem)] leading-none text-wash/35 select-none md:right-12"
         >
-          <InkTitle text={`${titleLead},`} tail={titleTail} />
-        </h2>
+          {hero.cnName.text[0]}
+        </span>
 
-        <div className="mt-10 md:mt-16 md:grid md:grid-cols-12 md:items-center md:gap-x-6">
-          {/* bg-paper : la section (z-10) isole le groupe de fusion, le multiply doit avoir du papier dessous.
-              Le masque d'encre est sur la figure pour que ce papier n'apparaisse pas en rectangle sur le voile cobalt. */}
-          <figure data-ink className="ink-reveal bg-paper md:col-span-6">
+        <div className="relative md:grid md:grid-cols-12 md:items-center md:gap-x-6">
+          {/* l'aquarelle déborde jusqu'au bord gauche de l'écran, comme une peinture qui sort du rouleau */}
+          {/* masque et multiply sur l'image même : un masque sur la figure isolerait le multiply (rectangle blanc) */}
+          <figure
+            className="-mx-6 md:col-span-7 md:row-span-2 md:mr-0 md:ml-[calc(-1*max(3rem,(100vw-1440px)/2+3rem))]"
+          >
             <img
+              data-ink
               src={story.image.src}
               width={story.image.width}
               height={story.image.height}
               alt={story.image.alt}
               loading="lazy"
               decoding="async"
-              className="h-auto w-full mix-blend-multiply"
+              className="ink-reveal h-auto w-full mix-blend-multiply"
             />
           </figure>
 
-          <div data-story className="mt-10 md:col-span-5 md:col-start-8 md:mt-0">
-            <p className="max-w-[44ch] text-2xl leading-[1.4] text-ink md:text-[1.75rem]">{story.text}</p>
+          <h2
+            id="histoire-title"
+            className="mt-10 font-serif text-[clamp(2.75rem,5vw,5rem)] leading-[0.98] text-balance text-cobalt md:col-span-5 md:col-start-8 md:mt-0 md:self-end"
+          >
+            <InkTitle text={`${titleLead},`} tail={titleTail} />
+          </h2>
+
+          <div data-story className="mt-8 md:col-span-5 md:col-start-8 md:mt-10 md:self-start">
+            <BrushRule className="h-3 w-40 text-cobalt md:w-56" />
+            <p className="mt-8 max-w-[40ch] text-xl leading-[1.5] text-ink md:text-[1.5rem]">{story.text}</p>
 
             {/* Photo de Jing & Chen : affichée dès que story.photo existe (vraie photo : pas de multiply) */}
             {story.photo && (
@@ -80,7 +89,6 @@ export function Act2HunanStory() {
             )}
           </div>
         </div>
-
       </div>
     </section>
   )

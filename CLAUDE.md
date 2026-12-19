@@ -19,14 +19,22 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 ## 2. Direction Artistique (Règles Non-Négociables)
 
 ### Palette de couleurs
-Définir ces tokens dans Tailwind / CSS variables :
-**Direction : néo-bistro bordelais × porcelaine chinoise.** Fond porcelaine net, cobalt électrique de la façade en grand, rouge piment pour agir. Rien de terne : pas de voile brun ni de vignette.
-- `--color-paper` : `#F7F4EE` (porcelaine émaillée ; grain SVG léger à 10 %, sans vignette)
-- `--color-cobalt` : `#1E3BC8` (le bleu de la façade : titres, chinois, labels, calligraphie **et fond du Footer** ; 7,6:1 avec la porcelaine)
-- `--color-vermilion` : `#C8281E` (piment / sceau 秘 uniquement ; **jamais un bouton** : toutes les actions sont cobalt, aplat porcelaine sur fond cobalt)
-- `--color-ink` / `--color-ink-soft` : `#1C1F26` / `#3A3D45` (encre de lecture des paragraphes)
-- `--color-ink-muted` : `#1E3BC8` à 90 % d'opacité pour les surtitres et métadonnées (5,4:1 ; en dessous, contraste insuffisant), 18 px minimum.
-- `--color-night` : `#192E8A` (bleu façade à l'ombre, mesuré sur la corniche : Carte Secrète ouverte, texte porcelaine). La navbar prend le cobalt sur le Footer, ce bleu sur la Carte Secrète ouverte.
+Définir ces tokens dans Tailwind / CSS variables (`src/index.css`) :
+**Direction : porcelaine bleu et blanc (qinghua) × shui-mo.** Glaçure blanche froide, le vrai bleu de la devanture (mesuré sur la photo) pour tous les textes bleus, ses ombres et lavis en complément, rouge sceau en touche. **Pas de grand fond bleu** : le seul grand champ bleu est la Carte Secrète ouverte (récompense du geste) ; ailleurs le bleu vit en titres, assiettes, frises, plaque d'adresse et bandeau de clôture.
+- `--color-paper` : `#F6F5F1` (glaçure ; `body::before` : reflets de glaçure, `body::after` : grain froid à 7 %)
+- **Fond « lointain » (`Lointain.tsx`) :** calque fixe derrière le contenu, tiré de la première image du vol : montagnes repeintes en bichromie bleu devanture → blanc (16 %, le haut fondu dans la brume) et deux nuages ruyi qui dérivent (70–95 s, coupés en mouvement réduit). Invisible sur le hero, il monte en fondu (scrub) pendant qu'on le quitte.
+- `--color-glaze` : `#E8EDF4` (glaçure teintée : fond des assiettes, survols, petits champs)
+- `--color-wash` : `#A9BDD9` (lavis dilué : frises 回纹, bords d'assiette, filigrane ; décor seulement)
+- `--color-slate` : `#5B73A3` (demi-teinte de la façade : ornements)
+- `--color-cobalt` : `#2238A8` (le bleu de la devanture au soleil : titres, chinois, actions, liens ; ~8,5:1 sur la glaçure)
+- `--color-indigo` : `#15226E` (la devanture à l'ombre : en fond seulement, plaque émaillée de l'adresse, bandeau de clôture, survol des boutons)
+- `--color-night` : `#111C5C` (Carte Secrète ouverte, texte porcelaine ; la navbar le prend sur cette section)
+- `--color-vermilion` : `#B8352A` (piment / sceau 秘 uniquement ; **jamais un bouton**)
+- `--color-ink` / `--color-ink-soft` : `#1B1E27` / `#3D4150` (paragraphes) ; `--color-ink-muted` : cobalt à 92 % (surtitres, 18 px minimum)
+
+### Formes (`src/components/Porcelain.tsx`)
+- `Plate` : assiette qinghua peinte (glaçure, double filet, aile de lavis, tremblé `feTurbulence`) ; les aquarelles des plats et le sceau s'y posent.
+- `BrushRule` : coup de pinceau sous les titres. `Meander` : frise 回纹 des bords de plat (ruban « Formules », Carte Secrète, haut du footer).
 
 ### Typographie (Google Fonts)
 - **Titres (h1, h2, noms de plats, wordmark) et phrases italiques :** `Soria` (`font-serif`, Didone Art nouveau, licence SIL OFL ; fichier `public/fonts/Soria.ttf` ; pas d'italique dessinée ; une seule graisse : jamais `font-medium`)
@@ -34,9 +42,9 @@ Définir ces tokens dans Tailwind / CSS variables :
 - **Caractères chinois :** tous au pinceau `Ma Shan Zheng` (`font-cn` et `font-brush`, une seule graisse : jamais `font-medium`/`font-bold`), chargée réduite aux caractères du site via `__CN_FONT_TEXT__` (`vite.config.ts`) ; `Noto Serif SC` en repli si un caractère manque
 
 ### Traitement des Assets (*Shui-Mo* / Aquarelle)
-- **Fusion sur fond clair (`#F7F4EE`) :** Tous les assets sur fond blanc pur (`.webp` et `<canvas>` du Hero) **DOIVENT** avoir `mix-blend-multiply` (et `contrast-[1.03]` si nécessaire) pour que le fond blanc disparaisse totalement sur le papier. **Jamais de multiply sur un fond bleu** (cobalt ou nuit : l'aquarelle noircit) : sur fond bleu, poser l'illustration dans un encart `bg-paper` (ex. plan du Footer).
+- **Fusion sur la glaçure (`#F6F5F1`) :** Tous les assets sur fond blanc pur (`.webp` et `<canvas>` du Hero) **DOIVENT** avoir `mix-blend-multiply` (et `contrast-[1.03]` si nécessaire) pour que le fond blanc disparaisse totalement sur le papier. Les sections restent transparentes (texture porcelaine dessous) : pas de `z-index`/`isolation`/`mask` sur un parent de l'image, sinon le multiply s'isole et un rectangle blanc apparaît ; le masque `ink-reveal` se met sur l'`<img>` elle-même. **Jamais de multiply sur un fond bleu** (cobalt ou nuit : l'aquarelle noircit) : sur fond bleu, poser l'illustration dans un encart `bg-paper`.
 - **Pas de vignette :** le voile brun ternissait la porcelaine (et par section, il créait des coutures).
-- **Assets transparents (`.png`) :** `sceau-secret.png` et `piment-icone.png` sont déjà détourés. **Ne pas** appliquer `mix-blend-multiply` dessus lorsqu'ils sont posés sur le fond bleu cobalt `#1E3BC8`.
+- **Assets transparents (`.png`) :** `sceau-secret.png` et `piment-icone.png` sont déjà détourés. **Ne pas** appliquer `mix-blend-multiply` dessus.
 - **Zéro effet "carte SaaS" :** Pas de `box-shadow` lourdes, pas de bordures arrondies génériques autour des plats. Les illustrations aquarelles doivent flotter organiquement sur le papier.
 
 ---
@@ -47,16 +55,17 @@ Définir ces tokens dans Tailwind / CSS variables :
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
+│   ├── Lointain.tsx            # Fond fixe : montagnes bleues + nuages qui dérivent (absent du hero)
 │   ├── Nav.tsx                 # Header permanent (visible dès l'intro) : La Carte, Horaires & Accès, Réserver (si numéro) + barre d'action mobile
 │   ├── FullMenuModal.tsx       # Carte complète : Menus, Entrées, Plats, Riz & Accompagnements, Options Végé, Desserts & Thés
 │   ├── InkTitle.tsx            # Contenu des titres de section (seconde ligne en italique), sans animation
 │   ├── acts/
 │   │   ├── Act1HeroCanvas.tsx  # Intro auto-play (canvas 2D) puis hero fixe 100svh
-│   │   ├── Act2HunanStory.tsx  # Titre + aquarelle piments-hunan.webp + récit de Jing & Chen
-│   │   ├── Act3Dishes.tsx      # La Table : 3 plats en grille éditoriale (3 colonnes, empilées sur mobile)
-│   │   ├── Act4SecretMenu.tsx  # Sceau interactif + bascule bleu façade à l'ombre #192E8A
+│   │   ├── Act2HunanStory.tsx  # Rouleau : aquarelle qui déborde à gauche, titre + récit à droite, 湘 en filigrane
+│   │   ├── Act3Dishes.tsx      # La Table : 3 plats sur assiettes qinghua, en quinconce, nom chinois vertical
+│   │   ├── Act4SecretMenu.tsx  # Sceau sur assiette + bascule bleu nuit #111C5C, frises 回纹
 │   │   ├── Reviews.tsx         # Preuve sociale (note Google + 3 avis, placeholders marqués) + théière
-│   │   └── Act5Footer.tsx      # Fond cobalt (la façade) : plan shui-mo en encart papier, horaires, accès tram, Appeler (si numéro) / Itinéraire
+│   │   └── Act5Footer.tsx      # Sur la glaçure : frise 回纹, plan shui-mo, adresse en plaque émaillée indigo, horaires, accès, Appeler / Itinéraire
 │   ├── ShowDishModal.tsx       # « Montrer en salle » : nom chinois en très grand (<dialog>, data-lenis-prevent)
 ├── data/
 │   └── content.ts              # Données typées extraites de docs/copywriting_complet_l_hirondelle.md
@@ -77,6 +86,7 @@ src/
 - `public/assets/theiere.webp` (Acte 5)
 - `public/assets/plan-bordeaux.webp` (Acte 5)
 - Les `.webp` ci-dessus sont générés depuis `sources/img/` (sources) par `node scripts/prepare-assets.mjs` (rognage du blanc + redimensionnement), ainsi que `sceau-secret.png` et `piment-icone.png` (sources déjà en alpha : rognage + redimensionnement)
+- `public/assets/lointain-montagnes.webp` et `lointain-nuages.webp` (fond `Lointain`), depuis `sources/img/montagne.jpeg` et `nuages.jpeg` (alpha conservé, poussière effacée, montagnes en bichromie) par `prepare-assets.mjs`
 - `public/assets/ink-blot.png` : tache d'encre servant de `mask-image` aux révélations de l'Acte 3 (`node scripts/make-ink-blot.mjs`)
 
 ---
@@ -102,13 +112,13 @@ src/
 
 ### C. Acte 3 — La Table (`Act3Dishes.tsx`)
 - 3 plats accessibles seulement (Yi Wan Xiang, Poulet croustillant, Bar en marmite), aucun doublon avec la Carte Secrète.
-- Grille éditoriale : 3 colonnes sur desktop (filets verticaux), empilées sur mobile. Aquarelle visible d'emblée en `mix-blend-multiply` (jamais derrière un survol), nom chinois, nom, repères utiles (piment, « À partager », « Option végé »), description, prix en pointillé de carte. Pas de numérotation. Bandeau « Formules & Sur place » sous les plats.
+- Service de porcelaine : chaque plat sur une `Plate`, en quinconce gauche/droite sur desktop (nom chinois en colonne verticale entre assiette et texte), empilés sur mobile. Aquarelle visible d'emblée en `mix-blend-multiply` (jamais derrière un survol), nom chinois, nom, repères utiles (piment, « À partager », « Option végé »), description, prix en pointillé de carte. Pas de numérotation. Ruban « Formules & Sur place » entre deux frises 回纹 sous les plats.
 - Prix absents = rien d'affiché (jamais de crochet « à confirmer » visible) ; repères en Satoshi semi-gras séparés par « · » (pas de badges encadrés) ; lien « Voir toute la carte » → `FullMenuModal`.
 - Attribut `loading="lazy"` et `decoding="async"` sur toutes les images sous la ligne de flottaison.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
-- **État verrouillé (par défaut) :** Fond porcelaine `#F7F4EE`, accroche éditoriale et bouton contenant `sceau-secret.png`.
-- **Interaction :** Au clic sur le sceau, déclencher une animation tactile (effet de tampon / léger `scale`) suivie d'une transition fluide vers le fond bleu `#192E8A` et texte porcelaine.
+- **État verrouillé (par défaut) :** Fond porcelaine, accroche éditoriale et bouton : `sceau-secret.png` au creux d'une `Plate`.
+- **Interaction :** Au clic sur le sceau, déclencher une animation tactile (effet de tampon / léger `scale`) suivie d'une transition fluide vers le fond bleu nuit `#111C5C` et texte porcelaine.
 - **Pas d'image qui suit le curseur** sur le fond bleu nuit : mise en page purement typographique.
 - **« Montrer en salle » :** chaque plat est cliquable et ouvre `ShowDishModal`. Encart « Le réflexe du Hunan » avant la liste.
 - **Contenu déverrouillé :** guide à montrer en salle (« Demandez la carte chinoise… »), plats d'initiés uniquement, avec prix. Afficher les plats typés avec le nom chinois en grand (`Noto Serif SC`), le nom français, la jauge de piment (répétition de `piment-icone.png` de 1 à 3 fois) et le « Mot de la cuisine ».
