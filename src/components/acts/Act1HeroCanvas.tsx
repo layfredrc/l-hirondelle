@@ -61,12 +61,39 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
       // portrait : le vol au centre de l'écran (plus de moitié basse vide), puis glisse sous le titre
       const dy = portrait ? ch * (0.5 + 0.14 * f) - dh / 2 : (ch - dh) / 2
 
+      knockout(source, iw, ih)
       ctx2d.clearRect(0, 0, cw, ch)
-      ctx2d.drawImage(source, dx, dy, dw, dh)
+      ctx2d.drawImage(work, dx, dy, dw, dh)
       feather(dx, dy, dw, dh)
     }
 
-    // Bords de l'image fondus au blanc : sous mix-blend-multiply, le blanc devient le papier
+    // Blanc -> transparent, image par image (le H.264 n'a pas d'alpha) : même calcul que scripts/prepare-assets.mjs.
+    // iOS Safari ne fusionne pas le canvas avec le papier fixe (autre calque) : le multiply seul y laissait un rectangle blanc.
+    // Sous multiply (desktop) le rendu est identique à l'image opaque. L'image fixe n'est traitée qu'une fois.
+    const work = document.createElement('canvas')
+    const wctx = work.getContext('2d', { willReadFrequently: true })
+    let knocked: HTMLImageElement | null = null
+    const knockout = (src: HTMLVideoElement | HTMLImageElement, iw: number, ih: number) => {
+      if (!wctx || src === knocked) return
+      if (work.width !== iw || work.height !== ih) Object.assign(work, { width: iw, height: ih })
+      wctx.clearRect(0, 0, iw, ih)
+      wctx.drawImage(src, 0, 0)
+      const frame = wctx.getImageData(0, 0, iw, ih)
+      const d = frame.data
+      for (let i = 0; i < d.length; i += 4) {
+        const k = 255 - Math.min(d[i], d[i + 1], d[i + 2])
+        const a = k < 8 ? 0 : k // < 8 : grain du papier
+        const m = a ? 255 / a : 0
+        d[i] = 255 - (255 - d[i]) * m
+        d[i + 1] = 255 - (255 - d[i + 1]) * m
+        d[i + 2] = 255 - (255 - d[i + 2]) * m
+        d[i + 3] = a
+      }
+      wctx.putImageData(frame, 0, 0)
+      knocked = src instanceof HTMLImageElement ? src : null
+    }
+
+    // Bords de l'image fondus vers le transparent (destination-out) : sous multiply, identique à l'ancien fondu au blanc
     const feather = (x: number, y: number, w: number, h: number) => {
       const edges: [number, number, number, number, number, number, number, number][] = [
         [x, y, x, y + h * 0.14, x, y, w, h * 0.14],
@@ -74,13 +101,15 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
         [x, y, x + w * 0.08, y, x, y, w * 0.08, h],
         [x + w, y, x + w * 0.92, y, x + w * 0.92, y, w * 0.08, h],
       ]
+      ctx2d.globalCompositeOperation = 'destination-out'
       for (const [x0, y0, x1, y1, rx, ry, rw, rh] of edges) {
         const g = ctx2d.createLinearGradient(x0, y0, x1, y1)
-        g.addColorStop(0, '#fff')
-        g.addColorStop(1, 'rgb(255 255 255 / 0)')
+        g.addColorStop(0, '#000')
+        g.addColorStop(1, 'rgb(0 0 0 / 0)')
         ctx2d.fillStyle = g
         ctx2d.fillRect(rx, ry, rw, rh)
       }
+      ctx2d.globalCompositeOperation = 'source-over'
     }
 
     const resize = () => {

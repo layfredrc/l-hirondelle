@@ -52,6 +52,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* iOS Safari compte les nuages du lointain (calque fixe, animé) dans la largeur : la page glissait de côté
+     et coupait 湘辣诱惑. clip (pas hidden) : aucun conteneur de défilement créé, Lenis et sticky intacts */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   /* pas de mot seul en dernière ligne */
   p {
     text-wrap: pretty;

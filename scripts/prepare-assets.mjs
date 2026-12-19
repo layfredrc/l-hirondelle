@@ -17,12 +17,33 @@ const assets = [
   { from: 'map', to: 'plan-bordeaux', size: 1800 },
 ]
 
+/**
+ * Blanc -> transparent (« color to alpha ») : a = 255 - min(r,g,b), couleur dé-mélangée du blanc.
+ * Sous multiply le rendu est identique à l'image opaque (bg·c) ; sans blend (iOS Safari : le papier fixe
+ * est dans un autre calque, le multiply n'y voit que du vide) le blanc disparaît quand même.
+ */
+const whiteToAlpha = (data) => {
+  for (let i = 0; i < data.length; i += 4) {
+    // < 8 : grain du papier de l'aquarelle (invisible sur la glaçure, et le dé-mélanger en ferait du bruit coloré)
+    const d = 255 - Math.min(data[i], data[i + 1], data[i + 2])
+    const a = d < 8 ? 0 : d
+    for (let c = 0; c < 3; c++) data[i + c] = a ? Math.round(255 - ((255 - data[i + c]) * 255) / a) : 0
+    data[i + 3] = a
+  }
+  return data
+}
+
 for (const { from, to, size } of assets) {
-  // trim : le blanc autour disparaît de toute façon en multiply, autant ne pas le servir
+  // trim : le blanc autour disparaît de toute façon, autant ne pas le servir
   const trimmed = await sharp(`${SRC}/${from}.jpeg`).trim({ background: '#ffffff', threshold: 12 }).toBuffer()
-  const info = await sharp(trimmed)
+  const { data, info: raw } = await sharp(trimmed)
     .resize(size, size, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 82 })
+    .removeAlpha()
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const info = await sharp(whiteToAlpha(data), { raw })
+    .webp({ quality: 80, alphaQuality: 40 }) // alpha : le gros du poids (texture du lavis) ; 40 reste fidèle à l'œil
     .toFile(`${OUT}/${to}.webp`)
   console.log(`${to}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)} Ko`)
 }

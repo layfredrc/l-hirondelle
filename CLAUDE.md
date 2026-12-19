@@ -43,6 +43,7 @@ Définir ces tokens dans Tailwind / CSS variables (`src/index.css`) :
 
 ### Traitement des Assets (*Shui-Mo* / Aquarelle)
 - **Fusion sur la glaçure (`#F6F5F1`) :** Tous les assets sur fond blanc pur (`.webp` et `<canvas>` du Hero) **DOIVENT** avoir `mix-blend-multiply` (et `contrast-[1.03]` si nécessaire) pour que le fond blanc disparaisse totalement sur le papier. Les sections restent transparentes (texture porcelaine dessous) : pas de `z-index`/`isolation`/`mask` sur un parent de l'image, sinon le multiply s'isole et un rectangle blanc apparaît ; le masque `ink-reveal` se met sur l'`<img>` elle-même. **Jamais de multiply sur un fond bleu** (cobalt ou nuit : l'aquarelle noircit) : sur fond bleu, poser l'illustration dans un encart `bg-paper`.
+- **Blanc rendu transparent (iOS) :** iOS Safari ne fusionne pas le multiply avec le papier fixe (autre calque) : rectangle blanc. Les `.webp` sont donc générés en alpha (« color to alpha », `prepare-assets.mjs`) et le canvas du hero fait le même calcul image par image. Sous multiply le rendu est identique ; garder le `mix-blend-multiply`.
 - **Pas de vignette :** le voile brun ternissait la porcelaine (et par section, il créait des coutures).
 - **Assets transparents (`.png`) :** `sceau-secret.png` et `piment-icone.png` sont déjà détourés. **Ne pas** appliquer `mix-blend-multiply` dessus.
 - **Zéro effet "carte SaaS" :** Pas de `box-shadow` lourdes, pas de bordures arrondies génériques autour des plats. Les illustrations aquarelles doivent flotter organiquement sur le papier.
