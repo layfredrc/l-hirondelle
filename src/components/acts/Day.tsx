@@ -48,7 +48,7 @@ export function Day() {
           </figcaption>
         </figure>
       )}
-      <section aria-label="La journée à L'Hirondelle" className={`relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10 md:pb-28 ${mention ? '-mt-[45svh]' : 'pt-20 md:pt-28'}`}>
+      <section aria-label="La journée à L'Hirondelle" className={`relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10 md:pb-28 ${mention ? '-mt-[30svh]' : 'pt-20 md:pt-28'}`}>
         <ol className="flex flex-col gap-16 md:gap-[18vh]">
           {day.map((item, i) => {
             const { place, ratio, right } = layout[i % layout.length]

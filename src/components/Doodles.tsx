@@ -28,14 +28,14 @@ function Drawing({ id, viewBox, children, ...p }: SVGProps<SVGSVGElement> & { id
 
 export function Chili(p: SVGProps<SVGSVGElement>) {
   return (
-    <Drawing id="chili" viewBox="0 0 130 80" {...p}>
-      <path d="M10 10c6 0 12 4 14 12" />
-      <path d="M16 26c4-6 14-8 20-2c2 3 0 6-4 7c-6 1-14-1-16-5z" />
-      <path d="M22 24l3 4M28 22l2 5" />
-      <path d="M34 24c18 0 40 10 60 26c10 8 20 14 28 16c2 1 2 4-1 4c-18 2-44-6-66-18c-10-6-18-14-21-21" />
-      {/* nervure et hachures d'ombre sous la gousse */}
-      <path d="M42 29c16 4 32 12 46 22c8 6 16 10 24 13" />
-      <path d="M50 40l3-4M60 45l3-4M70 51l3-4M80 56l3-4M90 61l3-4" />
+    <Drawing id="chili" viewBox="0 0 130 90" {...p}>
+      {/* gousse : épaule arrondie, ventre plein, pointe en crochet */}
+      <path d="M40 22C64 18 92 28 108 48C116 58 120 70 116 82C108 70 96 60 82 54C66 48 50 46 40 44C33 42 31 25 40 22Z" />
+      {/* couture de la collerette, queue qui part en arc */}
+      <path d="M44 22c-4 6-4 15 0 22" />
+      <path d="M40 33c-8-2-14-8-15-16c0-5 2-9 6-12" />
+      {/* un seul reflet : le brillant de la peau */}
+      <path d="M56 28c18 0 34 8 46 22" />
     </Drawing>
   )
 }
@@ -80,24 +80,12 @@ export function Wok(p: SVGProps<SVGSVGElement>) {
 export function Swallow(p: SVGProps<SVGSVGElement>) {
   return (
     <Drawing id="swallow" viewBox="0 0 200 120" {...p}>
-      {/* bec, tête, dos et ventre */}
-      <path d="M6 52l14-3l-12 7" />
-      <path d="M20 49c4-6 12-8 18-5" />
-      <path d="M38 44c14-2 32 2 48 8c16 6 30 9 44 10" />
-      <path d="M20 56c10 8 26 10 42 8c20-2 44-2 68 0" />
-      <circle cx="28" cy="50" r="1.7" fill="currentColor" stroke="none" />
-      {/* gorge */}
-      <path d="M24 56c4 2 8 2 12 0" />
-      {/* queue fourchue : deux longs filets */}
-      <path d="M130 62c22-2 44-8 66-20" />
-      <path d="M130 64c20 4 40 14 58 28" />
-      <path d="M138 62l10 3" />
-      {/* aile haute, balayée vers l'arrière, avec ses rémiges */}
-      <path d="M54 46c12-20 38-36 84-42c-28 12-46 28-56 48" />
-      <path d="M74 36c14-10 32-18 52-24M68 42c12-8 26-14 42-20M84 30l8-6M100 20l8-5" />
-      {/* aile basse, en fuite */}
-      <path d="M70 62c14 18 34 32 66 40c-22-12-36-26-44-40" />
-      <path d="M86 72c12 8 24 14 38 20" />
+      {/* de profil, en vol vers la gauche : une silhouette pleine (bec, aile haute en croissant, aile basse, deux filets de queue) */}
+      <path d="M4 60C12 53 22 50 32 51L58 54C80 30 118 10 170 2C136 22 106 42 86 57C104 58 118 59 128 60C150 56 176 46 198 30C176 52 156 62 140 65C160 70 180 82 196 98C172 84 150 72 128 68C108 70 88 70 72 67C86 82 106 98 134 116C104 108 76 92 56 70C40 70 24 66 14 63Z" />
+      <circle cx="26" cy="57" r="1.8" fill="currentColor" stroke="none" />
+      {/* gorge et rémiges */}
+      <path d="M16 63c6 2 12 2 18 0" />
+      <path d="M92 40c20-14 42-26 66-34M100 47c16-10 32-18 48-24M84 82c14 10 28 18 42 26" />
     </Drawing>
   )
 }
