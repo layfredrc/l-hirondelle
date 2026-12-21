@@ -83,6 +83,11 @@ export type NavContent = {
   /** Action principale sans numéro : venir (itinéraire), jamais un bouton mort. */
   visitLabel: string
   visitHref: string
+  /** Menu plein écran : nom accessible, boutons (lecteurs d'écran) et liens. */
+  navigationLabel: string
+  openLabel: string
+  closeLabel: string
+  overlayLinks: { label: string; href: string }[]
 }
 
 const DIRECTIONS_HREF = 'https://www.google.com/maps/dir/?api=1&destination=43+Quai+Richelieu%2C+33000+Bordeaux'
@@ -94,6 +99,17 @@ export const nav: NavContent = {
   reserveLabel: 'Réserver',
   visitLabel: 'Venir ce soir',
   visitHref: DIRECTIONS_HREF,
+  navigationLabel: 'Navigation principale',
+  // TODO(client) : deux libellés provisoires, absents du copywriting (lus par les lecteurs d'écran, jamais affichés)
+  openLabel: 'Ouvrir la navigation',
+  closeLabel: 'Fermer la navigation',
+  // « La carte » mènera à /carte/ et « À propos » à /a-propos/ quand ces pages existeront
+  overlayLinks: [
+    { label: 'La maison', href: '#maison' },
+    { label: 'La carte', href: '#la-carte' },
+    { label: 'Horaires & accès', href: '#acces' },
+    { label: 'Réserver', href: '#reserver' },
+  ],
 }
 
 /** Action principale partout (hero, barre mobile, footer) : appeler dès qu'un numéro existe, sinon l'itinéraire. */

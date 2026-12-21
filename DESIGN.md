@@ -180,7 +180,8 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 
 | Élément | Règle |
 |---|---|
-| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : « La maison » et « Horaires & accès » à gauche, **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. |
+| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. |
+| Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
 | Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
 | Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |
 | `PhotoFrame` | `object-cover`, cadrage serré, légende courte avec un horaire (« 13 h · Le wok, à feu vif »). Une photo `stock` porte le libellé **« Photo d'illustration »**. Sans `src`, un emplacement hachuré « Photo à venir · sujet ». |
@@ -200,6 +201,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - **Boucle du hero (comme la vidéo de fond de Fleur) :** après l'intro, ou d'emblée sans elle, la devanture reste 15 s, puis fondu par le papier (0,6 s sortie, 0,8 s entrée) et nouveau vol à ×1. « Lire » pendant l'attente relance le vol aussitôt. Redessiné seulement quand l'image change, arrêté hors écran. Bouton pause/lecture (icône cobalt, 44 px) en bas à gauche de la devanture : au survol, au clavier, toujours visible au doigt. La pause du visiteur est respectée.
 - **Carte Secrète :** tampon du sceau (léger `scale`), puis l'encre nuit monte depuis le point d'appui (GSAP), puis `ScrollTrigger.refresh()`.
 - **Survols et révélations :** `duration-300` pour les survols, `duration-500` pour les apparitions. Pas de pin GSAP ni d'image qui suit le curseur ; l'épinglage de la citation est du CSS (`sticky`).
+- **Menu plein écran :** seule la croix bouge, 0 → 90° en 200 ms `ease`, **au survol**. Placée sous le curseur qui vient de cliquer le burger, elle pivote donc dès l'ouverture à la souris ; rien au clavier, au doigt ni en mouvement réduit.
 - **Grammaire de Fleur (`src/lib/motion.ts`), mesurée sur le template (`docs/fleur-audit.md` §7) :**
   - `useMotion(ref, setup)` : un `gsap.matchMedia` limité à la section. Sous `prefers-reduced-motion`, rien n'est créé et le contenu reste dans son état final. Tout est annulé au démontage.
   - Deux courbes : `float` = `sine.inOut` (`cubic-bezier(0.445,0.05,0.55,0.95)`) et `reveal` = `power2.inOut` (`cubic-bezier(0.645,0.045,0.355,1)`).
@@ -247,9 +249,11 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Header transparent sur la devanture ; « Réserver → » en action principale (`tel:`).
 - [x] Mention presse déplacée dans une citation épinglée que les photos de la journée recouvrent ; « Ils en parlent » ne garde que les avis Google.
 - [x] Bloc Réserver (`#reserver`) et footer en quatre colonnes.
+- [x] Menu burger plein écran de Fleur (`NavOverlay.tsx`) ; « La maison » et « Horaires & accès » y sont passés depuis le header.
 - [x] Relecture design finale et fichier `.impeccable/design.json`.
 
 ### À faire
+- [ ] **Menu burger :** faire pointer « La carte » vers `/carte/` et ajouter « À propos » (`/a-propos/`) quand ces pages existeront ; valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration et l'emplacement « 21 h · La terrasse », et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.
