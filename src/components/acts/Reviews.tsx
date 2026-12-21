@@ -13,7 +13,7 @@ export function Reviews() {
   // E9 : les colonnes montent ensemble, lentement, après un temps
   useMotion(ref, (root) => floatIn(root.querySelectorAll('figure'), root, { duration: 1.2, delay: 0.4 }))
   return (
-    <section ref={ref} id="avis" aria-labelledby="avis-title" className="bg-mist text-ink">
+    <section ref={ref} id="avis" aria-labelledby="avis-title" className="relative bg-mist text-ink">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:gap-10 md:px-10 md:py-16">
         <div>
           <h2 id="avis-title" className="text-xl uppercase">

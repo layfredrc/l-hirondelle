@@ -61,7 +61,7 @@ src/
 │   └── acts/
 │       ├── Act1HeroCanvas.tsx  # Intro auto-play (vol) puis devanture + bandeau bleu (nom, 3 lignes, action, ouvert/fermé)
 │       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait
-│       ├── Day.tsx             # Mention presse épinglée (sticky) + la journée en photos qui passent dessus, légendes courtes
+│       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
 │       ├── Offers.tsx          # « Ce qu'on sert » : La carte / La Carte Secrète / Formules, sur gris
 │       ├── Reviews.tsx         # « Ils en parlent » : avis Google (exemples marqués : affichés en dev seulement)
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
@@ -97,7 +97,7 @@ src/
 
 ### C. Mouvement des sections (`src/lib/motion.ts`)
 - Effets repris de Fleur (`docs/fleur-audit.md` §7) via `useMotion(ref, setup)` : `gsap.matchMedia` limité à la section, rien n'est créé sous `prefers-reduced-motion`, `revert()` au démontage.
-- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade, piment qui tourne au défilement. Avis : montée lente commune. Journée : photos qui accélèrent en sortie.
+- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade, piment qui tourne au défilement. Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
 - **État verrouillé (par défaut) :** sur le papier, centré : petit sceau `sceau-secret.png`, titre en capitales, une phrase, bouton bordé « Ouvrir la carte → ».

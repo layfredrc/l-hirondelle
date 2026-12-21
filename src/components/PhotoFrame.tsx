@@ -12,7 +12,7 @@ export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?
     return (
       <div className="relative size-full">
         {img}
-        <span className="absolute bottom-2 left-2 bg-paper px-2 py-0.5 text-xs text-ink-soft">Photo d’illustration</span>
+        <span className="absolute bottom-2 left-2 bg-paper px-1.5 py-0.5 text-[10px] whitespace-nowrap text-ink-soft md:px-2 md:text-xs">Photo d’illustration</span>
       </div>
     )
   }

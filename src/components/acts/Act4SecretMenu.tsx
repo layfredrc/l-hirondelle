@@ -74,7 +74,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
       id="carte-secrete"
       aria-labelledby={open ? 'carte-secrete-titre' : undefined}
       aria-label={open ? undefined : secretMenu.title}
-      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative text-cobalt'}`}
+      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative bg-paper text-cobalt'}`}
     >
       {!open ? (
         <div className="relative flex flex-col items-center gap-6 px-6 py-24 text-center md:py-28">
