@@ -66,8 +66,14 @@ export const day: { caption: string; photo: Photo }[] = [
   { caption: '21 h · La terrasse, Quai Richelieu', photo: { subject: 'la terrasse le soir, côté Garonne', alt: '' } },
 ]
 
-/** Photo plein cadre entre « La carte » et les avis. */
+/** Photo plein cadre en tête des avis (la photo de table de Fleur) : la salle, quand le shooting existe. */
 export const roomPhoto: Photo = { subject: 'la salle, tables dressées', alt: '' }
+
+/**
+ * En attendant la salle : les montagnes du Hunan à l'encre bleue (sources/img/montagne.jpeg, illustration de la maison,
+ * détourée), décoratives. Générée par sharp : alpha < 40 effacé, trim au contenu, resize(2400), webp -> public/photos/montagnes-hunan.webp
+ */
+export const reviewsVisual = { src: '/photos/montagnes-hunan.webp', alt: '' }
 
 export type NavContent = {
   menuLabel: string
