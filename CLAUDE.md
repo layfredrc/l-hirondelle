@@ -51,13 +51,14 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ## 3. Structure du Projet
 
-**Deux pages** (Vite multi-entrées, `build.rollupOptions.input`, sans routeur) : l'accueil (`index.html` → `src/main.tsx` → `App.tsx`) et **« À propos »** (`a-propos/index.html` → `src/a-propos.tsx` → `AboutPage.tsx`, URL `/a-propos/`). Le `<head>` est propre à chaque page. `Nav` et `Act5Footer` prennent `page="a-propos"` : leurs ancres repartent alors vers `/#section`.
+**Deux pages** (Vite multi-entrées, `build.rollupOptions.input`, sans routeur) : l'accueil (`index.html` → `src/main.tsx` → `App.tsx`) et **« À propos »** (`a-propos/index.html` → `src/a-propos.tsx` → `AboutPage.tsx`, URL `/a-propos/`). Le `<head>` est propre à chaque page. `Nav` (et son `NavOverlay`) et `Act5Footer` prennent `page="a-propos"` : leurs ancres repartent alors vers `/#section`.
 
 ```text
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : La maison, Horaires & accès | L'HIRONDELLE (centré, souligné) | La carte →, Réserver → (tel:, sinon Venir → itinéraire) ; barre d'action mobile
+│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte →, Réserver → (tel:, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas
+│   ├── NavOverlay.tsx          # Menu burger plein écran (Fleur) : <dialog> sur gris, liens géants centrés (nav.overlayLinks), section courante en cobalt, croix qui pivote au survol
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »
 │   ├── FullMenuModal.tsx       # Carte complète (modale)

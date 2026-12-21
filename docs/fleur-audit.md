@@ -153,7 +153,7 @@ Newsletter : un envoi à vide affiche, côté client, « Enter an email address 
 - **Contenu** : 4 liens centrés, empilés (HOME, ABOUT, MENU, RESERVATIONS), en Helvetica capitales d'environ 87 px de hauteur de ligne.
   - La page courante porte `aria-current="page"` et s'affiche en brun.
   - Au survol, le texte passe en brun.
-- **Fermeture** : une croix en haut à gauche. À l'ouverture comme à la fermeture, l'icône pivote de 0 à 90° en **200 ms `ease`**. C'est la seule animation du menu.
+- **Fermeture** : une croix en haut à gauche. L'icône pivote de 0 à 90° en **200 ms `ease`**, **au survol** (corrigé lors de la reproduction du menu) : à la souris, elle apparaît sous le curseur qui vient de cliquer le burger, d'où une rotation dès l'ouverture ; au clavier, elle ne bouge pas. C'est la seule animation du menu. Échap ferme aussi, le clic sur le fond non ; le focus va au premier lien, puis revient au burger.
 - Il est présent sur toutes les pages, en desktop comme en mobile.
 
 ---
@@ -262,7 +262,7 @@ C'est une page de texte légal (titre, puis paragraphes), sans aucun effet. Elle
 | E12 | Lien fléché | header, About, footer | survol | flèche `rotate(180deg)` ; texte en gras (header) | 200 ms | — | — | liens d'action |
 | E13 | Bouton bordé inversé | réservation, newsletter | survol | fond, texte, soulignement | 200 ms | `ease-in-out` | — | boutons |
 | E14 | Lien de navigation | footer, burger | survol ; état page courante | couleur → brun | non mesurée | — | — | liens |
-| E15 | Menu plein écran | toutes les pages | clic | apparition sans animation ; croix 0 → 90° | 200 ms (croix) | `ease` | — | overlay |
+| E15 | Menu plein écran | toutes les pages | clic | apparition sans animation ; croix 0 → 90° au survol | 200 ms (croix) | `ease` | — | overlay |
 | E16 | Image collée en écran partagé | Menu | défilement | conteneur collant, image de 720 × 900 | — | — | — | 1 photo |
 | E17 | Grille de créneaux | Réservations | clic | radio stylé : repos, survol, sélectionné | 200 ms | `ease-in-out` | — | 15 boîtes |
 
@@ -282,7 +282,7 @@ Notre page reprend déjà la même trame : les mêmes sections dans le même ord
 | Témoignages (E9) | `Reviews.tsx` | structure faite ; **E9 manque** |
 | Réserver une table : widget compact | `Act5Footer.tsx` `#reserver` : téléphone et itinéraire | réservation **par téléphone** (05 56 44 37 34, branche `content/telephone`) ; pas de widget en ligne pour l'instant (§10) |
 | Footer : dessin qui respire | `Act5Footer.tsx` + `Swallow` | E2 manque |
-| Menu burger plein écran (E15) | `Nav.tsx` : liens desktop et barre d'action mobile en bas | absent, à choisir (P3) |
+| Menu burger plein écran (E15) | `NavOverlay.tsx`, ouvert par le burger de `Nav.tsx` ; barre d'action mobile conservée | **fait** |
 | Page Menu en écran partagé (E16) | `FullMenuModal.tsx` : tiroir de 38rem, boutons de saut par section | différent, à faire évoluer (P2) |
 | Page Réservations (E17) | rien | dépend du service choisi (§10) |
 | Survols E12 à E14 | `Nav.tsx` : soulignement qui se trace ; flèches en `translate-x-1` | équivalent maison, à harmoniser (P3) |
