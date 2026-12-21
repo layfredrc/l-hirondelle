@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { FullMenuModal } from './components/FullMenuModal'
+import { useRef } from 'react'
 import { Nav } from './components/Nav'
 import { PhotoFrame } from './components/PhotoFrame'
 import { SmoothScroll } from './components/SmoothScroll'
@@ -17,12 +16,11 @@ const textClass = 'md:max-w-[25.35rem]'
 /** « À propos » (/a-propos/) : les deux sections de la page About de Fleur, sur gris. Seuls les deux dessins bougent (breathe vertical ±25 px). */
 export function AboutPage() {
   const ref = useRef<HTMLElement>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   useMotion(ref, loopDrawings)
 
   return (
     <SmoothScroll>
-      <Nav page="a-propos" onOpenMenu={() => setMenuOpen(true)} />
+      <Nav page="a-propos" />
       <main ref={ref} className="overflow-hidden bg-mist text-ink">
         <section aria-labelledby="a-propos-title" className={`${gridClass} pt-[120px] pb-14 md:pt-[135px] md:pb-[185px]`}>
           <div className="px-5 md:pr-6 lg:pl-[5%]">
@@ -85,7 +83,6 @@ export function AboutPage() {
         </section>
       </main>
       <Act5Footer page="a-propos" />
-      <FullMenuModal open={menuOpen} onClose={() => setMenuOpen(false)} />
     </SmoothScroll>
   )
 }

@@ -1,12 +1,11 @@
 import { nav } from '../data/content'
+import { type Page, sectionHref } from '../lib/page'
 import { useDialog } from '../lib/useDialog'
-import type { Page } from './Nav'
 
 /**
  * Menu plein écran de Fleur (docs/fleur-audit.md §2) : aplat gris opaque, liens centrés en capitales, sans
  * animation d'entrée ni de sortie. Seule la croix pivote (0 → 90°, 200 ms, ease), au survol : posée au même
  * endroit que le burger, elle naît sous le curseur et pivote donc dès l'ouverture à la souris, pas au clavier.
- * Sur « À propos », les ancres repartent vers l'accueil et la page courante est en cobalt.
  * Elle suit les liens dans le DOM : le focus arrive sur le premier lien, comme chez Fleur.
  */
 export function NavOverlay({ page, open, current, onClose }: { page: Page; open: boolean; current: string | null; onClose: () => void }) {
@@ -27,9 +26,9 @@ export function NavOverlay({ page, open, current, onClose }: { page: Page; open:
           {nav.overlayLinks.map((link) => (
             <li key={link.href}>
               <a
-                href={page === 'a-propos' && link.href.startsWith('#') ? `/${link.href}` : link.href}
+                href={link.href.startsWith('#') ? sectionHref(page, link.href) : link.href}
                 onClick={onClose}
-                aria-current={link.href === current ? (link.href.startsWith('#') ? 'location' : 'page') : undefined}
+                aria-current={link.href !== current ? undefined : link.href.startsWith('#') ? 'location' : 'page'}
                 className="flex min-h-11 items-center font-display text-base leading-[1.4] font-light uppercase hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt aria-[current]:text-cobalt md:text-[clamp(2rem,4.297vw,6rem)]"
               >
                 {link.label}

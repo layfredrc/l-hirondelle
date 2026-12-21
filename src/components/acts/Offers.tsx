@@ -23,10 +23,10 @@ const curve = [
 ]
 
 const linkClass =
-  'group mt-4 inline-flex h-11 cursor-pointer items-center gap-2 text-sm uppercase tracking-[0.04em] text-cobalt md:gap-3 md:tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt md:text-base'
+  'group mt-4 inline-flex h-11 items-center gap-2 text-sm uppercase tracking-[0.04em] text-cobalt md:gap-3 md:tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt md:text-base'
 
 /** « Ce qu'on sert » : fond gris, la courbe de piments, titre à gauche, trois offres en quinconce. */
-export function Offers({ onOpenMenu }: { onOpenMenu: () => void }) {
+export function Offers() {
   const ref = useRef<HTMLElement>(null)
   useMotion(ref, (root) => {
     revealIn(root.querySelector('h2')!) // E7
@@ -61,17 +61,10 @@ export function Offers({ onOpenMenu }: { onOpenMenu: () => void }) {
             {/* en Courier, comme les intitulés de Fleur (le titre de section reste seul en Helvetica) */}
             <h3 className="font-sans text-lg uppercase">{item.name}</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-soft md:text-base">{item.text}</p>
-            {item.target === 'menu' ? (
-              <button type="button" onClick={onOpenMenu} className={linkClass}>
-                {item.action}
-                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </button>
-            ) : (
-              <a href={item.target} className={linkClass}>
-                {item.action}
-                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </a>
-            )}
+            <a href={item.target} className={linkClass}>
+              {item.action}
+              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </a>
           </article>
         ))}
       </div>

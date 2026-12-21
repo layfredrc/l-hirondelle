@@ -26,7 +26,7 @@ const fitEase = gsap.parseEase('power2.inOut')
  * Mouvement réduit : ni intro ni boucle, la devanture fixe (hero.webp).
  * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
  */
-export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; onOpenMenu: () => void }) {
+export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -417,14 +417,13 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
                 <span aria-hidden="true">→</span>
                 {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
               </a>
-              <button
-                type="button"
-                onClick={onOpenMenu}
-                className="group inline-flex h-12 cursor-pointer items-center gap-3 text-base uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              <a
+                href={nav.menuHref}
+                className="group inline-flex h-12 items-center gap-3 text-base uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
               >
                 {nav.menuLabel}
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </button>
+              </a>
               <span className="text-sm uppercase tracking-[0.06em] text-paper/85">{status}</span>
             </div>
           </div>

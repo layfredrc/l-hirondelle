@@ -170,8 +170,9 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
   - Ils en parlent : visuel pleine largeur en tête (1440/594, mobile 390/231) : la salle quand elle existe, sinon les montagnes du Hunan à l'encre (`public/photos/montagnes-hunan.webp`, de `sources/img/montagne.jpeg`).
   - Ils en parlent : `0.7fr + 3 × 1fr`, titre à gauche, trois avis Google en colonnes (la mention presse est passée dans la citation épinglée).
   - Réserver (`#reserver`) : colonne centrée de 1120 px (dessin, titre, une phrase), puis une rangée `1fr 1fr 1fr auto` alignée en bas : téléphone, statut du jour, adresse, bouton.
-  - Page « À propos » (`/a-propos/`, page About de Fleur) : deux sections sur `mist`, grille `450fr 495fr 495fr` (marges 22,5 px, photos 450 × 626 et 450 × 634, texte sur 405 px). 1 : titre et sous-titre / portrait / deux paragraphes, « Réserver → » (`/#reserver`), piment au trait. 2 : titre et bol de riz / trois sous-blocs (intitulés en Courier) / photo. Mobile : une colonne, photos 340/400, la photo de la section 2 passe avant les sous-blocs. Le header y est en `mist`, en papier sur le footer.
+  - Page « À propos » (`/a-propos/`, page About de Fleur) : deux sections sur `mist`, grille `450fr 495fr 495fr` (marges 22,5 px, photos 450 × 626 et 450 × 634, texte sur 405 px). 1 : titre et sous-titre / portrait / deux paragraphes, « Réserver → » (`/#reserver`), piment au trait. 2 : titre et bol de riz / trois sous-blocs (intitulés en Courier) / photo. Mobile : une colonne, photos 340/400, la photo de la section 2 passe avant les sous-blocs.
   - Footer : `1.2fr 1fr 1fr 1fr` (nom et hirondelle, navigation de la page, adresse et accès `#acces`, horaires et téléphone), filet haut `ink` à 15 %. Pas de plan, pas d'image, pas de réseaux ni de newsletter.
+- **Page La carte (`/carte/`, `CartePage.tsx`), la page Menu de Fleur :** écran partagé 50/50 bord à bord dès 768 px (pas de conteneur 1440), sur `mist`, header compris. À gauche, `PhotoFrame` en `sticky top-0 h-svh`, qui sort avec la fin de la carte. À droite, marges 20 px (haut) et 40 px (côtés) : `h1` 33 px, accroche 16 px (4 px dessous), sections à 40 px puis tous les 30 px (`h2` 20 px, 20 px avant les plats). Sous 768 px : pas de photo, marges 20 px, `h1` 28 px, accroche 14 px, `h2` 16 px, sections tous les 60 px, plats tous les 42 px. Mesures : `docs/fleur-audit.md` §3.
 - **Hero :** `h-svh` en colonne. Le canvas de la devanture occupe l'espace libre, puis vient le bandeau bleu (nom en capitales, trois lignes factuelles, actions, statut ouvert/fermé). 湘辣诱惑 est vertical à droite sur desktop, et passe dans le titre sur mobile.
 - **Pas d'eyebrow** (surtitre en petites capitales au-dessus d'un titre) : le titre suffit.
 
@@ -181,8 +182,8 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 
 | Élément | Règle |
 |---|---|
-| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. |
-| Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`, ou `page` sur « À propos »). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
+| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : `mist`, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
+| Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`, ou `"page"` sur `/carte/` et `/a-propos/`). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
 | Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
 | Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |
 | `PhotoFrame` | `object-cover`, cadrage serré, légende courte avec un horaire (« 13 h · Le wok, à feu vif »). Une photo `stock` porte le libellé **« Photo d'illustration »**. Sans `src`, un emplacement hachuré « Photo à venir · sujet ». |
@@ -190,9 +191,10 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 | Citation épinglée (`Day.tsx`) | La mention réelle (`reviews.mentions[0]`), verbatim, en capitales Helvetica Light, `text-3xl`→`text-5xl`, 20 ch max, entre « », centrée dans un écran collant. Dessous : « Auteur, contexte » en encre douce, puis le lien vers la source (cobalt, `↗`). Les photos de la journée passent par-dessus ; leurs légendes ont un fond papier pour rester lisibles. Sans mention, pas de bloc. |
 | Bloc Réserver (`Reserve.tsx`) | RiceBowl au trait, titre centré en capitales (« Poussez la porte du 43 Quai Richelieu »), une phrase en encre douce. Rangée de faits : libellé en petites capitales espacées (0,08 em, encre douce) au-dessus de la valeur en `text-lg` ; téléphone et adresse sont des liens cobalt (`→` / `↗`), le statut du jour est du texte. Puis le bouton bordé encre. **Pas de faux champs de formulaire** : la réservation se fait par téléphone. |
 | Footer (`Act5Footer.tsx`) | Quatre colonnes (§4). En-têtes de colonne en petites capitales encre. Liens de navigation en capitales encre, cobalt au survol et pour la page courante (`aria-current`) ; l'adresse mène à Google Maps. L'hirondelle respire (`breathe-y`). Une ligne de fin en `text-sm` encre douce. |
+| Rangée de plat (`CartePage.tsx`) | Nom en Courier 16 px capitales, puis le chinois au pinceau (20 px, cobalt) ; description à 12 px, encre ; jauge de piment à 12 px ; prix à droite, sur la ligne du nom (sous la description sur mobile). 16 px de marge haut et bas, **ni filet, ni fond, ni survol**. Sans prix connu : « Prix à venir » en encre douce, `text-sm`. Pas de prix à variantes tant que la vraie carte n'en a pas. |
 | Jauge de piment | `piment-icone.png` répété de 1 à 3 fois. |
 | Sceau 秘 | `sceau-secret.png`, détouré, sans multiply. Fait tampon au clic. |
-| Modales (`FullMenuModal`, `ShowDishModal`) | `<dialog>`, focus piégé, Échap pour fermer. Titres en Helvetica Light et en capitales, comme le reste du site. |
+| Modale (`ShowDishModal`) | `<dialog>`, focus piégé, Échap pour fermer. Titres en Helvetica Light et en capitales, comme le reste du site. |
 
 ---
 
@@ -210,6 +212,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
   - `revealIn` : volet `clip-path` de gauche à droite, 1,2 s, sur le titre de « La carte ».
   - `loopDrawings` : les dessins `data-loop` bouclent, en pause hors écran. `breathe-x` / `breathe-y` ±10 px sur 5 s (`data-loop-range="25"` sur « À propos » : ±25 px, la mesure de la page About de Fleur, seul mouvement de cette page) ; `swing` ±12° autour d'un pivot en haut sur 8 s ; `wiggle` 10 s (10 / −8 / 6 / −4°, −10 px).
   - Liés au défilement (`scrub`, repère `cover()`) : le piment de « La carte » tourne de +36° (cover 0 → 35 %) ; chaque photo de la journée remonte de 400 px (200 sur mobile) entre cover 65 et 80 %.
+- **Page La carte :** aucune animation, ni entrée ni survol des plats (vérifié sur Fleur, en 1440 et 390) ; la photo collée est du CSS. Seule l'hirondelle du footer respire.
 - **`prefers-reduced-motion` :** ni intro ni boucle (dernière image du vol affichée d'emblée, vidéo non chargée), l'encre apparaît sans animation.
 - Une seule instance de Lenis, synchronisée avec le ticker GSAP. Chaque animation passe par `gsap.context()` et `ctx.revert()`.
 
@@ -251,13 +254,15 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Mention presse déplacée dans une citation épinglée que les photos de la journée recouvrent ; « Ils en parlent » ne garde que les avis Google.
 - [x] Bloc Réserver (`#reserver`) et footer en quatre colonnes.
 - [x] Menu burger plein écran de Fleur (`NavOverlay.tsx`) ; « La maison » et « Horaires & accès » y sont passés depuis le header.
+- [x] Page La carte (`/carte/`) en écran partagé, à la place de la modale.
 - [x] Relecture design finale et fichier `.impeccable/design.json`.
 - [x] Page « À propos » (`/a-propos/`), réplique de la page About de Fleur ; « À propos » depuis La maison, le menu burger et le footer.
 
 ### À faire
 - [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (emplacement marqué et photo d'illustration en attendant).
-- [ ] **Menu burger :** faire pointer « La carte » vers `/carte/` quand cette page existera ; valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
+- [ ] **Menu burger :** valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration et l'emplacement « 21 h · La terrasse », et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
+- [ ] **La carte :** prix des plats, composition des menus, entrées, accompagnements, desserts et thés, photo collée de `/carte/` (`fullMenu.photo`).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.
 - [ ] **Téléphone :** sources contradictoires (+33 5 56 44 37 34 à confirmer avec le restaurant ; ce numéro porte déjà toutes les actions « Réserver »).
@@ -268,7 +273,7 @@ Les aquarelles d'origine sont dans `sources/img/` et l'ancien contenu sur la bra
 
 | Élément d'avant | Source | Où il pourrait revenir |
 |---|---|---|
-| Aquarelles des plats signature (poulet croustillant, bol de porc, bol de poisson, marmite) | `bol_*.jpeg`, `poulet_croustillant.jpeg`, `marmite.jpeg` | Dans la modale « La carte », en vignettes à côté des plats, pour garder le fil aquarelle de l'intro. Ou comme repli « illustration » à la place des photos Unsplash en attendant le shooting (option la plus honnête). |
+| Aquarelles des plats signature (poulet croustillant, bol de porc, bol de poisson, marmite) | `bol_*.jpeg`, `poulet_croustillant.jpeg`, `marmite.jpeg` | Sur la page « La carte », en vignettes à côté des plats, pour garder le fil aquarelle de l'intro. Ou comme repli « illustration » à la place des photos Unsplash en attendant le shooting (option la plus honnête). |
 | « Les signatures de la maison » (ancien Acte 3) | `main:src/data/content.ts` | Une section plats (nom chinois en grand, nom français en capitales, prix) entre La journée et Ce qu'on sert, si la carte seule ne suffit pas à donner envie. |
 | Plan de Bordeaux aquarelle | `map.jpeg` | Plus de colonne « Venir » : le footer a été livré sans plan ni image. Seule place possible, la colonne « Nous trouver » (adresse et accès), à valider. |
 | Hirondelle à Bordeaux, théière, piment, épices | `hirondelle_bordeau.jpeg`, `the.jpeg`, `piment.jpeg`, `epice.jpeg` | Plutôt redessinés au trait (`Doodles.tsx`) que repris en aquarelle, pour rester dans la grammaire. |

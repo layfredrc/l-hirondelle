@@ -10,10 +10,11 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 > * **Page « À propos » :** `À propos de L'Hirondelle` · sous-titre et textes repris mot pour mot de l'Acte 2 (« Du Hunan à Bordeaux, le goût sans détour. », « Derrière la devanture bleue… », « Ici, le piment… », « Une table de cœur… »), du texte de « La maison » et du « réflexe du Hunan » ; titre `Cuisine du Hunan`, intitulés `Piment franc` / `Riz blanc` / `Plats à partager` (bandeau du hero).
 > * **La journée (légendes) :** `12 h · Le service du midi commence` · `13 h · Le wok, à feu vif` · `19 h · Le piment, frais et entier` · `20 h · Un plat à partager, du riz blanc` · `21 h · La terrasse, Quai Richelieu` (photos d'emprunt marquées « Photo d'illustration » jusqu'au shooting)
 > * **Ce qu'on sert :** La carte / La Carte Secrète / Formules (textes dans `offers`).
+> * **Page La carte (`/carte/`) :** `La Carte` · `Piment dosé à la demande, du doux au très relevé` · plats dans `fullMenu` · plat sans prix connu : `Prix à venir`.
 > * **Avis :** `Ils en parlent` · mention : `« Franchement, un des meilleurs plats de ma vie. »` — Le Guide Ultime, sur le Yi Wan Xiang (reel Instagram instagram.com/reel/Dgml_WHo1vj, citation verbatim) · avis Google : exemples, à remplacer par de vrais avis.
 > * **Carte Secrète (ouverte) :** `Cinq plats de la carte chinoise, à commander en salle.` (surtitres supprimés)
 > * **Carte Secrète (verrouillée) :** `La cuisine du Hunan sans filtre, celle que Jing et Chen cuisinent pour leurs proches.` · `Ouvrir la carte`
-> * **Footer :** `Nous trouver` · `À deux pas du Pont de Pierre, face à la Garonne.` · `Venir`
+> * **Footer :** `Navigation` (remplace « Sur cette page » : le site a deux pages) · `Nous trouver` · `À deux pas du Pont de Pierre, face à la Garonne.` · `Venir`
 >
 > **Aucun surtitre (eyebrow) :** les lignes « Surtitre » des actes ci-dessous sont archivées et ne se réintègrent pas.
 

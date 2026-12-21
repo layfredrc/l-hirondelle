@@ -25,8 +25,8 @@ Visitors arrive on a phone near the quay or while planning a night out. Orders h
 
 ## Capabilities and Constraints
 - Home page (« Bistro bleu », 2026-12-21): intro flight video, then the devanture with a blue band (name, facts, action, open/closed); « La maison » (Jing & Chen); the day in photos; « Ce qu'on sert » (la carte, Carte Secrète, formules); reviews/mentions; Carte Secrète; footer with address, hours, access and directions.
-- Second page « À propos » (`/a-propos/`): Jing & Chen, the house, Hunan cooking; its action leads to `/#reserver`.
-- Full menu modal; secret menu unlock; show-dish modal.
+- Page « À propos » (`/a-propos/`): Jing & Chen, the house, Hunan cooking; its action leads to `/#reserver`.
+- Menu page at `/carte/` (split screen); secret menu unlock; show-dish modal.
 - Languages: **French and Chinese**. The site is French today; Chinese is a required language (scope of the Chinese version still to define).
 - All copy comes from `docs/copywriting_complet_l_hirondelle.md` via `src/data/content.ts`; no invented text.
 - Open: phone number, most prices (`PRICE_TBC`), owners' photo.

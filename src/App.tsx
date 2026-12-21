@@ -9,22 +9,19 @@ import { Reviews } from './components/acts/Reviews'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
 import { Reserve } from './components/acts/Reserve'
-import { FullMenuModal } from './components/FullMenuModal'
 import { shouldPlayIntro } from './lib/intro'
 
 function App() {
   // ouverture de la Carte Secrète : partagée entre l'Acte 4 et le header, qui en adopte le bleu nuit
   const [secretOpen, setSecretOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const openMenu = () => setMenuOpen(true)
   // intro auto-play : décidée une fois au montage (mouvement réduit, lien profond, déjà vue dans la session)
   const [playIntro] = useState(shouldPlayIntro)
 
   return (
     <SmoothScroll>
-      <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
+      <Nav page="home" secretOpen={secretOpen} />
       <main>
-        <Act1HeroCanvas playIntro={playIntro} onOpenMenu={openMenu} />
+        <Act1HeroCanvas playIntro={playIntro} />
         <House />
         {/* E5 (Fleur) : la mention reste épinglée sous tout ce qui suit ; chaque section, positionnée et opaque, la recouvre */}
         <div>
@@ -32,15 +29,14 @@ function App() {
           <Day />
           {/* un seul fond opaque sous les sections qui recouvrent la citation : aux jointures à demi-pixel, elle ne transparaît plus */}
           <div className="relative bg-paper">
-            <Offers onOpenMenu={openMenu} />
+            <Offers />
             <Reviews />
             <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
             <Reserve />
           </div>
         </div>
       </main>
-      <Act5Footer />
-      <FullMenuModal open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Act5Footer page="home" />
     </SmoothScroll>
   )
 }

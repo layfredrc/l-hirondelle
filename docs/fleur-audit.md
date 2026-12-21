@@ -166,6 +166,20 @@ Newsletter : un envoi à vide affiche, côté client, « Enter an email address 
 - **Sections** : un titre de 20 px, puis 4 plats, chacun dans une rangée de 111 px. Le nom est en Courier capitales, la description en dessous (deux lignes), le prix aligné à droite.
 - **Vins** : prix **à variantes**, avec deux lignes nom/prix (« per glass » et « per bottle »).
 
+**Mesures complémentaires (21/12/2026, 1440 × 900 et 390 × 844, recoupées à 768, 1000, 1024 et 1920).**
+
+| | Desktop (1440) | Mobile (390) |
+|---|---|---|
+| Écran partagé | 720 / 720, bord à bord (960 / 960 à 1920), dès 768 px | aucun |
+| Photo | 720 × 900 (100vh), `sticky; top: 0`, collée de 98 à 1 660 px de défilement | **absente** (masquée) |
+| Colonne | x = 760, 640 px ; marges 20 px en haut, 40 px sur les côtés | x = 20, 350 px |
+| h1 | 33/41 px | 28/35 px |
+| Accroche | 16/22,4 px, 4 px sous le h1 | 14/19,6 px |
+| Titre de section | 20/25 px ; 40 px sous l'accroche, puis 30 px entre sections ; 20 px avant les plats | 16/22,4 px ; 40 px, puis 60 px ; 20 px |
+| Rangée | 111,2 px : 16 px de marge haut et bas, nom 16/22,4, 12 px, description 16/22,4 | 145,6 px + 30 px d'écart |
+| Prix | à droite, sur la ligne du nom, x max = 1 400 | **sous la description, à gauche**, 12 px dessous |
+| Prix à variantes | sous la description, nom 14 px à gauche, prix 16 px à droite | idem |
+
 **Widget.** C'est Wix Restaurants « Menus » (app TPA). On y relève ces `data-hook` :
 - `menus.container`, `menu.sideImage`, `menu.name`, `menu.description` ;
 - `section.container` (×4), `section.name` ;
@@ -283,7 +297,7 @@ Notre page reprend déjà la même trame : les mêmes sections dans le même ord
 | Réserver une table : widget compact | `Act5Footer.tsx` `#reserver` : téléphone et itinéraire | réservation **par téléphone** (05 56 44 37 34, branche `content/telephone`) ; pas de widget en ligne pour l'instant (§10) |
 | Footer : dessin qui respire | `Act5Footer.tsx` + `Swallow` | E2 manque |
 | Menu burger plein écran (E15) | `NavOverlay.tsx`, ouvert par le burger de `Nav.tsx` ; barre d'action mobile conservée | **fait** |
-| Page Menu en écran partagé (E16) | `FullMenuModal.tsx` : tiroir de 38rem, boutons de saut par section | différent, à faire évoluer (P2) |
+| Page Menu en écran partagé (E16) | `CartePage.tsx`, page `/carte/` | **fait** (la modale `FullMenuModal` a été supprimée) |
 | Page Réservations (E17) | rien | dépend du service choisi (§10) |
 | Survols E12 à E14 | `Nav.tsx` : soulignement qui se trace ; flèches en `translate-x-1` | équivalent maison, à harmoniser (P3) |
 
@@ -327,7 +341,7 @@ export const withMotion = (fn: () => void) => {
 | 4 | **Citation épinglée et photos qui passent dessus** E5 | nouveau bloc au début de `Day.tsx` (ou nouveau composant `PressQuote.tsx` inséré avant `Day` dans `App.tsx`) | CSS seulement : un conteneur commun avec la citation en `sticky top-0 h-svh` et les photos de `Day` au-dessus (`relative z-10`, fond transparent). La section suivante (`Offers`, fond `mist` opaque) la recouvre. **Pas de pin GSAP** ; c'est compatible avec Lenis (scroll natif) et ce n'est pas le hero, donc la règle « pas de pin » du hero ne s'applique pas. **Contenu** : seule la citation réelle de `reviews.mentions[0]` (verbatim, avec source et lien). Ne pas inventer de citation de presse. À décider : la déplacer de `Reviews` ou la garder aux deux endroits | identique : le sticky n'est pas une animation | M | **P1** |
 | 5 | **Accélération en sortie des photos** E6 | `Day.tsx`, chaque `<li>` | `gsap.to(li, { y: -400, ease: 'none', scrollTrigger: { trigger: li, start: cover(li, 0.65), end: cover(li, 0.80), scrub: true, invalidateOnRefresh: true } })`. Réduire à environ −200 px sous 768 px (`matchMedia`) | aucun décalage | S | **P1** (avec n° 4) |
 | 6 | **Dessins liés au défilement** E10 et E11 | `Offers.tsx` (Chili, RiceBowl, Wok) | rotation : `gsap.to(chili, { rotation: '+=36', ease: 'none', scrollTrigger: { trigger: chili, start: cover(chili, 0), end: cover(chili, 0.35), scrub: true } })` ; fondu : `gsap.from(el, { autoAlpha: 0, ease: 'none', scrollTrigger: { start: cover(el, 0.22), end: cover(el, 0.32), scrub: true } })` | dessins fixes, visibles | S | P2 |
-| 7 | **Carte en écran partagé avec photo collée** E16 | `FullMenuModal.tsx` | sur desktop, faire passer le `<dialog>` en plein écran avec deux colonnes : à gauche `PhotoFrame` en `sticky top-0 h-dvh` (photo du shooting ou « Photo à venir », jamais une photo d'emprunt présentée comme la nôtre), à droite la liste actuelle. Les boutons de saut par section restent (Fleur n'en a pas, mais notre carte prévoit jusqu'à 6 sections). Garder le tiroir en mobile. Le prix à variantes de Fleur (verre et bouteille) n'est à ajouter que si la vraie carte en a | transition `translate` déjà en `motion-reduce:transition-none` | M | P2 |
+| 7 | **Carte en écran partagé avec photo collée** E16 (**fait** : page `/carte/`, `CartePage.tsx`, sans boutons de saut ; le plan initial était :) | `FullMenuModal.tsx` | sur desktop, faire passer le `<dialog>` en plein écran avec deux colonnes : à gauche `PhotoFrame` en `sticky top-0 h-dvh` (photo du shooting ou « Photo à venir », jamais une photo d'emprunt présentée comme la nôtre), à droite la liste actuelle. Les boutons de saut par section restent (Fleur n'en a pas, mais notre carte prévoit jusqu'à 6 sections). Garder le tiroir en mobile. Le prix à variantes de Fleur (verre et bouteille) n'est à ajouter que si la vraie carte en a | transition `translate` déjà en `motion-reduce:transition-none` | M | P2 |
 | 8 | **Bloc « Réserver » compact** avant le footer (section 7 de Fleur) | `Act5Footer.tsx` `#reserver`, ou nouveau `Reserve.tsx` | structure : titre centré, phrase, une rangée d'actions. Action : « Appeler pour réserver » (`tel:`), puis l'itinéraire. Pas de grille de créneaux (§10) | — | S | P2 |
 | 9 | **Lien fléché, version Fleur** E12 | `Nav.tsx`, liens « → » d'`House`, d'`Offers` et du footer | aujourd'hui, soulignement qui se trace et flèche décalée de 4 px. Option Fleur : flèche qui pivote (`group-hover:rotate-180`, 200 ms). **Déconseillé** : le passage en gras, qui décale la mise en page en Courier Prime. Garder notre soulignement | `motion-reduce:transition-none` | S | P3 |
 | 10 | **Menu plein écran** E15 | `Nav.tsx`, nouveau `NavOverlay.tsx` | `<dialog>` natif (comme `FullMenuModal`, avec `useDialog`) sur papier : liens `font-display` capitales géants, section courante en `text-cobalt` (via les `ScrollTrigger` déjà présents dans `Nav`), croix 0 → 90° en 200 ms. Pas d'animation d'entrée, comme Fleur. À arbitrer avec la barre d'action mobile existante, qui sert déjà de navigation au pouce | rien à couper | M | P3 |

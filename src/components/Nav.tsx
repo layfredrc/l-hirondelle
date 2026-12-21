@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { about, hero, nav, primaryAction } from '../data/content'
+import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
 const linkClass =
@@ -15,11 +16,11 @@ function Underline() {
   )
 }
 
-/** Pages du site : l'accueil porte les sections, « À propos » renvoie vers elles par /#ancre. */
-export type Page = 'accueil' | 'a-propos'
-
 /** Lien externe (itinéraire) : nouvel onglet annoncé. */
 const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+/** « Jusqu'en bas » : une position hors d'atteinte. `end: 'max'` s'arrêtait à la fin du déclencheur (barre d'action jamais affichée) et se désactivait à la butée. */
+const PAGE_END = 1e6
 
 /**
  * Section du menu plein écran que le visiteur est en train de lire, sinon aucune : celle qui passe à 40 % de l'écran
@@ -29,7 +30,7 @@ function currentSection(): string | null {
   if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) return nav.accessHref
   const line = Math.max(window.innerHeight * 0.4, 200)
   const link = nav.overlayLinks.find(({ href }) => {
-    if (!href.startsWith('#')) return false
+    if (!href.startsWith('#')) return false // une page, pas une section
     const box = document.querySelector(href)?.getBoundingClientRect()
     return box && box.top <= line && box.bottom > line
   })
@@ -38,57 +39,53 @@ function currentSection(): string | null {
 
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
- * à gauche, nom au centre, La carte (modale) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
+ * à gauche, nom au centre, La carte (page /carte/) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
  * Sur la Carte Secrète ouverte, il bascule en bleu nuit / texte papier.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
- * Sur « À propos » : fond gris de la page (papier sur le footer), ancres vers l'accueil, barre mobile dès le haut.
+ * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
  */
-export function Nav({ page = 'accueil', secretOpen = false, onOpenMenu }: { page?: Page; secretOpen?: boolean; onOpenMenu: () => void }) {
-  const isAbout = page === 'a-propos'
+export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boolean }) {
+  const onMenuPage = page === 'carte'
+  const onHome = page === 'home'
   const headerRef = useRef<HTMLElement>(null)
   const [overSecret, setOverSecret] = useState(false)
   const [overFooter, setOverFooter] = useState(false)
   const [overHero, setOverHero] = useState(false)
   const [pastHero, setPastHero] = useState(false)
-  const [onPaper, setOnPaper] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const [current, setCurrent] = useState<string | null>(null)
 
   const openNav = () => {
-    setCurrent(isAbout ? about.href : currentSection())
+    setCurrent(onHome ? currentSection() : onMenuPage ? nav.menuHref : about.href)
     setNavOpen(true)
   }
 
   useEffect(() => {
+    if (!onHome) {
+      const footer = ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) })
+      return () => footer.kill()
+    }
     // actif tant qu'une zone bleu nuit passe sous le header (bord bas du header comme ligne de déclenchement)
     const line = () => `${headerRef.current?.offsetHeight ?? 0}px`
     const watch = (trigger: string, set: (v: boolean) => void) =>
       ScrollTrigger.create({ trigger, start: () => `top ${line()}`, end: () => `bottom ${line()}`, onToggle: (self) => set(self.isActive) })
-    if (isAbout) {
-      const zones = [
-        watch('footer', setOnPaper),
-        // progress et non isActive : tout en bas (progress = 1) un ScrollTrigger n'est plus actif, la barre reviendrait sur la dernière ligne
-        ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: 'max', onUpdate: (self) => setOverFooter(self.progress > 0) }),
-      ]
-      return () => zones.forEach((st) => st.kill())
-    }
     const heroZone = ScrollTrigger.create({ trigger: '#accueil > div', start: 'top bottom', end: () => `bottom ${line()}`, onToggle: (self) => setOverHero(self.isActive) })
     setOverHero(heroZone.isActive) // onToggle ne part qu'au changement : état initial lu ici (chargement en milieu de page)
     const triggers = [
       watch('#carte-secrete', setOverSecret),
       // de « Réserver » jusqu'en bas : la page porte déjà les actions
-      ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: 'max', onToggle: (self) => setOverFooter(self.isActive) }),
+      ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) }),
       // zone devanture seulement : le bandeau bleu en bas du hero reçoit déjà le header papier
       heroZone,
-      ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: 'max', onToggle: (self) => setPastHero(self.isActive) }),
+      ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: PAGE_END, onToggle: (self) => setPastHero(self.isActive) }),
     ]
     return () => triggers.forEach((st) => st.kill())
-  }, [isAbout])
+  }, [onHome])
 
   // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
   const onNight = secretOpen && overSecret
-  const tone = onNight ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : isAbout && !onPaper ? 'bg-mist text-ink' : 'bg-paper text-ink'
-  const showBar = (isAbout || pastHero) && !overFooter
+  const tone = !onHome ? 'bg-mist text-ink' : onNight ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
+  const showBar = (!onHome || pastHero) && !overFooter
 
   return (
     <>
@@ -111,15 +108,15 @@ export function Nav({ page = 'accueil', secretOpen = false, onOpenMenu }: { page
             </svg>
           </button>
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
-          <a href={isAbout ? '/' : '#'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
+          <a href={onHome ? '#' : '/'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
           <div className="col-start-3 row-start-1 flex items-center justify-self-end max-md:hidden">
-            <button type="button" onClick={onOpenMenu} className={`${linkClass} cursor-pointer`}>
+            <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={linkClass}>
               {nav.menuLabel}
               <span aria-hidden="true" className="ml-2">→</span>
               <Underline />
-            </button>
+            </a>
             <a
               href={primaryAction.href}
               {...(primaryAction.external ? externalProps : {})}
@@ -136,13 +133,15 @@ export function Nav({ page = 'accueil', secretOpen = false, onOpenMenu }: { page
 
       <nav
         aria-label="Actions rapides"
-        className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] transition-[translate,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] transition-[translate,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
           showBar ? 'visible translate-y-0' : 'invisible translate-y-full'
         }`}
       >
-        <button type="button" onClick={onOpenMenu} className="h-14 cursor-pointer text-base uppercase tracking-[0.08em] text-ink">
-          {nav.menuLabel}
-        </button>
+        {!onMenuPage && (
+          <a href={nav.menuHref} className="inline-flex h-14 items-center justify-center text-base uppercase tracking-[0.08em] text-ink">
+            {nav.menuLabel}
+          </a>
+        )}
         <a
           href={primaryAction.href}
           {...(primaryAction.external ? externalProps : {})}
