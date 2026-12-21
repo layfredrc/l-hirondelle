@@ -15,7 +15,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => cancelAnimationFrame(frame)
 
-    const lenis = new Lenis({ lerp: 0.15, autoRaf: false, anchors: { offset: -88 } }) // ancres (Accès, Réserver) : glissé, sous le header fixe
+    const lenis = new Lenis({ lerp: 0.15, autoRaf: false, anchors: true }) // ancres glissées ; Lenis retranche déjà le scroll-padding-top de index.css (header fixe) : pas d'offset en plus
     scroller.lenis = lenis
     if (scroller.locked) lenis.stop() // l'intro du hero tourne déjà : Lenis naît à l'arrêt
     const raf = (time: number) => lenis.raf(time * 1000)
