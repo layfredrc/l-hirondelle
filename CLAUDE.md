@@ -2,6 +2,9 @@
 
 Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'**Architecture Technique** pour le site vitrine du restaurant **L'Hirondelle** (43 Quai Richelieu, Bordeaux).
 
+> **Contexte pour toute session (locale ou cloud) :** `PRODUCT.md` (pour qui, pourquoi), `DESIGN.md` (système visuel), `.impeccable/surfaces/src-app-tsx.md` (contrat de direction), `docs/fleur-audit.md` (relevé du template Fleur : mesures, animations, captures).
+> **Skill taste-skill :** sur ce site, seulement pour la typo et la couleur ; ne jamais restructurer les sections selon son modèle ni corriger ses FAIL de mise en page (fermer sa porte avec `gate.mjs --done`).
+
 > **Sources de vérité obligatoires :**
 > - Textes définitifs (zéro *Lorem Ipsum*) : `docs/copywriting_complet_l_hirondelle.md`
 
@@ -18,7 +21,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ## 2. Direction Artistique (Règles Non-Négociables)
 
-**Direction « Bistro bleu » (refonte du 21/12/2026).** Référence structurelle : le template Wix Studio « Fleur » (fr.wix.com/website-template/view/html/3302), repris fidèlement pour la structure et la grammaire, jamais pour ses images, dessins ou textes. Le jaune de la référence devient le **bleu de la devanture**. Contrat de direction : `.impeccable/surfaces/src-app-tsx.md` ; système détaillé : `../DESIGN.md` (racine du workspace).
+**Direction « Bistro bleu » (refonte du 21/12/2026).** Référence structurelle : le template Wix Studio « Fleur » (fr.wix.com/website-template/view/html/3302), repris fidèlement pour la structure et la grammaire, jamais pour ses images, dessins ou textes. Le jaune de la référence devient le **bleu de la devanture**. Contrat de direction : `.impeccable/surfaces/src-app-tsx.md` ; système détaillé : `DESIGN.md` ; produit (public, objectif) : `PRODUCT.md`.
 
 ### Palette (`src/index.css`)
 - `--color-paper` `#FFF6E3` : fond de page, la crème de la citation de Fleur (complémentaire du bleu), à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y teinte, le texte sur le bleu est en crème.
