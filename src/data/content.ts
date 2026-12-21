@@ -303,6 +303,11 @@ export const fullMenu: { title: string; closeLabel: string; sections: MenuSectio
 export type InvitationContent = {
   eyebrow: string
   title: string
+  /** Titre du bloc « Réserver » (h2 de l'Acte 5 du copywriting). */
+  heading: string
+  phoneLabel: string
+  todayLabel: string
+  navLabel: string
   text: string
   /** Libellés repris des intitulés de champs du copywriting (« Adresse », « Horaires »). */
   addressLabel: string
@@ -321,6 +326,10 @@ export type InvitationContent = {
 export const invitation: InvitationContent = {
   eyebrow: 'Nous trouver',
   title: 'Venir',
+  heading: 'Poussez la porte du 43 Quai Richelieu',
+  phoneLabel: 'Téléphone',
+  todayLabel: "Aujourd'hui",
+  navLabel: 'Sur cette page',
   text: 'À deux pas du Pont de Pierre, face à la Garonne.',
   addressLabel: 'Adresse',
   address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },

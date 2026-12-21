@@ -39,7 +39,8 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
     setOverHero(heroZone.isActive) // onToggle ne part qu'au changement : état initial lu ici (chargement en milieu de page)
     const triggers = [
       watch('#carte-secrete', setOverSecret),
-      watch('#reserver', setOverFooter),
+      // de « Réserver » jusqu'en bas : la page porte déjà les actions
+      ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: 'max', onToggle: (self) => setOverFooter(self.isActive) }),
       // zone devanture seulement : le bandeau bleu en bas du hero reçoit déjà le header papier
       heroZone,
       ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: 'max', onToggle: (self) => setPastHero(self.isActive) }),

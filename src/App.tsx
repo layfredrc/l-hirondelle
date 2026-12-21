@@ -10,6 +10,7 @@ import { PhotoFrame } from './components/PhotoFrame'
 import { reviews, roomPhoto } from './data/content'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
+import { Reserve } from './components/acts/Reserve'
 import { FullMenuModal } from './components/FullMenuModal'
 import { shouldPlayIntro } from './lib/intro'
 
@@ -38,6 +39,7 @@ function App() {
         {/* avis d'exemple : visibles en dev seulement, jamais publiés comme vrais */}
         {(import.meta.env.DEV || !reviews.placeholderNote) && <Reviews />}
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
+        <Reserve />
       </main>
       <Act5Footer />
       <FullMenuModal open={menuOpen} onClose={() => setMenuOpen(false)} />

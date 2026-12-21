@@ -65,12 +65,13 @@ src/
 │       ├── Offers.tsx          # « Ce qu'on sert » : La carte / La Carte Secrète / Formules, sur gris
 │       ├── Reviews.tsx         # « Ils en parlent » : avis Google (exemples marqués : affichés en dev seulement)
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
-│       └── Act5Footer.tsx      # Footer : nom + hirondelle, adresse, accès, horaires, itinéraire (#reserver, #acces)
+│       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
+│       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
 ├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
 └── App.tsx
 ```
 
-- Ordre de la page : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → (photo de salle, quand elle existe) → Ils en parlent → Carte Secrète → Footer.
+- Ordre de la page : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → (photo de salle, quand elle existe) → Ils en parlent → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 
 ---
