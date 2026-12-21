@@ -20,7 +20,7 @@ export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?
     <div
       role="img"
       aria-label={`Photo à venir : ${photo.subject}`}
-      className={`flex size-full items-end bg-[repeating-linear-gradient(135deg,#dfe1e4_0_14px,#e9eaec_14px_28px)] p-4 ${className}`}
+      className={`flex size-full items-end bg-[repeating-linear-gradient(135deg,#f3e8cf_0_14px,#f8eed9_14px_28px)] p-4 ${className}`}
     >
       <span className="bg-paper px-2 py-1 text-sm text-ink-soft">Photo à venir · {photo.subject}</span>
     </div>

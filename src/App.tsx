@@ -30,10 +30,13 @@ function App() {
         <div>
           <PressQuote />
           <Day />
-          <Offers onOpenMenu={openMenu} />
-          <Reviews />
-          <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
-          <Reserve />
+          {/* un seul fond opaque sous les sections qui recouvrent la citation : aux jointures à demi-pixel, elle ne transparaît plus */}
+          <div className="relative bg-paper">
+            <Offers onOpenMenu={openMenu} />
+            <Reviews />
+            <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
+            <Reserve />
+          </div>
         </div>
       </main>
       <Act5Footer />

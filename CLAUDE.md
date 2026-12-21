@@ -21,9 +21,9 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 **Direction « Bistro bleu » (refonte du 21/12/2026).** Référence structurelle : le template Wix Studio « Fleur » (fr.wix.com/website-template/view/html/3302), repris fidèlement pour la structure et la grammaire, jamais pour ses images, dessins ou textes. Le jaune de la référence devient le **bleu de la devanture**. Contrat de direction : `.impeccable/surfaces/src-app-tsx.md` ; système détaillé : `../DESIGN.md` (racine du workspace).
 
 ### Palette (`src/index.css`)
-- `--color-paper` `#F7F7F4` : fond de page, à plat (pas de texture, pas de dégradé).
+- `--color-paper` `#FFF6E3` : fond de page, la crème de la citation de Fleur (complémentaire du bleu), à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y teinte, le texte sur le bleu est en crème.
 - `--color-cobalt` `#2238A8` : le bleu de la devanture. **Aplats bord à bord** (bandeau du hero, section « La maison »), liens et actions sur fond clair, chinois.
-- `--color-mist` `#ECEDEF` : gris froid des sections « La carte » et « Ils en parlent ».
+- `--color-mist` `#F8F8F8` : gris neutre de « Ce qu'on sert » et « Ils en parlent », le seul fond sans couleur (comme Fleur).
 - `--color-ink` / `--color-ink-soft` `#1B1E27` / `#3D4150` : texte, dessins au trait sur fond clair.
 - `--color-night` `#111C5C` : Carte Secrète ouverte (et le header sur cette section).
 - `--color-vermilion` `#B8352A` : piment, sceau 秘, mentions « Exemple » ; **jamais un bouton**.

@@ -3,10 +3,10 @@
 
 @theme {
   /* « Bistro bleu » : papier blanc cassé, aplats bleu devanture, texte encre, rouge réservé au piment */
-  /* Papier : fond de page ; le canvas du hero (multiply) s'y fond */
-  --color-paper: #f7f7f4;
-  /* Gris froid des sections « La carte » et « Ils en parlent » (rôle du gris de la référence) */
-  --color-mist: #ecedef;
+  /* Papier : crème, celle de la citation de Fleur (complémentaire du bleu : la devanture ressort) ; le canvas du hero (multiply) s'y fond */
+  --color-paper: #fff6e3;
+  /* Gris neutre de « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme #F8F8F8 chez Fleur */
+  --color-mist: #f8f8f8;
   /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison), liens, chinois */
   --color-cobalt: #2238a8;
   /* Rouge sceau : épice / sceau 秘 uniquement, jamais un bouton */
