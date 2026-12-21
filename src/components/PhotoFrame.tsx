@@ -1,0 +1,28 @@
+import type { Photo } from '../data/content'
+
+/**
+ * Photo du shooting, recadrée en `object-cover`. Sans `src`, un emplacement marqué « Photo à venir »
+ * (hachures neutres + sujet attendu) : le visiteur ne prend jamais un vide pour une vraie photo.
+ */
+export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?: string }) {
+  if (photo.src) {
+    const img = <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={`block size-full object-cover ${className}`} />
+    if (!photo.stock) return img
+    // photo d'emprunt : jamais présentée comme la maison
+    return (
+      <div className="relative size-full">
+        {img}
+        <span className="absolute bottom-2 left-2 bg-paper px-2 py-0.5 text-xs text-ink-soft">Photo d’illustration</span>
+      </div>
+    )
+  }
+  return (
+    <div
+      role="img"
+      aria-label={`Photo à venir : ${photo.subject}`}
+      className={`flex size-full items-end bg-[repeating-linear-gradient(135deg,#dfe1e4_0_14px,#e9eaec_14px_28px)] p-4 ${className}`}
+    >
+      <span className="bg-paper px-2 py-1 text-sm text-ink-soft">Photo à venir · {photo.subject}</span>
+    </div>
+  )
+}

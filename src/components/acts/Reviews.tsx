@@ -1,62 +1,75 @@
-import { invitation, reviews } from '../../data/content'
+import { reviews } from '../../data/content'
+
+const showGoogle = import.meta.env.DEV || !reviews.placeholderNote
 
 /**
- * Preuve sociale, juste avant le footer : note Google + trois avis courts, sur papier tamisé,
- * la théière (« le thé est déjà chaud ») en signature. Avis = exemples marqués tant que
- * les vrais avis Google Maps ne sont pas fournis (reviews.placeholderNote).
+ * « Ils en parlent » sur le gris : titre à gauche, les mentions (influenceurs, presse) en grand,
+ * puis les avis Google en colonnes. Tant que reviews.placeholderNote existe, ces avis sont marqués « Exemple » et ne s'affichent qu'en dev.
  */
 export function Reviews() {
   return (
-    <section id="avis" aria-labelledby="avis-title" className="relative py-[10vh] md:py-[12vh]">
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <div className="flex items-end gap-5">
-            {/* bg-paper : le multiply doit avoir du papier dessous */}
-            <span className="w-16 shrink-0 bg-paper md:w-20">
-              <img
-                src={invitation.teapot.src}
-                width={invitation.teapot.width}
-                height={invitation.teapot.height}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full mix-blend-multiply"
-              />
-            </span>
-            <h2 id="avis-title" className="font-serif text-[clamp(2.25rem,4vw,3.75rem)] leading-none text-cobalt">
-              {reviews.title}
-            </h2>
-          </div>
-          <p className="text-xl text-ink">
-            <span className="text-3xl font-medium text-cobalt tabular-nums md:text-4xl">{reviews.rating.score}</span>
-            <span className="text-ink-soft"> / 5 · {reviews.rating.count} {reviews.rating.source}</span>
-          </p>
-        </header>
+    <section id="avis" aria-labelledby="avis-title" className="bg-mist text-ink">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:gap-10 md:px-10 md:py-16">
+        <div>
+          <h2 id="avis-title" className="text-xl uppercase">
+            {reviews.title}
+          </h2>
+          {showGoogle && (
+            <p className="mt-3 text-ink-soft tabular-nums">
+              {reviews.rating.score} / 5 · {reviews.rating.count} {reviews.rating.source}
+            </p>
+          )}
+        </div>
 
-        <ul className="mt-10 grid gap-y-8 md:mt-14 md:grid-cols-3 md:divide-x md:divide-cobalt/15">
-          {reviews.reviews.map((review, i) => (
-            <li key={i} className="border-t border-cobalt/15 pt-6 md:border-t-0 md:px-8 md:pt-0 md:first:pl-0 md:last:pr-0">
-              <figure>
-                <blockquote className="text-2xl leading-snug font-serif italic text-ink">« {review.text} »</blockquote>
-                <figcaption className="mt-4 font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">
-                  {review.author}
-                  <span className="mt-1 block text-sm font-normal tracking-normal text-vermilion font-serif italic">{reviews.placeholderNote}</span>
-                </figcaption>
-              </figure>
-            </li>
+        {reviews.mentions.map((m) => (
+          <figure key={m.href} className="md:col-span-3">
+            <blockquote className="max-w-[22ch] text-3xl leading-tight font-display font-light uppercase md:text-5xl">« {m.quote} »</blockquote>
+            <figcaption className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <span className="text-ink-soft">
+                — {m.author}, {m.context}
+              </span>
+              <a
+                href={m.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 uppercase tracking-[0.06em] text-cobalt"
+              >
+                {m.source}
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            </figcaption>
+          </figure>
+        ))}
+
+        {showGoogle &&
+          reviews.reviews.map((review, i) => (
+            <figure key={i} className={`max-w-[34ch] ${i === 0 ? 'md:col-start-2' : ''}`}>
+              <blockquote className="leading-relaxed">« {review.text} »</blockquote>
+              <figcaption className="mt-3 text-sm text-ink-soft">
+                —{' '}
+                {review.href ? (
+                  <a href={review.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-cobalt">
+                    {review.author}
+                    <span className="sr-only"> (nouvel onglet)</span>
+                  </a>
+                ) : (
+                  review.author
+                )}
+                {reviews.placeholderNote && <span className="mt-1 block text-vermilion">{reviews.placeholderNote}</span>}
+              </figcaption>
+            </figure>
           ))}
-        </ul>
 
         <a
           href={reviews.cta.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="group relative mt-10 inline-flex h-11 items-center font-caps text-lg font-semibold tracking-[0.01em] text-cobalt md:mt-12 md:text-lg"
+          className="group inline-flex h-11 items-center gap-3 text-base uppercase tracking-[0.06em] text-cobalt md:col-start-2"
         >
           {reviews.cta.label}
-          <span aria-hidden="true">&nbsp;↗</span>
+          <span aria-hidden="true">↗</span>
           <span className="sr-only"> (nouvel onglet)</span>
-          <span aria-hidden="true" className="absolute inset-x-0 bottom-2 h-px origin-left bg-cobalt/30 transition-colors duration-500 group-hover:bg-vermilion" />
         </a>
       </div>
     </section>

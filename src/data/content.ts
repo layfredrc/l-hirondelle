@@ -30,29 +30,41 @@ export const contact: { phone: Phone | null; mapsHref: string } = {
   mapsHref: "https://www.google.com/maps/search/?api=1&query=L'Hirondelle%2C+43+Quai+Richelieu%2C+33000+Bordeaux",
 }
 
-export type StoryContent = {
-  title: string
-  /** Trois phrases : le récit de Jing & Chen (brief client). */
-  text: string
-  image: { src: string; width: number; height: number; alt: string }
-  /** Photo de Jing & Chen : remplace le cadre d'attente dès que ce champ est rempli. */
-  photo?: { src: string; width: number; height: number; alt: string }
-  photoCaption: string
+/** Photo du shooting : sans `src`, un emplacement « Photo à venir » marqué s'affiche (jamais une fausse photo). */
+export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean }
+
+/** Bandeau bleu du premier écran (grammaire « carte de bistro » : court, sec, factuel). */
+export const heroBand = {
+  name: "L'Hirondelle.",
+  kind: 'Cuisine du Hunan',
+  lines: [
+    'Au 43 Quai Richelieu, face à la Garonne.',
+    'Jing et Chen cuisinent le Hunan comme chez eux : piment franc, riz blanc, plats à partager.',
+    'Menu dès 20,90 €. Options végé.',
+  ],
 }
 
-export const story: StoryContent = {
-  title: 'Du Hunan à Bordeaux, le goût sans détour.',
-  text: "Jing et Chen sont diplômés en chimie, avec une carrière toute tracée devant eux. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table face à la Garonne. Ici, ils transmettent la vraie cuisine du Hunan, où le piment est là pour réveiller, jamais pour masquer.",
-  // alt descriptif (accessibilité), pas un texte marketing
-  image: {
-    src: '/assets/piments-hunan.webp',
-    width: 1307,
-    height: 839,
-    alt: "Aquarelle : piments rouges frais et hachés, pâte de piment dans un bol de porcelaine bleue, tête d'ail",
-  },
-  photoCaption: 'Jing & Chen en cuisine',
-  // TODO(client) : photo de Jing & Chen, ex. { src: '/assets/jing-chen.webp', width: 1200, height: 1500, alt: 'Jing et Chen devant la devanture bleue' }
+/** L'aplat bleu « la maison » (dessins au trait + Jing & Chen). */
+export const house = {
+  title: 'La maison de Jing & Chen',
+  text: "Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Le piment se dose à la demande, du doux au très relevé.",
+  link: 'Voir la carte',
 }
+
+/** La journée en photos, en quinconce (légendes courtes, horaires réels). */
+// shortcut: photos provisoires sous Licence Unsplash (gros plans génériques, pas les plats de la maison), à remplacer après le shooting.
+// Provenance : porc-piment = Deepak Thapa (unsplash.com/photos/M1sW8G0aCa0) · wok-flammes = Ali Olfian (F8xZFOXw0m4)
+// · piments = Shane Kong (dDI3pSF-yK4) · poulet-piments = Ama Journey (ow6AHAKwlMU). Légendes volontairement sans nom de plat.
+export const day: { caption: string; photo: Photo }[] = [
+  { caption: '12 h · Le service du midi commence', photo: { src: '/photos/porc-piment.webp', stock: true, subject: 'un plat du midi sur la table', alt: 'Porc sauté aux piments rouges et à la ciboule' } },
+  { caption: '13 h · Le wok, à feu vif', photo: { src: '/photos/wok-flammes.webp', stock: true, subject: 'le wok en action, flammes', alt: 'Flammes qui jaillissent d’un wok sur le feu' } },
+  { caption: '19 h · Le piment, frais et entier', photo: { src: '/photos/piments.webp', stock: true, subject: 'piments frais', alt: 'Botte de piments rouges frais' } },
+  { caption: '20 h · Un plat à partager, du riz blanc', photo: { src: '/photos/poulet-piments.webp', stock: true, subject: 'plat à partager', alt: 'Poulet sauté aux piments verts et à l’ail dans une assiette creuse' } },
+  { caption: '21 h · La terrasse, Quai Richelieu', photo: { subject: 'la terrasse le soir, côté Garonne', alt: '' } },
+]
+
+/** Photo plein cadre entre « La carte » et les avis. */
+export const roomPhoto: Photo = { subject: 'la salle, tables dressées', alt: '' }
 
 export type NavContent = {
   menuLabel: string
@@ -80,8 +92,6 @@ export const primaryAction = contact.phone
   ? { label: nav.reserveLabel, href: `tel:${contact.phone.tel}`, external: false }
   : { label: nav.visitLabel, href: nav.visitHref, external: true }
 
-export type Illustration = { src: string; width: number; height: number; alt: string }
-
 /** 0 = aucune icône (plat sans piment). */
 export type SpiceLevel = 0 | 1 | 2 | 3
 
@@ -92,7 +102,6 @@ export type Dish = {
   description: string
   /** Prix indicatif ; absent = rien d'affiché. */
   price?: string
-  image: Illustration
   spice: SpiceLevel
   /** Micro-badges utiles (« À partager », « Option végé »…). */
   tags: string[]
@@ -123,7 +132,6 @@ export const dishes: DishesContent = {
       cn: '一碗香',
       description:
         "Littéralement « Un bol de parfum ». Un grand classique du Hunan où les saveurs sautées au wok s'équilibrent entre chaleur franche et arômes profonds.",
-      image: { src: '/assets/yi-wan-xiang.webp', width: 1097, height: 1400, alt: 'Aquarelle : bol de porcelaine bleue fumant, porc sauté aux piments rouges et verts et œuf brouillé, baguettes' },
       spice: 2,
       tags: ['Option végé'],
     },
@@ -132,7 +140,6 @@ export const dishes: DishesContent = {
       cn: '辣子鸡',
       description:
         'Morceaux de poulet dorés et croquants, sautés à feu vif avec poivrons frais, oignons nouveaux et éclats de piments séchés.',
-      image: { src: '/assets/poulet-croustillant.webp', width: 995, height: 1200, alt: 'Aquarelle : bol de porcelaine bleue fumant, morceaux de poulet dorés, poivrons et ciboule, baguettes' },
       spice: 2,
       tags: ['À partager'],
     },
@@ -141,7 +148,6 @@ export const dishes: DishesContent = {
       cn: '姜葱焖鲈鱼',
       description:
         'Un bar entier mijoté en marmite de terre cuite, relevé de lamelles de gingembre frais, ciboule et sauce soja délicate.',
-      image: { src: '/assets/bar-marmite.webp', width: 1200, height: 1176, alt: 'Aquarelle : bar entier fumant dans une marmite de terre cuite, julienne de gingembre et coriandre, baguettes et cuillère' },
       spice: 0,
       tags: ['Sans piment', 'À partager'],
     },
@@ -157,13 +163,12 @@ export type SecretDish = {
   /** Description de la carte complète. */
   description?: string
   price?: string
-  image?: Illustration
 }
 
 export type SecretMenuContent = {
   hook: string
+  open: string
   sealLabel: string
-  eyebrow: string
   title: string
   intro: string
   /** Mode d'emploi en salle (brief client). */
@@ -171,23 +176,23 @@ export type SecretMenuContent = {
   /** Encart « Le réflexe du Hunan » : comment composer sa commande. */
   reflex: { label: string; text: string }
   /** Modale « Montrer en salle » : le nom du plat en très grand, téléphone tendu vers Jing ou Chen. */
-  show: { hint: string; aria: string; eyebrow: string; close: string; noSpice: string }
+  show: { hint: string; aria: string; close: string; noSpice: string }
   wordLabel: string
   dishes: SecretDish[]
 }
 
 export const secretMenu: SecretMenuContent = {
-  hook: "Il existe une autre carte. Celle que l'on ne tend pas toujours du premier coup — la cuisine du Hunan sans filtre, telle que Jing et Chen la préparent pour leurs proches.",
+  hook: 'La cuisine du Hunan sans filtre, celle que Jing et Chen cuisinent pour leurs proches.',
+  open: 'Ouvrir la carte',
   sealLabel: 'Appuyer sur le sceau pour ouvrir la Carte Secrète',
-  eyebrow: '秘 · Pour les initiés',
   title: 'La Carte Secrète',
-  intro: 'Les recettes authentiques, sans compromis sur les épices.',
+  intro: 'Cinq plats de la carte chinoise, à commander en salle.',
   howTo: 'Demandez la carte chinoise et montrez l’un de ces plats.',
   reflex: {
     label: 'Le réflexe du Hunan',
     text: 'Pour apprécier la carte chinoise, commandez un plat pimenté, un plat doux et du riz blanc à partager.',
   },
-  show: { hint: 'Montrer en salle', aria: 'Montrer en salle :', eyebrow: 'À montrer en salle', close: 'Fermer', noSpice: 'Sans piment' },
+  show: { hint: 'Montrer en salle', aria: 'Montrer en salle :', close: 'Fermer', noSpice: 'Sans piment' },
   wordLabel: 'Le mot de la cuisine',
   dishes: [
     {
@@ -197,7 +202,6 @@ export const secretMenu: SecretMenuContent = {
       spice: 3,
       word: "À commander avec un grand bol de riz blanc — et surtout, ne buvez pas d'eau.",
       description: 'Filets de poisson pochés dans un bouillon rouge vermillon infusé au poivre du Sichuan, ail frais et piments entiers.',
-      image: { src: '/assets/shui-zhu-yu.webp', width: 970, height: 1200, alt: 'Aquarelle du poisson au bouillon ardent' },
     },
     {
       cn: '梅菜扣肉',
@@ -207,7 +211,6 @@ export const secretMenu: SecretMenuContent = {
       spice: 0,
       word: 'Zéro piment, 100 % patience. Le plat des grands dimanches en famille.',
       description: 'Tranches de porc confites et fondantes, longuement cuites à la vapeur sur un lit de légumes moutarde séchés.',
-      image: { src: '/assets/mei-cai-kou-rou.webp', width: 945, height: 1200, alt: 'Aquarelle du porc braisé aux légumes confits' },
     },
     {
       cn: '湘辣豆腐',
@@ -239,8 +242,7 @@ export type MenuItem = { name: string; cn?: string; note?: string; spice?: Spice
 export type MenuSection = { id: string; label: string; items: MenuItem[] }
 
 /** Carte complète (modale). Les entrées entre crochets sont à compléter avec Jing & Chen. */
-export const fullMenu: { title: string; eyebrow: string; closeLabel: string; sections: MenuSection[] } = {
-  eyebrow: "L'Hirondelle",
+export const fullMenu: { title: string; closeLabel: string; sections: MenuSection[] } = {
   title: 'La Carte',
   closeLabel: 'Fermer la carte',
   sections: [
@@ -311,14 +313,12 @@ export type InvitationContent = {
   secondaryCta: { label: string; href: string }
   mapLabel: string
   closing: string
-  teapot: Illustration
-  map: Illustration
 }
 
 export const invitation: InvitationContent = {
   eyebrow: 'Nous trouver',
-  title: 'Poussez la porte du 43 Quai Richelieu',
-  text: 'À deux pas du Pont de Pierre, face à la Garonne. Le thé est déjà chaud.',
+  title: 'Venir',
+  text: 'À deux pas du Pont de Pierre, face à la Garonne.',
   addressLabel: 'Adresse',
   address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
   hoursLabel: 'Horaires',
@@ -333,33 +333,34 @@ export const invitation: InvitationContent = {
   secondaryCta: { label: 'Itinéraire Google Maps', href: DIRECTIONS_HREF },
   mapLabel: 'Ouvrir dans Google Maps',
   closing: "L'Hirondelle · Cuisine du Hunan à Bordeaux",
-  // alt descriptifs (accessibilité), pas du texte marketing
-  teapot: {
-    src: '/assets/theiere.webp',
-    width: 1000,
-    height: 990,
-    alt: 'Aquarelle : théière en terre cuite et deux tasses de thé fumantes en porcelaine bleue',
-  },
-  map: {
-    src: '/assets/plan-bordeaux.webp',
-    width: 1800,
-    height: 1163,
-    alt: 'Plan aquarelle du quartier : la Garonne, le Pont de Pierre et, en rouge, le restaurant sur le Quai Richelieu',
-  },
 }
 
 export type ReviewsContent = {
   title: string
   rating: { score: string; count: string; source: string }
-  reviews: { text: string; author: string }[]
-  /** Mention visible tant que les avis sont des exemples. */
+  /** Avis, posts d'influenceurs food ou articles de presse : `href` = lien vers le post ou l'article d'origine. */
+  /** Posts d'influenceurs et articles de presse : citations verbatim, avec le lien vers la source. */
+  mentions: { quote: string; context: string; author: string; source: string; href: string }[]
+  reviews: { text: string; author: string; href?: string }[]
+  /** Mention visible tant que les avis Google sont des exemples (bloc affiché en dev seulement). */
   placeholderNote: string
   cta: { label: string; href: string }
 }
 
-// TODO(client) : remplacer note, nombre d'avis et citations par les vrais avis Google Maps (puis retirer placeholderNote)
+// mentions : citations verbatim, sources vérifiées. Ne citer que des sources postérieures à la reprise par Jing & Chen.
+// IDÉE (plus tard) : intégrer les reels eux-mêmes (embed Instagram / TikTok / Shorts) à côté des citations, chargés au clic pour ne pas alourdir la page.
+// TODO(client) : remplacer les avis Google d'exemple par de vrais avis, puis retirer placeholderNote.
 export const reviews: ReviewsContent = {
-  title: "Ce qu'en disent les habitués",
+  title: 'Ils en parlent',
+  mentions: [
+    {
+      quote: 'Franchement, un des meilleurs plats de ma vie.',
+      context: 'sur le Yi Wan Xiang',
+      author: 'Le Guide Ultime',
+      source: 'Voir le reel Instagram',
+      href: 'https://www.instagram.com/reel/Dgml_WHo1vj/',
+    },
+  ],
   rating: { score: '[4,x]', count: '[N] avis', source: 'Google' },
   reviews: [
     { text: 'Le Yi Wan Xiang vaut le détour à lui seul : parfumé, relevé juste comme il faut.', author: '[Prénom · avis Google]' },
@@ -369,3 +370,13 @@ export const reviews: ReviewsContent = {
   placeholderNote: 'Exemple — à remplacer par un vrai avis',
   cta: { label: 'Lire les avis sur Google', href: contact.mapsHref },
 }
+
+/** « La carte » : trois offres en quinconce sur fond gris (grammaire « The Experience » de la référence). */
+export const offers = {
+  title: 'Ce qu’on sert',
+  items: [
+    { name: 'La carte', text: 'Les plats de la maison, du Yi Wan Xiang au bar entier en marmite. Le piment se dose à la demande, du doux au très relevé.', action: 'Voir la carte', target: 'menu' },
+    { name: 'La Carte Secrète', text: 'La carte chinoise, celle des initiés : Shui Zhu Yu, Mei Cai Kou Rou… On vous montre comment la commander.', action: 'L’ouvrir', target: '#carte-secrete' },
+    { name: 'Formules', text: 'Menu dès 20,90 €. Options végé. Terrasse sur le Quai Richelieu.', action: 'Horaires & accès', target: '#acces' },
+  ],
+} as const

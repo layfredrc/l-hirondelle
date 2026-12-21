@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { hero, nav, primaryAction } from '../data/content'
 
 const linkClass =
-  'group relative inline-flex h-11 items-center px-2 font-caps text-base font-semibold tracking-[0.01em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current max-[379px]:px-1 md:px-3 md:text-lg'
+  'group relative inline-flex h-11 items-center px-2 text-sm uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current md:px-3 md:text-base'
 
 function Underline() {
   return (
@@ -43,52 +43,63 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
   }, [])
 
   // porcelaine partout ; sur la Carte Secrète ouverte, le bleu nuit (le seul grand champ bleu de la page)
-  const tone = secretOpen && overSecret ? 'border-paper/10 bg-night/90 text-paper' : 'border-cobalt/10 bg-paper/85 text-cobalt'
+  const tone = secretOpen && overSecret ? 'bg-night text-paper' : 'bg-paper text-ink'
   const showBar = pastHero && !overFooter
 
   return (
     <>
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-sm transition-[background-color,border-color,color] duration-700 motion-reduce:transition-none ${tone}`}
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,color] duration-700 motion-reduce:transition-none ${tone}`}
       >
-        <nav aria-label="Navigation principale" className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 max-[379px]:px-3 md:h-16 md:px-12">
-          <a href="#" className="font-serif text-2xl leading-none whitespace-nowrap max-[379px]:text-lg md:text-[1.6rem]">
-            {hero.title}
-          </a>
-          <div className="flex items-center md:gap-3">
-            <button type="button" onClick={onOpenMenu} className={`${linkClass} cursor-pointer`}>
-              <span className="max-[419px]:hidden">La&nbsp;</span>Carte
-              <Underline />
-            </button>
-            <a href={nav.accessHref} className={linkClass}>
-              {/* « Horaires & » tombe sur les très petits écrans : l'ancre reste la même */}
-              <span className="max-[479px]:hidden">Horaires&nbsp;&amp;&nbsp;</span>Accès
+        <nav aria-label="Navigation principale" className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:h-16 md:px-10">
+          <div className="flex items-center max-md:hidden">
+            <a href="#maison" className={linkClass}>
+              La maison
               <Underline />
             </a>
-            {primaryAction.external ? null : (
-              <a href={primaryAction.href} className={linkClass}>
-                {primaryAction.label}
-                <Underline />
-              </a>
-            )}
+            <a href={nav.accessHref} className={linkClass}>
+              Horaires&nbsp;&amp;&nbsp;accès
+              <Underline />
+            </a>
+          </div>
+          {/* le nom au centre, souligné d'un trait comme une signature de carte */}
+          <a href="#" className="col-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
+            {hero.title}
+          </a>
+          <div className="col-start-3 flex items-center justify-self-end">
+            <button type="button" onClick={onOpenMenu} className={`${linkClass} cursor-pointer`}>
+              {nav.menuLabel}
+              <span aria-hidden="true" className="ml-2">→</span>
+              <Underline />
+            </button>
+            <a
+              href={primaryAction.href}
+              {...(primaryAction.external ? externalProps : {})}
+              className={`${linkClass} max-md:hidden`}
+            >
+              {primaryAction.external ? 'Venir' : primaryAction.label}
+              <span aria-hidden="true" className="ml-2">→</span>
+              {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+              <Underline />
+            </a>
           </div>
         </nav>
       </header>
 
       <nav
         aria-label="Actions rapides"
-        className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-cobalt/15 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm transition-[translate,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] transition-[translate,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
           showBar ? 'visible translate-y-0' : 'invisible translate-y-full'
         }`}
       >
-        <button type="button" onClick={onOpenMenu} className="h-14 cursor-pointer font-caps text-lg font-semibold tracking-[0.01em] text-cobalt">
+        <button type="button" onClick={onOpenMenu} className="h-14 cursor-pointer text-base uppercase tracking-[0.08em] text-ink">
           {nav.menuLabel}
         </button>
         <a
           href={primaryAction.href}
           {...(primaryAction.external ? externalProps : {})}
-          className="inline-flex h-14 items-center justify-center gap-2 bg-cobalt font-caps text-lg font-semibold tracking-[0.01em] text-paper"
+          className="inline-flex h-14 items-center justify-center gap-2 bg-cobalt text-base uppercase tracking-[0.08em] text-paper"
         >
           {primaryAction.label}
           {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}

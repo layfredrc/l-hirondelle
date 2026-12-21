@@ -2,6 +2,19 @@
 
 Ce document contient l'ensemble des textes définitifs à intégrer dans le site vitrine de **L'Hirondelle** (43 Quai Richelieu, Bordeaux). Ton : éditorial, chaleureux, sobre et complice.
 
+> **Refonte « Bistro bleu » (21/12/2026) :** ton court, sec, factuel (carte de bistro), plus de récit. Les textes en vigueur sont dans `src/data/content.ts` ; les blocs ci-dessous qui les contredisent sont remplacés par ceux-ci :
+>
+> * **Bandeau du hero :** `L'Hirondelle.` / `Cuisine du Hunan` · `Au 43 Quai Richelieu, face à la Garonne.` · `Jing et Chen cuisinent le Hunan comme chez eux : piment franc, riz blanc, plats à partager.` · `Menu dès 20,90 €. Options végé.`
+> * **La maison :** `La maison de Jing & Chen` · `Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Le piment se dose à la demande, du doux au très relevé.`
+> * **La journée (légendes) :** `12 h · Le service du midi commence` · `13 h · Le wok, à feu vif` · `19 h · Le piment, frais et entier` · `20 h · Un plat à partager, du riz blanc` · `21 h · La terrasse, Quai Richelieu` (photos d'emprunt marquées « Photo d'illustration » jusqu'au shooting)
+> * **Ce qu'on sert :** La carte / La Carte Secrète / Formules (textes dans `offers`).
+> * **Avis :** `Ils en parlent` · mention : `« Franchement, un des meilleurs plats de ma vie. »` — Le Guide Ultime, sur le Yi Wan Xiang (reel Instagram instagram.com/reel/Dgml_WHo1vj, citation verbatim) · avis Google : exemples, à remplacer par de vrais avis.
+> * **Carte Secrète (ouverte) :** `Cinq plats de la carte chinoise, à commander en salle.` (surtitres supprimés)
+> * **Carte Secrète (verrouillée) :** `La cuisine du Hunan sans filtre, celle que Jing et Chen cuisinent pour leurs proches.` · `Ouvrir la carte`
+> * **Footer :** `Nous trouver` · `À deux pas du Pont de Pierre, face à la Garonne.` · `Venir`
+>
+> **Aucun surtitre (eyebrow) :** les lignes « Surtitre » des actes ci-dessous sont archivées et ne se réintègrent pas.
+
 ---
 
 ## Acte 1 — Le Voyage (Hero)
@@ -66,11 +79,10 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 * **Asset bouton :** `public/assets/sceau-secret.png`
 * **Label du bouton :** `Appuyer sur le sceau pour ouvrir la Carte Secrète`
 
-### État déverrouillé (sur fond bleu cobalt `#1E3BC8`, texte `#F4EFE6`)
+### État déverrouillé (sur fond nuit `#111C5C`, texte papier `#F7F7F4`)
 * **Asset icône piment :** `public/assets/piment-icone.png` (répété 1 à 3 fois selon `spiceLevel`)
-* **Surtitre :** `秘 · Pour les initiés`
 * **Titre (`h2`) :** `La Carte Secrète`
-* **Intro :** `Demandez-la à table. Les recettes authentiques, sans compromis sur les épices.`
+* **Intro :** `Cinq plats de la carte chinoise, à commander en salle.`
 
 #### Liste des plats (données structurées)
 1. **水煮鱼** — *Shui Zhu Yu (Poisson au bouillon ardent)*

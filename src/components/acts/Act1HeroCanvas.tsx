@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { hero, invitation, nav, primaryAction } from '../../data/content'
+import { hero, heroBand, invitation, nav, primaryAction } from '../../data/content'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
 import { openStatus } from '../../lib/openStatus'
 
@@ -49,17 +49,16 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
 
       const { width: cw, height: ch } = canvas
       // object-contain ; pendant le vol le cadrage glisse vers la devanture (centrée à ~54 % de la vidéo).
-      // Portrait : ×1.5 (l'oiseau traverse tout le cadre, un plan plus serré le perdrait), centré sous le titre.
-      // Paysage : recule à ×0.75 et se décale à droite pour laisser la colonne du titre libre.
+      // Le hero est la zone au-dessus du bandeau bleu : la devanture s'y pose, centrée, sans texte par-dessus.
+      // Portrait : ×1.5 (l'oiseau traverse tout le cadre, un plan plus serré le perdrait).
       const portrait = cw < ch
       const f = state.fit
-      const boost = portrait ? 1.5 : 1 - 0.25 * f
+      const boost = portrait ? 1.5 : 1
       const s = Math.min(cw / iw, ch / ih) * boost
       const dw = iw * s
       const dh = ih * s
-      const dx = cw * (portrait ? 0.5 : 0.5 + 0.1 * f) - (0.5 + 0.04 * f) * dw
-      // portrait : le vol au centre de l'écran (plus de moitié basse vide), puis glisse sous le titre
-      const dy = portrait ? ch * (0.5 + 0.14 * f) - dh / 2 : (ch - dh) / 2
+      const dx = cw * 0.5 - (0.5 + 0.04 * f) * dw
+      const dy = (ch - dh) / 2
 
       knockout(source, iw, ih)
       ctx2d.clearRect(0, 0, cw, ch)
@@ -238,83 +237,78 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   const hidden = playIntro ? 'invisible opacity-0' : ''
 
   return (
-    <section ref={sectionRef} id="accueil" className="relative h-svh overflow-hidden" aria-labelledby="hero-title">
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
-      <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
-      {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
-      <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
+    <section ref={sectionRef} id="accueil" className="relative flex h-svh flex-col" aria-labelledby="hero-title">
+      {/* la devanture (fin du vol), au-dessus du bandeau : sous le header fixe */}
+      <div className="relative min-h-0 flex-1 pt-14 md:pt-16">
+        <div className="relative size-full">
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
+        </div>
+        <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
+        {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
+        <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
 
-      <div className="relative mx-auto max-w-[1440px] px-6 pt-24 max-md:pr-20 md:px-12 md:pt-[max(8vh,6.5rem)]">
-        <h1
-          id="hero-title"
-          data-reveal
-          className={`font-serif text-[clamp(3.25rem,6vw,6rem)] leading-[1.02] text-cobalt ${hidden}`}
-        >
-          {hero.title}
-        </h1>
-        <p
-          data-reveal
-          className={`mt-3 max-w-[26ch] text-xl font-serif italic leading-snug text-cobalt mist-wash md:max-w-[17ch] md:text-3xl ${hidden}`}
-        >
-          {/* desktop : la promesse sur sa propre ligne, le bloc reste étroit et ne touche jamais la devanture */}
-          <span className="md:block">{hero.headline}.</span> {hero.subtitle}
-        </p>
-        <div data-reveal className={`mt-6 flex items-center gap-2 md:mt-8 md:gap-4 ${hidden}`}>
-          {/* action principale : aplat rouge sceau, angles droits comme l'enseigne émaillée */}
-          <a
-            href={primaryAction.href}
-            {...(primaryAction.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="inline-flex h-12 items-center bg-cobalt px-6 font-caps text-lg font-semibold tracking-[0.01em] text-paper transition-[background-color,scale] duration-300 hover:bg-night active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
-          >
-            {primaryAction.label}
-            {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
-          </a>
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            className="group inline-flex h-12 cursor-pointer items-center px-4 font-caps text-lg font-semibold tracking-[0.01em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
-          >
-            <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">
-              {nav.menuLabel}
+        {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite */}
+        <div data-reveal className={`absolute top-24 right-10 max-md:hidden ${hidden}`}>
+          {/* w-[1.05em] = une colonne : sans largeur fixée, WebKit la calcule avec la police de repli (colonne hors écran sur iPhone) */}
+          <p className="w-[1.05em] font-brush text-[2.25rem] leading-[1.05] text-cobalt [writing-mode:vertical-rl] md:text-[clamp(2.5rem,4vw,4rem)]">
+            <span lang="zh-Hans">{hero.cnName.text}</span>
+            <span className="sr-only">
+              {' '}
+              ({hero.cnName.pinyin} — {hero.cnName.fr})
             </span>
-          </button>
+          </p>
         </div>
       </div>
 
-      {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite, à l'encre cobalt */}
-      <div
-        data-reveal
-        className={`absolute top-24 right-6 md:top-[max(14vh,7rem)] md:right-12 lg:right-[max(3rem,calc((100vw-1440px)/2+3rem))] ${hidden}`}
-      >
-        {/* w-[1.05em] = une colonne (leading) : sans largeur fixée, WebKit la calcule avec la police de repli et ne la
-            recalcule pas au chargement de Ma Shan Zheng (la colonne sortait de l'écran sur iPhone) */}
-        <p className="w-[1.05em] font-brush text-[2.25rem] leading-[1.05] text-cobalt [writing-mode:vertical-rl] md:text-[clamp(3rem,5vw,5rem)]">
-          <span lang="zh-Hans">{hero.cnName.text}</span>
-          <span className="sr-only">
-            {' '}
-            ({hero.cnName.pinyin} — {hero.cnName.fr})
-          </span>
-        </p>
+      {/* le bandeau bleu devanture : le nom à gauche, trois lignes et l'action à droite */}
+      <div data-reveal className={`bg-cobalt text-paper ${hidden}`}>
+        <div className="mx-auto grid max-w-[1440px] gap-5 px-6 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-10 md:px-10 md:py-7">
+          <h1 id="hero-title" className="text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] uppercase">
+            {heroBand.name}
+            <br />
+            {heroBand.kind}
+            {/* mobile : la colonne verticale mordrait sur la devanture, le nom chinois passe dans le bandeau */}
+            <span lang="zh-Hans" aria-hidden="true" className="mt-2 block font-brush text-3xl normal-case md:hidden">
+              {hero.cnName.text}
+            </span>
+          </h1>
+          <div className="flex flex-col gap-5">
+            <p className="max-w-[62ch] text-base leading-snug uppercase md:text-lg">
+              {heroBand.lines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a
+                href={primaryAction.href}
+                {...(primaryAction.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="inline-flex h-12 items-center gap-3 border border-paper px-5 text-base uppercase tracking-[0.06em] transition-colors duration-300 hover:bg-paper hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              >
+                {primaryAction.label}
+                <span aria-hidden="true">→</span>
+                {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+              </a>
+              <button
+                type="button"
+                onClick={onOpenMenu}
+                className="group inline-flex h-12 cursor-pointer items-center gap-3 text-base uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              >
+                {nav.menuLabel}
+                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </button>
+              <span className="text-sm uppercase tracking-[0.06em] text-paper/85">{status}</span>
+            </div>
+          </div>
+        </div>
       </div>
-
-      {/* repère rassurant, au pied de la devanture : ouvert maintenant ?, adresse, prix, végé */}
-      <ul
-        data-reveal
-        className={`absolute inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 font-caps text-base font-bold tracking-[0.01em] text-cobalt mist-wash md:bottom-7 md:text-xl ${hidden}`}
-      >
-        {[status, ...hero.facts].map((fact, i) => (
-          <li key={fact} className="flex items-center gap-3 max-md:[&:nth-child(-n+2)]:basis-full max-md:[&:nth-child(-n+2)]:justify-center">
-            {i > 0 && <span aria-hidden="true" className={`size-1 rounded-full bg-cobalt/50 ${i <= 2 ? 'max-md:hidden' : ''}`} />}
-            {fact}
-          </li>
-        ))}
-      </ul>
 
       {introRunning && (
         <button
           type="button"
           onClick={() => skipRef.current()}
-          className="group absolute right-4 bottom-4 z-10 inline-flex h-11 cursor-pointer items-center gap-2 px-3 font-caps text-lg font-semibold tracking-[0.01em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:right-8 md:bottom-6"
+          className="group absolute right-4 bottom-4 z-10 inline-flex h-11 cursor-pointer items-center gap-2 px-3 text-lg font-bold tracking-[0.01em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:right-8 md:bottom-6"
         >
           <span className="underline decoration-cobalt/35 decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-cobalt">{hero.skipLabel}</span>
           <span aria-hidden="true">→</span>

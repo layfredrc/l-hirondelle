@@ -2,34 +2,28 @@
 @import 'lenis/dist/lenis.css';
 
 @theme {
-  /* Porcelaine bleu et blanc (qinghua) : chaque bleu est mesuré sur l'aquarelle de la façade (hero.webp) */
-  /* Glaçure : blanc froid à peine bleuté, les aquarelles en multiply s'y fondent */
-  --color-paper: #f6f5f1;
-  /* Glaçure teintée : fonds d'assiettes et petits champs, jamais une section entière */
-  --color-glaze: #e8edf4;
-  /* Lavis : bleu très dilué de l'aquarelle, filets, bords d'assiette, motifs (décor seulement : 2:1) */
-  --color-wash: #a9bdd9;
-  /* Bleu ardoise, demi-teinte de la façade : ornements et grands caractères décoratifs */
-  --color-slate: #5b73a3;
-  /* Bleu de la devanture au soleil (photo) : titres, chinois, actions, liens */
+  /* « Bistro bleu » : papier blanc cassé, aplats bleu devanture, texte encre, rouge réservé au piment */
+  /* Papier : fond de page ; le canvas du hero (multiply) s'y fond */
+  --color-paper: #f7f7f4;
+  /* Gris froid des sections « La carte » et « Ils en parlent » (rôle du gris de la référence) */
+  --color-mist: #ecedef;
+  /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison), liens, chinois */
   --color-cobalt: #2238a8;
-  /* La devanture à l'ombre : en fond seulement (plaque d'adresse, bandeau de clôture) */
-  --color-indigo: #15226e;
   /* Rouge sceau : épice / sceau 秘 uniquement, jamais un bouton */
   --color-vermilion: #b8352a;
-  /* 90 % du cobalt : surtitres et métadonnées */
+  /* 90 % du cobalt : métadonnées */
   --color-ink-muted: rgb(34 56 168 / 0.92);
   /* Encre de lecture des paragraphes */
   --color-ink: #1b1e27;
   --color-ink-soft: #3d4150;
-  /* Nuit : la Carte Secrète ouverte, seul grand champ bleu de la page */
+  /* Nuit : la Carte Secrète ouverte (l'encre qui monte du sceau) */
   --color-night: #111c5c;
 
-  /* Titres et phrases italiques : Soria, Didone Art nouveau (une seule graisse : jamais font-medium) */
-  --font-serif: 'Soria', 'Georgia', serif;
-  /* Texte courant, labels, nav, boutons : Satoshi (Fontshare, gratuite en commercial), variable 300–900 */
-  --font-sans: 'Satoshi', system-ui, sans-serif;
-  --font-caps: 'Satoshi', system-ui, sans-serif;
+  /* Typo du template Fleur. Titres (h1–h3 et font-display) : Helvetica Neue Light, installée sur Apple ;
+     ailleurs Inter Light (OFL). Pas « Helvetica » seule : Windows la remplace par Arial, sans Light */
+  --font-display: 'Helvetica Neue', 'Inter', Arial, sans-serif;
+  /* Texte courant, nav, liens, boutons : Courier Prime (OFL), la machine à écrire de Fleur */
+  --font-sans: 'Courier Prime', 'Courier New', monospace;
   /* Tout le chinois au pinceau (une seule graisse : jamais font-medium/bold) ; Noto Serif SC en repli si un caractère manque */
   --font-cn: 'Ma Shan Zheng', 'Noto Serif SC', serif;
   /* Pinceau de l'enseigne : uniquement la calligraphie verticale du hero */
@@ -37,26 +31,33 @@
 }
 
 
-/* Soria : SIL Open Font License, libre en webfont commerciale. Pas d'italique : les phrases italiques sont penchées par le navigateur */
-@font-face { font-family: 'Soria'; src: url('/fonts/Soria.ttf') format('truetype'); font-display: swap; }
-
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Variable.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
+/* Courier Prime : pas de fichier italique, le navigateur penche le romain */
+@font-face { font-family: 'Courier Prime'; src: url('/fonts/CourierPrime-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('/fonts/CourierPrime-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+/* Téléchargée seulement là où Helvetica Neue manque (Windows, Android) */
+@font-face { font-family: 'Inter'; src: url('/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 @layer base {
   html {
     /* ancres natives (sans Lenis, mouvement réduit) : ne pas finir sous le header fixe */
     scroll-padding-top: 5.5rem;
     background: var(--color-paper);
-    color: var(--color-cobalt);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* iOS Safari compte les nuages du lointain (calque fixe, animé) dans la largeur : la page glissait de côté
-     et coupait 湘辣诱惑. clip (pas hidden) : aucun conteneur de défilement créé, Lenis et sticky intacts */
+  /* les dessins qui débordent des sections ne doivent pas élargir la page (iOS). clip (pas hidden) : aucun conteneur de défilement créé, Lenis et sticky intacts */
   html,
   body {
     overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 300;
   }
 
   /* pas de mot seul en dernière ligne */
@@ -67,61 +68,5 @@
   ::selection {
     background: var(--color-cobalt);
     color: var(--color-paper);
-  }
-
-  /* Porcelaine : lumière de glaçure (reflets larges), fixe derrière tout ; le lointain (Lointain.tsx) se pose dessus */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(110% 70% at 12% -10%, rgb(255 255 255 / 0.95), transparent 55%),
-      radial-gradient(80% 60% at 108% 40%, rgb(169 189 217 / 0.16), transparent 70%),
-      radial-gradient(90% 60% at -10% 110%, rgb(169 189 217 / 0.14), transparent 70%),
-      var(--color-paper);
-  }
-
-  /* Grain de biscuit sous la glaçure : bruit fin et froid, multiplié très légèrement */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.3 0 0 0 0 0.45 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
-
-/* Dérive des nuages du lointain : quelques pourcents, sur plus d'une minute */
-@keyframes drift {
-  from { translate: -3vw 0; }
-  to { translate: 4vw -1vh; }
-}
-
-/* Révélation à l'encre : GSAP anime --ink (0% -> 420%). Par défaut l'image est entière (reduced motion, sans JS). */
-@utility ink-reveal {
-  --ink: 420%;
-  mask-image: url(/assets/ink-blot.png);
-  mask-position: 50% 52%;
-  mask-repeat: no-repeat;
-  mask-size: var(--ink);
-}
-
-/* Brume de papier derrière un texte posé sur l'illustration : efface les traits d'encre sous la ligne, bords flous */
-@utility mist-wash {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -0.6em -1.2em;
-    z-index: -1;
-    border-radius: 9999px;
-    background: var(--color-paper);
-    filter: blur(14px);
   }
 }

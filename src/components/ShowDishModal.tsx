@@ -21,7 +21,6 @@ export function ShowDishModal({ dish, onClose }: { dish: SecretDish | null; onCl
     >
       {dish && (
         <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto px-6 py-10 text-center md:gap-8">
-          <p className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted md:text-lg">{secretMenu.show.eyebrow}</p>
           {/* taille calculée sur le nombre de caractères : le nom tient toujours sur une ligne */}
           <h2
             id="montrer-titre"
@@ -32,17 +31,17 @@ export function ShowDishModal({ dish, onClose }: { dish: SecretDish | null; onCl
             {dish.cn}
           </h2>
           <div>
-            <p className="text-2xl font-serif italic text-ink-soft md:text-3xl">{dish.pinyin}</p>
-            <p className="mt-2 font-serif text-3xl leading-tight text-ink md:text-4xl">{dish.name}</p>
+            <p className="text-2xl italic text-ink-soft md:text-3xl">{dish.pinyin}</p>
+            <p className="mt-2 font-display text-3xl leading-tight font-light uppercase text-ink md:text-4xl">{dish.name}</p>
           </div>
           <div className="flex min-h-9 items-center">
-            {dish.spice > 0 ? <SpiceGauge level={dish.spice} /> : <p className="font-caps text-lg font-semibold text-ink-muted">{secretMenu.show.noSpice}</p>}
+            {dish.spice > 0 ? <SpiceGauge level={dish.spice} /> : <p className="text-lg font-bold text-ink-muted">{secretMenu.show.noSpice}</p>}
           </div>
           <button
             type="button"
             autoFocus
             onClick={onClose}
-            className="mt-2 inline-flex h-12 min-w-40 cursor-pointer items-center justify-center bg-night px-8 font-caps text-lg font-semibold tracking-[0.01em] text-paper transition-[background-color,scale] duration-300 hover:bg-cobalt active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
+            className="mt-2 inline-flex h-12 min-w-40 cursor-pointer items-center justify-center bg-night px-8 text-lg font-bold tracking-[0.01em] text-paper transition-[background-color,scale] duration-300 hover:bg-cobalt active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
           >
             {secretMenu.show.close}
           </button>

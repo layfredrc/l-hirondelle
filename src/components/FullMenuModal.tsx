@@ -37,8 +37,7 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
         <header ref={headRef} className="sticky top-0 z-10 border-b border-cobalt/15 bg-paper/95 px-6 pt-5 backdrop-blur-sm md:px-10 md:pt-8">
           <div className="flex items-start justify-between gap-6">
             <div>
-              <p className="font-caps text-lg font-semibold tracking-[0.01em] text-ink-muted">{fullMenu.eyebrow}</p>
-              <h2 id="carte-complete-titre" className="mt-2 font-serif text-5xl leading-none text-cobalt md:text-6xl">
+              <h2 id="carte-complete-titre" className="mt-2 text-5xl leading-none text-cobalt uppercase md:text-6xl">
                 {fullMenu.title}
               </h2>
             </div>
@@ -59,7 +58,7 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
                 key={section.id}
                 type="button"
                 onClick={() => jump(section.id)}
-                className="inline-flex h-11 shrink-0 cursor-pointer items-center font-caps text-lg font-semibold tracking-[0.01em] whitespace-nowrap text-cobalt underline decoration-transparent decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                className="inline-flex h-11 shrink-0 cursor-pointer items-center text-lg font-bold tracking-[0.01em] whitespace-nowrap text-cobalt underline decoration-transparent decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
               >
                 {section.label}
               </button>
@@ -70,7 +69,7 @@ export function FullMenuModal({ open, onClose }: { open: boolean; onClose: () =>
         <div className="px-6 pb-16 md:px-10">
           {sections.map((section) => (
             <section key={section.id} id={`carte-${section.id}`} aria-labelledby={`carte-${section.id}-titre`} className="pt-10">
-              <h3 id={`carte-${section.id}-titre`} className="font-serif text-3xl text-cobalt md:text-4xl">
+              <h3 id={`carte-${section.id}-titre`} className="text-3xl text-cobalt uppercase md:text-4xl">
                 {section.label}
               </h3>
               <ul className="mt-3 divide-y divide-cobalt/10">

@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Nav } from './components/Nav'
-import { Lointain } from './components/Lointain'
 import { Act1HeroCanvas } from './components/acts/Act1HeroCanvas'
-import { Act2HunanStory } from './components/acts/Act2HunanStory'
-import { Act3Dishes } from './components/acts/Act3Dishes'
+import { House } from './components/acts/House'
+import { Day } from './components/acts/Day'
+import { Offers } from './components/acts/Offers'
+import { Reviews } from './components/acts/Reviews'
+import { PhotoFrame } from './components/PhotoFrame'
+import { reviews, roomPhoto } from './data/content'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
 import { FullMenuModal } from './components/FullMenuModal'
@@ -20,12 +23,20 @@ function App() {
 
   return (
     <SmoothScroll>
-      <Lointain />
       <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
       <main>
         <Act1HeroCanvas playIntro={playIntro} onOpenMenu={openMenu} />
-        <Act2HunanStory />
-        <Act3Dishes onOpenMenu={openMenu} />
+        <House onOpenMenu={openMenu} />
+        <Day />
+        <Offers onOpenMenu={openMenu} />
+        {/* grande photo de salle : seulement quand la vraie photo existe (jamais un lieu d'emprunt) */}
+        {roomPhoto.src && (
+          <div className="aspect-[21/9] max-h-[80svh] w-full">
+            <PhotoFrame photo={roomPhoto} />
+          </div>
+        )}
+        {/* avis d'exemple : visibles en dev seulement, jamais publiés comme vrais */}
+        {(import.meta.env.DEV || reviews.mentions.length > 0 || !reviews.placeholderNote) && <Reviews />}
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
       </main>
       <Act5Footer />
