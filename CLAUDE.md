@@ -52,7 +52,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header : La maison, Horaires & accès | L'HIRONDELLE (centré, souligné) | La carte →, Venir → ; barre d'action mobile
+│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : La maison, Horaires & accès | L'HIRONDELLE (centré, souligné) | La carte →, Réserver → (tel:, sinon Venir → itinéraire) ; barre d'action mobile
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »
 │   ├── FullMenuModal.tsx       # Carte complète (modale)
@@ -61,16 +61,17 @@ src/
 │   └── acts/
 │       ├── Act1HeroCanvas.tsx  # Intro auto-play (vol) puis devanture + bandeau bleu (nom, 3 lignes, action, ouvert/fermé)
 │       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait
-│       ├── Day.tsx             # La journée en photos, en quinconce, légendes courtes
+│       ├── Day.tsx             # Mention presse épinglée (sticky) + la journée en photos qui passent dessus, légendes courtes
 │       ├── Offers.tsx          # « Ce qu'on sert » : La carte / La Carte Secrète / Formules, sur gris
-│       ├── Reviews.tsx         # « Ils en parlent » (exemples marqués : affichés en dev seulement)
+│       ├── Reviews.tsx         # « Ils en parlent » : avis Google (exemples marqués : affichés en dev seulement)
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
-│       └── Act5Footer.tsx      # Footer : nom + hirondelle, adresse, accès, horaires, itinéraire (#reserver, #acces)
+│       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
+│       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
 ├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
 └── App.tsx
 ```
 
-- Ordre de la page : Hero → La maison → La journée → Ce qu'on sert → (photo de salle, quand elle existe) → Ils en parlent → Carte Secrète → Footer.
+- Ordre de la page : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → (photo de salle, quand elle existe) → Ils en parlent → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 
 ---
@@ -93,6 +94,10 @@ src/
 - **Intro auto-play (~3 s, vidéo ×1,6) :** le cadrage, l'apparition du hero et l'atterrissage se calent sur son `currentTime` (si elle bufferise, tout l'attend). Le premier geste (molette, toucher, touche) atterrit aussitôt ; `lockScroll` n'empêche que le défilement sous le vol. À la fin, le vol **revient en boucle** (comme la vidéo de fond de la référence) : 15 s posé sur la devanture, fondu par le papier, nouveau vol à ×1 ; redessiné seulement quand l'image change, arrêté hors écran ; bouton pause/lecture en bas à gauche de la devanture (au survol, au clavier, toujours visible au doigt), la pause du visiteur est respectée. `hero.webp` sert d'image d'attente et de repli (lecture auto refusée). Le header est visible dès la première image ; à ~70 % du vol : fondu du titre, du repère et des CTA. Bouton « Passer l'intro ». Délai de secours de 3 s : lecture pas démarrée (réseau lent, lecture auto bloquée par l'économie d'énergie iOS) → on atterrit directement.
 - **Une fois par session** (`src/lib/intro.ts`, `sessionStorage`), position de scroll non restaurée au rechargement ; sautée sur un lien profond (`#ancre`) : le visiteur arrive directement sur la section visée. Sans intro, la devanture s'affiche et le premier vol part 15 s plus tard.
 - **Accessibilité (`prefers-reduced-motion`) :** ni intro ni boucle (la vidéo n'est pas chargée), dernière frame et hero complet affichés d'emblée.
+
+### C. Mouvement des sections (`src/lib/motion.ts`)
+- Effets repris de Fleur (`docs/fleur-audit.md` §7) via `useMotion(ref, setup)` : `gsap.matchMedia` limité à la section, rien n'est créé sous `prefers-reduced-motion`, `revert()` au démontage.
+- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade, piment qui tourne au défilement. Avis : montée lente commune. Journée : photos qui accélèrent en sortie.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
 - **État verrouillé (par défaut) :** sur le papier, centré : petit sceau `sceau-secret.png`, titre en capitales, une phrase, bouton bordé « Ouvrir la carte → ».
