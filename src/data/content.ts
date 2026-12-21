@@ -28,8 +28,8 @@ export const hero: HeroContent = {
 export type Phone = { display: string; tel: string }
 
 export const contact: { phone: Phone | null; mapsHref: string } = {
-  // TODO(client) : numéro de réservation, ex. { display: '05 56 .. .. ..', tel: '+33556......' } — active tous les liens tel:
-  phone: null,
+  // numéro du restaurant (donné par le propriétaire) : active tous les liens tel: (header, barre mobile, footer)
+  phone: { display: '05 56 44 37 34', tel: '+33556443734' },
   mapsHref: "https://www.google.com/maps/search/?api=1&query=L'Hirondelle%2C+43+Quai+Richelieu%2C+33000+Bordeaux",
 }
 
