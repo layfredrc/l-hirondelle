@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { contact, hero, invitation, nav } from '../../data/content'
+import { loopDrawings, useMotion } from '../../lib/motion'
 import { Swallow } from '../Doodles'
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
@@ -10,12 +12,14 @@ const linkClass =
  * et les actions (appeler dès qu'un numéro existe, itinéraire). #reserver et #acces sont les ancres du header.
  */
 export function Act5Footer() {
+  const ref = useRef<HTMLElement>(null)
+  useMotion(ref, loopDrawings)
   return (
-    <footer id="reserver" aria-labelledby="reserver-title" className="text-ink">
+    <footer ref={ref} id="reserver" aria-labelledby="reserver-title" className="text-ink">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-6 pt-20 pb-10 md:grid-cols-[1.2fr_1fr_1fr_1fr] md:gap-10 md:px-10 md:pt-24">
         <div>
           <p className="inline-block border-b-2 border-ink pb-0.5 font-display text-xl font-light tracking-[0.32em] uppercase">{hero.title}</p>
-          <Swallow className="mt-8 w-40 text-ink md:w-52" />
+          <Swallow data-loop="breathe-y" className="mt-8 w-40 text-ink md:w-52" />
         </div>
 
         <div id="acces">

@@ -27,6 +27,7 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
   const headerRef = useRef<HTMLElement>(null)
   const [overSecret, setOverSecret] = useState(false)
   const [overFooter, setOverFooter] = useState(false)
+  const [overHero, setOverHero] = useState(false)
   const [pastHero, setPastHero] = useState(false)
 
   useEffect(() => {
@@ -34,16 +35,20 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
     const line = () => `${headerRef.current?.offsetHeight ?? 0}px`
     const watch = (trigger: string, set: (v: boolean) => void) =>
       ScrollTrigger.create({ trigger, start: () => `top ${line()}`, end: () => `bottom ${line()}`, onToggle: (self) => set(self.isActive) })
+    const heroZone = ScrollTrigger.create({ trigger: '#accueil > div', start: 'top bottom', end: () => `bottom ${line()}`, onToggle: (self) => setOverHero(self.isActive) })
+    setOverHero(heroZone.isActive) // onToggle ne part qu'au changement : état initial lu ici (chargement en milieu de page)
     const triggers = [
       watch('#carte-secrete', setOverSecret),
       watch('#reserver', setOverFooter),
+      // zone devanture seulement : le bandeau bleu en bas du hero reçoit déjà le header papier
+      heroZone,
       ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: 'max', onToggle: (self) => setPastHero(self.isActive) }),
     ]
     return () => triggers.forEach((st) => st.kill())
   }, [])
 
-  // porcelaine partout ; sur la Carte Secrète ouverte, le bleu nuit (le seul grand champ bleu de la page)
-  const tone = secretOpen && overSecret ? 'bg-night text-paper' : 'bg-paper text-ink'
+  // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
+  const tone = secretOpen && overSecret ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
   const showBar = pastHero && !overFooter
 
   return (

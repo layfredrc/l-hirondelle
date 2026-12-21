@@ -8,7 +8,8 @@ related_targets: []
 # Surface: home (single-page site, l-hirondelle/src/App.tsx)
 
 Mode: Persuade. Audience and job: see PRODUCT.md (decide it's worth it, know what to order, find the door).
-Constraints (user, 2026-12-21): keep the devanture blue, the intro flight video, the Carte Secrète + « Montrer en salle ». Watercolours may go. Copy may be rewritten (facts stay exact; update docs/copywriting_complet_l_hirondelle.md). Real photos will be shot; until then, marked « photo à venir » placeholders. Typography deferred (« typo on verra plus tard »): keep the current faces for now.
+Constraints (user, 2026-12-21): keep the devanture blue, the intro flight video, the Carte Secrète + « Montrer en salle ». Watercolours may go. Copy may be rewritten (facts stay exact; update docs/copywriting_complet_l_hirondelle.md). Real photos will be shot; until then, marked « photo à venir » placeholders. Typography (user, 2026-12-21): Fleur's faces, Helvetica Neue Light titles + Courier Prime body; Chinese stays Ma Shan Zheng.
+Decisions (user, 2026-12-21): header transparent over the devanture only (paper from the blue band on); the press mention is moved out of « avis » into a sticky quote that the day photos pass over (Fleur E5).
 Reference: Wix Studio template « Fleur » (fr.wix.com/website-template/view/html/3302), user asked for a faithful structural replica. Own assets and copy only; no Wix images or drawings copied.
 
 ## Direction contract

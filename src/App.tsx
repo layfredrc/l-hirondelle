@@ -36,7 +36,7 @@ function App() {
           </div>
         )}
         {/* avis d'exemple : visibles en dev seulement, jamais publiés comme vrais */}
-        {(import.meta.env.DEV || reviews.mentions.length > 0 || !reviews.placeholderNote) && <Reviews />}
+        {(import.meta.env.DEV || !reviews.placeholderNote) && <Reviews />}
         <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
       </main>
       <Act5Footer />
