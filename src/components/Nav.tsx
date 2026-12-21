@@ -19,6 +19,9 @@ function Underline() {
 /** Lien externe (itinéraire) : nouvel onglet annoncé. */
 const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
 
+/** « Jusqu'en bas » : une position hors d'atteinte. `end: 'max'` s'arrêtait à la fin du déclencheur (barre d'action jamais affichée) et se désactivait à la butée. */
+const PAGE_END = 1e6
+
 /**
  * Section du menu plein écran que le visiteur est en train de lire, sinon aucune : celle qui passe à 40 % de l'écran
  * (200 px au moins, sous l'arrivée des ancres). En bas de page, c'est l'accès : le footer ne remonte pas jusqu'à cette ligne.
@@ -58,7 +61,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
 
   useEffect(() => {
     if (onMenuPage) {
-      const footer = ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: 'max', onToggle: (self) => setOverFooter(self.isActive) })
+      const footer = ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) })
       return () => footer.kill()
     }
     // actif tant qu'une zone bleu nuit passe sous le header (bord bas du header comme ligne de déclenchement)
@@ -70,10 +73,10 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
     const triggers = [
       watch('#carte-secrete', setOverSecret),
       // de « Réserver » jusqu'en bas : la page porte déjà les actions
-      ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: 'max', onToggle: (self) => setOverFooter(self.isActive) }),
+      ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) }),
       // zone devanture seulement : le bandeau bleu en bas du hero reçoit déjà le header papier
       heroZone,
-      ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: 'max', onToggle: (self) => setPastHero(self.isActive) }),
+      ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: PAGE_END, onToggle: (self) => setPastHero(self.isActive) }),
     ]
     return () => triggers.forEach((st) => st.kill())
   }, [onMenuPage])
