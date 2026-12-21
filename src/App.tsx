@@ -25,7 +25,7 @@ function App() {
       <Nav secretOpen={secretOpen} onOpenMenu={openMenu} />
       <main>
         <Act1HeroCanvas playIntro={playIntro} onOpenMenu={openMenu} />
-        <House onOpenMenu={openMenu} />
+        <House />
         {/* E5 (Fleur) : la mention reste épinglée sous tout ce qui suit ; chaque section, positionnée et opaque, la recouvre */}
         <div>
           <PressQuote />

@@ -1,13 +1,15 @@
 import { useRef } from 'react'
-import { contact, hero, invitation, nav, secretMenu } from '../../data/content'
+import { about, contact, hero, invitation, nav, secretMenu } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { Swallow } from '../Doodles'
+import type { Page } from '../Nav'
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
 const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em] transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
 const links = [
   { label: 'La maison', href: '#maison' },
+  { label: about.label, href: about.href },
   { label: nav.menuLabel, href: '#la-carte' },
   { label: secretMenu.title, href: '#carte-secrete' },
   { label: nav.reserveLabel, href: '#reserver' },
@@ -16,8 +18,9 @@ const links = [
 /**
  * Footer en quatre colonnes (grammaire de Fleur) : le nom et l'hirondelle qui respire, la navigation,
  * l'adresse et l'accès (#acces, ancre du header), les horaires. Les actions sont dans « Réserver », juste au-dessus.
+ * `page` : sur « À propos », les ancres repartent vers l'accueil et la page courante est en cobalt (Fleur, E14).
  */
-export function Act5Footer() {
+export function Act5Footer({ page = 'accueil' }: { page?: Page }) {
   const ref = useRef<HTMLElement>(null)
   useMotion(ref, loopDrawings)
   return (
@@ -35,7 +38,11 @@ export function Act5Footer() {
           <ul className="mt-2">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className={linkClass}>
+                <a
+                  href={page === 'a-propos' && l.href.startsWith('#') ? `/${l.href}` : l.href}
+                  aria-current={page === 'a-propos' && l.href === about.href ? 'page' : undefined}
+                  className={`${linkClass} aria-[current=page]:text-cobalt`}
+                >
                   {l.label}
                 </a>
               </li>

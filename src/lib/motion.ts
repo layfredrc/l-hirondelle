@@ -54,16 +54,18 @@ export function revealIn(el: Element) {
 
 /**
  * E2 à E4 : boucles des dessins marqués `data-loop` (breathe-x, breathe-y, swing, wiggle).
+ * `data-loop-range` : amplitude de breathe en px (10 par défaut ; 25 sur « À propos », comme la page About de Fleur).
  * Mieux que Fleur : chaque boucle est en pause hors écran.
  */
 export function loopDrawings(root: HTMLElement) {
-  root.querySelectorAll<SVGElement>('[data-loop]').forEach((el) => {
+  root.querySelectorAll<HTMLElement | SVGElement>('[data-loop]').forEach((el) => {
     const kind = el.dataset.loop
     const tl = gsap.timeline({ repeat: -1, paused: true })
     if (kind === 'breathe-x' || kind === 'breathe-y') {
       const axis = kind === 'breathe-x' ? 'x' : 'y'
-      tl.to(el, { [axis]: 10, duration: 1.25, ease: 'sine.out' })
-        .to(el, { [axis]: -10, duration: 2.5, ease: 'sine.inOut' })
+      const range = Number(el.dataset.loopRange ?? 10)
+      tl.to(el, { [axis]: range, duration: 1.25, ease: 'sine.out' })
+        .to(el, { [axis]: -range, duration: 2.5, ease: 'sine.inOut' })
         .to(el, { [axis]: 0, duration: 1.25, ease: 'sine.in' })
     } else if (kind === 'swing') {
       // balancier autour d'un pivot en haut, comme un objet suspendu

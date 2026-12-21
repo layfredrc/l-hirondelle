@@ -1,13 +1,13 @@
 import { useRef } from 'react'
-import { house } from '../../data/content'
+import { about, house } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { Chili, RiceBowl, Swallow, Wok } from '../Doodles'
 
 /**
  * L'aplat bleu devanture, bord à bord : dessins au trait blancs posés librement en haut,
- * une ligne de trois colonnes en bas (titre, Jing & Chen, lien vers la carte).
+ * une ligne de trois colonnes en bas (titre, Jing & Chen, lien vers la page « À propos », comme « ABOUT US → » chez Fleur).
  */
-export function House({ onOpenMenu }: { onOpenMenu: () => void }) {
+export function House() {
   const ref = useRef<HTMLElement>(null)
   useMotion(ref, loopDrawings)
   return (
@@ -31,14 +31,13 @@ export function House({ onOpenMenu }: { onOpenMenu: () => void }) {
           </h2>
           <p className="max-w-[46ch] text-lg leading-relaxed">{house.text}</p>
           <div>
-            <button
-              type="button"
-              onClick={onOpenMenu}
-              className="group inline-flex h-11 cursor-pointer items-center gap-3 text-lg uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+            <a
+              href={about.href}
+              className="group inline-flex h-11 items-center gap-3 text-lg uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
             >
               {house.link}
               <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>

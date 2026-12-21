@@ -14,6 +14,9 @@ function Underline() {
   )
 }
 
+/** Pages du site : l'accueil porte les sections, « À propos » renvoie vers elles par /#ancre. */
+export type Page = 'accueil' | 'a-propos'
+
 /** Lien externe (itinéraire) : nouvel onglet annoncé. */
 const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -22,19 +25,31 @@ const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
  * Horaires & Accès (ancre), Réserver (tel:) dès qu'un numéro existe.
  * Sur la Carte Secrète ouverte, il bascule en bleu nuit / texte papier.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée sur le footer (qui porte déjà les actions).
+ * Sur « À propos » : fond gris de la page (papier sur le footer), ancres vers l'accueil, barre mobile dès le haut.
  */
-export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMenu: () => void }) {
+export function Nav({ page = 'accueil', secretOpen = false, onOpenMenu }: { page?: Page; secretOpen?: boolean; onOpenMenu: () => void }) {
+  const isAbout = page === 'a-propos'
+  const home = isAbout ? '/' : ''
   const headerRef = useRef<HTMLElement>(null)
   const [overSecret, setOverSecret] = useState(false)
   const [overFooter, setOverFooter] = useState(false)
   const [overHero, setOverHero] = useState(false)
   const [pastHero, setPastHero] = useState(false)
+  const [onPaper, setOnPaper] = useState(false)
 
   useEffect(() => {
     // actif tant qu'une zone bleu nuit passe sous le header (bord bas du header comme ligne de déclenchement)
     const line = () => `${headerRef.current?.offsetHeight ?? 0}px`
     const watch = (trigger: string, set: (v: boolean) => void) =>
       ScrollTrigger.create({ trigger, start: () => `top ${line()}`, end: () => `bottom ${line()}`, onToggle: (self) => set(self.isActive) })
+    if (isAbout) {
+      const zones = [
+        watch('footer', setOnPaper),
+        // progress et non isActive : tout en bas (progress = 1) un ScrollTrigger n'est plus actif, la barre reviendrait sur la dernière ligne
+        ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: 'max', onUpdate: (self) => setOverFooter(self.progress > 0) }),
+      ]
+      return () => zones.forEach((st) => st.kill())
+    }
     const heroZone = ScrollTrigger.create({ trigger: '#accueil > div', start: 'top bottom', end: () => `bottom ${line()}`, onToggle: (self) => setOverHero(self.isActive) })
     setOverHero(heroZone.isActive) // onToggle ne part qu'au changement : état initial lu ici (chargement en milieu de page)
     const triggers = [
@@ -46,11 +61,11 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
       ScrollTrigger.create({ trigger: '#accueil', start: 'bottom 60%', end: 'max', onToggle: (self) => setPastHero(self.isActive) }),
     ]
     return () => triggers.forEach((st) => st.kill())
-  }, [])
+  }, [isAbout])
 
   // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
-  const tone = secretOpen && overSecret ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
-  const showBar = pastHero && !overFooter
+  const tone = secretOpen && overSecret ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : isAbout && !onPaper ? 'bg-mist text-ink' : 'bg-paper text-ink'
+  const showBar = (isAbout || pastHero) && !overFooter
 
   return (
     <>
@@ -60,17 +75,17 @@ export function Nav({ secretOpen, onOpenMenu }: { secretOpen: boolean; onOpenMen
       >
         <nav aria-label="Navigation principale" className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:h-16 md:px-10">
           <div className="flex items-center max-md:hidden">
-            <a href="#maison" className={linkClass}>
+            <a href={`${home}#maison`} className={linkClass}>
               La maison
               <Underline />
             </a>
-            <a href={nav.accessHref} className={linkClass}>
+            <a href={`${home}${nav.accessHref}`} className={linkClass}>
               Horaires&nbsp;&amp;&nbsp;accès
               <Underline />
             </a>
           </div>
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
-          <a href="#" className="col-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
+          <a href={isAbout ? '/' : '#'} className="col-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
           <div className="col-start-3 flex items-center justify-self-end">
