@@ -3,8 +3,9 @@ import { contact, invitation } from '../../data/content'
 import { openStatus } from '../../lib/openStatus'
 import { RiceBowl } from '../Doodles'
 
-const labelClass = 'text-sm text-ink-soft'
-const valueClass = 'mt-2 flex min-h-11 items-center border-b border-ink/60 text-lg'
+const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink-soft'
+const valueClass = 'mt-1 text-lg'
+const linkClass = 'mt-1 inline-flex min-h-11 items-center gap-2 text-lg text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
 /**
  * « Réserver » (section 7 de Fleur) : dessin, titre centré, une phrase, puis une rangée façon widget compact.
@@ -30,19 +31,21 @@ export function Reserve() {
         {contact.phone && (
           <div>
             <p className={labelClass}>{invitation.phoneLabel}</p>
-            <a href={`tel:${contact.phone.tel}`} className={`${valueClass} tabular-nums hover:text-cobalt`}>
+            <a href={`tel:${contact.phone.tel}`} className={`${linkClass} tabular-nums`}>
               {contact.phone.display}
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         )}
         <div>
           <p className={labelClass}>{invitation.todayLabel}</p>
-          <p className={valueClass}>{status}</p>
+          <p className={`${valueClass} flex min-h-11 items-center`}>{status}</p>
         </div>
         <div>
           <p className={labelClass}>{invitation.addressLabel}</p>
-          <a href={invitation.secondaryCta.href} target="_blank" rel="noopener noreferrer" className={`${valueClass} hover:text-cobalt`}>
+          <a href={invitation.secondaryCta.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
             {invitation.address.street}
+            <span aria-hidden="true">↗</span>
             <span className="sr-only"> ({invitation.secondaryCta.label}, nouvel onglet)</span>
           </a>
         </div>

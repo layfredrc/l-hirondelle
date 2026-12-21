@@ -52,7 +52,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : La maison, Horaires & accès | L'HIRONDELLE (centré, souligné) | La carte →, Venir → ; barre d'action mobile
+│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : La maison, Horaires & accès | L'HIRONDELLE (centré, souligné) | La carte →, Réserver → (tel:, sinon Venir → itinéraire) ; barre d'action mobile
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »
 │   ├── FullMenuModal.tsx       # Carte complète (modale)

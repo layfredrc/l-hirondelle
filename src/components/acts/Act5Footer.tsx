@@ -4,7 +4,7 @@ import { loopDrawings, useMotion } from '../../lib/motion'
 import { Swallow } from '../Doodles'
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
-const linkClass = 'inline-flex min-h-11 items-center transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
+const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em] transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
 const links = [
   { label: 'La maison', href: '#maison' },
