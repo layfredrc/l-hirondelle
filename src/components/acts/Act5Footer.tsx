@@ -1,23 +1,25 @@
 import { useRef } from 'react'
 import { contact, hero, invitation, nav, secretMenu } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
+import { type Page, sectionHref } from '../../lib/page'
 import { Swallow } from '../Doodles'
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
 const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em] transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
-const links = [
-  { label: 'La maison', href: '#maison' },
-  { label: nav.menuLabel, href: '#la-carte' },
-  { label: secretMenu.title, href: '#carte-secrete' },
-  { label: nav.reserveLabel, href: '#reserver' },
+/** Sans `section` : la page de la carte. */
+const links: { label: string; section?: string }[] = [
+  { label: 'La maison', section: '#maison' },
+  { label: nav.menuLabel },
+  { label: secretMenu.title, section: '#carte-secrete' },
+  { label: nav.reserveLabel, section: '#reserver' },
 ]
 
 /**
  * Footer en quatre colonnes (grammaire de Fleur) : le nom et l'hirondelle qui respire, la navigation,
  * l'adresse et l'accès (#acces, ancre du header), les horaires. Les actions sont dans « Réserver », juste au-dessus.
  */
-export function Act5Footer() {
+export function Act5Footer({ page }: { page: Page }) {
   const ref = useRef<HTMLElement>(null)
   useMotion(ref, loopDrawings)
   return (
@@ -34,8 +36,13 @@ export function Act5Footer() {
           </h2>
           <ul className="mt-2">
             {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className={linkClass}>
+              <li key={l.label}>
+                {/* page courante : en couleur d'accent, comme chez Fleur */}
+                <a
+                  href={l.section ? sectionHref(page, l.section) : nav.menuHref}
+                  aria-current={!l.section && page === 'carte' ? 'page' : undefined}
+                  className={`${linkClass} aria-[current=page]:text-cobalt`}
+                >
                   {l.label}
                 </a>
               </li>
