@@ -107,6 +107,7 @@ export const nav: NavContent = {
   overlayLinks: [
     { label: 'La maison', href: '#maison' },
     { label: 'La carte', href: '#la-carte' },
+    { label: 'Horaires & accès', href: '#acces' },
     { label: 'Réserver', href: '#reserver' },
   ],
 }

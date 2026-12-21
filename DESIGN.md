@@ -249,7 +249,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Header transparent sur la devanture ; « Réserver → » en action principale (`tel:`).
 - [x] Mention presse déplacée dans une citation épinglée que les photos de la journée recouvrent ; « Ils en parlent » ne garde que les avis Google.
 - [x] Bloc Réserver (`#reserver`) et footer en quatre colonnes.
-- [x] Menu burger plein écran de Fleur (`NavOverlay.tsx`) ; il remplace « La maison » et « Horaires & accès » dans le header.
+- [x] Menu burger plein écran de Fleur (`NavOverlay.tsx`) ; « La maison » et « Horaires & accès » y sont passés depuis le header.
 - [x] Relecture design finale et fichier `.impeccable/design.json`.
 
 ### À faire

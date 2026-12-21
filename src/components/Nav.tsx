@@ -18,9 +18,13 @@ function Underline() {
 /** Lien externe (itinéraire) : nouvel onglet annoncé. */
 const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-/** Section du menu plein écran que le visiteur est en train de lire (celle qui passe à 40 % de l'écran), sinon aucune. */
+/**
+ * Section du menu plein écran que le visiteur est en train de lire, sinon aucune : celle qui passe à 40 % de l'écran
+ * (200 px au moins, sous l'arrivée des ancres). En bas de page, c'est l'accès : le footer ne remonte pas jusqu'à cette ligne.
+ */
 function currentSection(): string | null {
-  const line = window.innerHeight * 0.4
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) return nav.accessHref
+  const line = Math.max(window.innerHeight * 0.4, 200)
   const link = nav.overlayLinks.find(({ href }) => {
     const box = document.querySelector(href)?.getBoundingClientRect()
     return box && box.top <= line && box.bottom > line
