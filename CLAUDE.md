@@ -51,6 +51,8 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ## 3. Structure du Projet
 
+**Deux pages** (Vite multi-entrées, `build.rollupOptions.input`, sans routeur) : l'accueil (`index.html` → `src/main.tsx` → `App.tsx`) et **« À propos »** (`a-propos/index.html` → `src/a-propos.tsx` → `AboutPage.tsx`, URL `/a-propos/`). Le `<head>` est propre à chaque page. `Nav` et `Act5Footer` prennent `page="a-propos"` : leurs ancres repartent alors vers `/#section`.
+
 ```text
 src/
 ├── components/
@@ -63,7 +65,7 @@ src/
 │   ├── SpiceGauge.tsx          # Jauge de piment (piment-icone.png × 1..3)
 │   └── acts/
 │       ├── Act1HeroCanvas.tsx  # Intro auto-play (vol) puis devanture + bandeau bleu (nom, 3 lignes, action, ouvert/fermé)
-│       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait
+│       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait, lien « À propos → » (/a-propos/)
 │       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
 │       ├── Offers.tsx          # « Ce qu'on sert » sur gris : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
 │       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), avis Google (exemples marqués : dev seulement)
@@ -71,6 +73,8 @@ src/
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
 ├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
+├── AboutPage.tsx               # Page « À propos » (page About de Fleur) : grille 450/495/495 sur gris, portrait + texte, puis 3 sous-blocs + photo ; Chili et RiceBowl qui respirent (±25 px)
+├── a-propos.tsx                # Entrée de la page « À propos »
 └── App.tsx
 ```
 
@@ -100,7 +104,7 @@ src/
 
 ### C. Mouvement des sections (`src/lib/motion.ts`)
 - Effets repris de Fleur (`docs/fleur-audit.md` §7) via `useMotion(ref, setup)` : `gsap.matchMedia` limité à la section, rien n'est créé sous `prefers-reduced-motion`, `revert()` au démontage.
-- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade ; piments n° 1 et 3 qui tournent de 36° (cover 0–35 % et 15–50 %), les autres en fondu (cover 22–32 %), mesurés sur leur conteneur (un `<svg>` n'a pas d'`offsetHeight`) ; la rotation de base est sur le conteneur (GSAP absorbe un `rotate` CSS posé sur l'élément animé). Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
+- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran ; `data-loop-range` règle l'amplitude de `breathe` (10 px par défaut, 25 sur « À propos »). La carte : volet sur le titre, offres en cascade ; piments n° 1 et 3 qui tournent de 36° (cover 0–35 % et 15–50 %), les autres en fondu (cover 22–32 %), mesurés sur leur conteneur (un `<svg>` n'a pas d'`offsetHeight`) ; la rotation de base est sur le conteneur (GSAP absorbe un `rotate` CSS posé sur l'élément animé). Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
 - **État verrouillé (par défaut) :** sur le papier, centré : petit sceau `sceau-secret.png`, titre en capitales, une phrase, bouton bordé « Ouvrir la carte → ».

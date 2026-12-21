@@ -153,7 +153,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - Le chinois porte toujours sa classe (`font-cn` / `font-brush`), qui l'emporte sur la règle des titres. Une seule graisse, jamais de gras simulé, toujours en grand quand il porte le sens.
 - Capitales pour les titres, libellés, navigation et actions. Interlettrage : 0,06 em pour les actions, 0,08 em pour la navigation, 0,32 em pour le nom.
 - Le texte courant reste en casse normale ; dans le bandeau du hero, les trois lignes passent en capitales. Interlignage ~1,6, `text-wrap: pretty`.
-- Tailles : `text-sm` (légendes) · `text-base` / `text-lg` (texte) · `text-xl`–`text-3xl` (titres de section ; 2,6 rem pour le titre centré de Réserver) · `text-5xl`–`text-7xl` (nom du hero, citation épinglée, chinois en salle).
+- Tailles : `text-sm` (légendes) · `text-base` / `text-lg` (texte) · `text-xl`–`text-3xl` (titres de section ; 2,6 rem pour le titre centré de Réserver) · `text-5xl`–`text-7xl` (nom du hero, citation épinglée, chinois en salle). « À propos » reprend les tailles de Fleur : h1 37 px (28 sur mobile), sous-titre et h2 20 px (17), intitulés 18 px, texte 16 px, interligne 1,4.
 - Chiffres (prix, horaires, notes) en `tabular-nums`.
 - Préchargement : seulement `CourierPrime-Regular.ttf` (texte du premier écran).
 
@@ -170,6 +170,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
   - Ils en parlent : visuel pleine largeur en tête (1440/594, mobile 390/231) : la salle quand elle existe, sinon les montagnes du Hunan à l'encre (`public/photos/montagnes-hunan.webp`, de `sources/img/montagne.jpeg`).
   - Ils en parlent : `0.7fr + 3 × 1fr`, titre à gauche, trois avis Google en colonnes (la mention presse est passée dans la citation épinglée).
   - Réserver (`#reserver`) : colonne centrée de 1120 px (dessin, titre, une phrase), puis une rangée `1fr 1fr 1fr auto` alignée en bas : téléphone, statut du jour, adresse, bouton.
+  - Page « À propos » (`/a-propos/`, page About de Fleur) : deux sections sur `mist`, grille `450fr 495fr 495fr` (marges 22,5 px, photos 450 × 626 et 450 × 634, texte sur 405 px). 1 : titre et sous-titre / portrait / deux paragraphes, « Réserver → » (`/#reserver`), piment au trait. 2 : titre et bol de riz / trois sous-blocs (intitulés en Courier) / photo. Mobile : une colonne, photos 340/400, la photo de la section 2 passe avant les sous-blocs. Le header y est en `mist`, en papier sur le footer.
   - Footer : `1.2fr 1fr 1fr 1fr` (nom et hirondelle, navigation de la page, adresse et accès `#acces`, horaires et téléphone), filet haut `ink` à 15 %. Pas de plan, pas d'image, pas de réseaux ni de newsletter.
 - **Hero :** `h-svh` en colonne. Le canvas de la devanture occupe l'espace libre, puis vient le bandeau bleu (nom en capitales, trois lignes factuelles, actions, statut ouvert/fermé). 湘辣诱惑 est vertical à droite sur desktop, et passe dans le titre sur mobile.
 - **Pas d'eyebrow** (surtitre en petites capitales au-dessus d'un titre) : le titre suffit.
@@ -187,7 +188,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 | Dessins au trait (`Doodles.tsx`) | Chili (épaule, collerette, pointe en crochet, un reflet), RiceBowl, Wok, Swallow (mascotte : posée de profil comme sur l'enseigne, queue en V ; pas de silhouette en vol, qui se lit comme un poisson). Un seul tracé, épaisseur 2, `currentColor`, tremblement de main (filtre SVG feTurbulence + feDisplacementMap). Ils **débordent** du bord des sections (`-right-12`, rotation légère). Masqués ou réduits sur mobile. Ceux qui bougent le déclarent : `data-loop` (boucle) ou `data-scroll` (lié au défilement), cf. §6. |
 | Citation épinglée (`Day.tsx`) | La mention réelle (`reviews.mentions[0]`), verbatim, en capitales Helvetica Light, `text-3xl`→`text-5xl`, 20 ch max, entre « », centrée dans un écran collant. Dessous : « Auteur, contexte » en encre douce, puis le lien vers la source (cobalt, `↗`). Les photos de la journée passent par-dessus ; leurs légendes ont un fond papier pour rester lisibles. Sans mention, pas de bloc. |
 | Bloc Réserver (`Reserve.tsx`) | RiceBowl au trait, titre centré en capitales (« Poussez la porte du 43 Quai Richelieu »), une phrase en encre douce. Rangée de faits : libellé en petites capitales espacées (0,08 em, encre douce) au-dessus de la valeur en `text-lg` ; téléphone et adresse sont des liens cobalt (`→` / `↗`), le statut du jour est du texte. Puis le bouton bordé encre. **Pas de faux champs de formulaire** : la réservation se fait par téléphone. |
-| Footer (`Act5Footer.tsx`) | Quatre colonnes (§4). En-têtes de colonne en petites capitales encre. Liens de navigation en capitales encre, cobalt au survol ; l'adresse mène à Google Maps. L'hirondelle respire (`breathe-y`). Une ligne de fin en `text-sm` encre douce. |
+| Footer (`Act5Footer.tsx`) | Quatre colonnes (§4). En-têtes de colonne en petites capitales encre. Liens de navigation en capitales encre, cobalt au survol et pour la page courante (`aria-current`) ; l'adresse mène à Google Maps. L'hirondelle respire (`breathe-y`). Une ligne de fin en `text-sm` encre douce. |
 | Jauge de piment | `piment-icone.png` répété de 1 à 3 fois. |
 | Sceau 秘 | `sceau-secret.png`, détouré, sans multiply. Fait tampon au clic. |
 | Modales (`FullMenuModal`, `ShowDishModal`) | `<dialog>`, focus piégé, Échap pour fermer. Titres en Helvetica Light et en capitales, comme le reste du site. |
@@ -205,7 +206,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
   - Deux courbes : `float` = `sine.inOut` (`cubic-bezier(0.445,0.05,0.55,0.95)`) et `reveal` = `power2.inOut` (`cubic-bezier(0.645,0.045,0.355,1)`).
   - `floatIn` : opacité et 60 px vers le haut, une seule fois à l'entrée (haut à 85 %). Court pour les offres (0,3 s, cascade 0,1 s) ; long pour les avis (1,2 s, 0,4 s de délai, colonnes ensemble) ; bol et wok de « La carte » en 1,2 s, cascade 0,2 s.
   - `revealIn` : volet `clip-path` de gauche à droite, 1,2 s, sur le titre de « La carte ».
-  - `loopDrawings` : les dessins `data-loop` bouclent, en pause hors écran. `breathe-x` / `breathe-y` ±10 px sur 5 s ; `swing` ±12° autour d'un pivot en haut sur 8 s ; `wiggle` 10 s (10 / −8 / 6 / −4°, −10 px).
+  - `loopDrawings` : les dessins `data-loop` bouclent, en pause hors écran. `breathe-x` / `breathe-y` ±10 px sur 5 s (`data-loop-range="25"` sur « À propos » : ±25 px, la mesure de la page About de Fleur, seul mouvement de cette page) ; `swing` ±12° autour d'un pivot en haut sur 8 s ; `wiggle` 10 s (10 / −8 / 6 / −4°, −10 px).
   - Liés au défilement (`scrub`, repère `cover()`) : le piment de « La carte » tourne de +36° (cover 0 → 35 %) ; chaque photo de la journée remonte de 400 px (200 sur mobile) entre cover 65 et 80 %.
 - **`prefers-reduced-motion` :** ni intro ni boucle (dernière image du vol affichée d'emblée, vidéo non chargée), l'encre apparaît sans animation.
 - Une seule instance de Lenis, synchronisée avec le ticker GSAP. Chaque animation passe par `gsap.context()` et `ctx.revert()`.
@@ -249,7 +250,10 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Bloc Réserver (`#reserver`) et footer en quatre colonnes.
 - [x] Relecture design finale et fichier `.impeccable/design.json`.
 
+- [x] Page « À propos » (`/a-propos/`), réplique de la page About de Fleur ; « À propos → » depuis La maison et le footer.
+
 ### À faire
+- [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (emplacement marqué et photo d'illustration en attendant).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration et l'emplacement « 21 h · La terrasse », et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.

@@ -24,7 +24,8 @@ Authentic Hunan cooking by its owners, facing the Garonne: two menus (French and
 Visitors arrive on a phone near the quay or while planning a night out. Orders happen in the dining room; the site prepares them for it (menu, spice levels, show-in-room names).
 
 ## Capabilities and Constraints
-- Single page (« Bistro bleu », 2026-12-21): intro flight video, then the devanture with a blue band (name, facts, action, open/closed); « La maison » (Jing & Chen); the day in photos; « Ce qu'on sert » (la carte, Carte Secrète, formules); reviews/mentions; Carte Secrète; footer with address, hours, access and directions.
+- Home page (« Bistro bleu », 2026-12-21): intro flight video, then the devanture with a blue band (name, facts, action, open/closed); « La maison » (Jing & Chen); the day in photos; « Ce qu'on sert » (la carte, Carte Secrète, formules); reviews/mentions; Carte Secrète; footer with address, hours, access and directions.
+- Second page « À propos » (`/a-propos/`): Jing & Chen, the house, Hunan cooking; its action leads to `/#reserver`.
 - Full menu modal; secret menu unlock; show-dish modal.
 - Languages: **French and Chinese**. The site is French today; Chinese is a required language (scope of the Chinese version still to define).
 - All copy comes from `docs/copywriting_complet_l_hirondelle.md` via `src/data/content.ts`; no invented text.
