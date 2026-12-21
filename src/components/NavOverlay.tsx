@@ -1,4 +1,5 @@
 import { nav } from '../data/content'
+import { type Page, sectionHref } from '../lib/page'
 import { useDialog } from '../lib/useDialog'
 
 /**
@@ -7,7 +8,7 @@ import { useDialog } from '../lib/useDialog'
  * endroit que le burger, elle naît sous le curseur et pivote donc dès l'ouverture à la souris, pas au clavier.
  * Elle suit les liens dans le DOM : le focus arrive sur le premier lien, comme chez Fleur.
  */
-export function NavOverlay({ open, current, onClose }: { open: boolean; current: string | null; onClose: () => void }) {
+export function NavOverlay({ page, open, current, onClose }: { page: Page; open: boolean; current: string | null; onClose: () => void }) {
   // pas de fermeture au clic sur le fond : chez Fleur, seules la croix, Échap et les liens ferment
   const { ref } = useDialog(open, onClose)
 
@@ -25,9 +26,9 @@ export function NavOverlay({ open, current, onClose }: { open: boolean; current:
           {nav.overlayLinks.map((link) => (
             <li key={link.href}>
               <a
-                href={link.href}
+                href={link.href.startsWith('#') ? sectionHref(page, link.href) : link.href}
                 onClick={onClose}
-                aria-current={link.href === current ? 'location' : undefined}
+                aria-current={link.href !== current ? undefined : link.href.startsWith('#') ? 'location' : 'page'}
                 className="flex min-h-11 items-center font-display text-base leading-[1.4] font-light uppercase hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt aria-[current]:text-cobalt md:text-[clamp(2rem,4.297vw,6rem)]"
               >
                 {link.label}

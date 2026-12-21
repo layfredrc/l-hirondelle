@@ -77,6 +77,8 @@ export const reviewsVisual = { src: '/photos/montagnes-hunan.webp', alt: '' }
 
 export type NavContent = {
   menuLabel: string
+  /** La page de la carte (carte/index.html). */
+  menuHref: string
   accessLabel: string
   accessHref: string
   reserveLabel: string
@@ -94,6 +96,7 @@ const DIRECTIONS_HREF = 'https://www.google.com/maps/dir/?api=1&destination=43+Q
 
 export const nav: NavContent = {
   menuLabel: 'La Carte',
+  menuHref: '/carte/',
   accessLabel: 'Horaires & Accès',
   accessHref: '#acces',
   reserveLabel: 'Réserver',
@@ -103,10 +106,10 @@ export const nav: NavContent = {
   // TODO(client) : deux libellés provisoires, absents du copywriting (lus par les lecteurs d'écran, jamais affichés)
   openLabel: 'Ouvrir la navigation',
   closeLabel: 'Fermer la navigation',
-  // « La carte » mènera à /carte/ et « À propos » à /a-propos/ quand ces pages existeront
+  // « À propos » s'ajoutera ici (/a-propos/) quand la page existera
   overlayLinks: [
     { label: 'La maison', href: '#maison' },
-    { label: 'La carte', href: '#la-carte' },
+    { label: 'La carte', href: '/carte/' },
     { label: 'Horaires & accès', href: '#acces' },
     { label: 'Réserver', href: '#reserver' },
   ],
@@ -266,10 +269,13 @@ const secret = (pinyin: string) => secretMenu.dishes.find((d) => d.pinyin === pi
 export type MenuItem = { name: string; cn?: string; note?: string; spice?: SpiceLevel; price?: string }
 export type MenuSection = { id: string; label: string; items: MenuItem[] }
 
-/** Carte complète (modale). Les entrées entre crochets sont à compléter avec Jing & Chen. */
-export const fullMenu: { title: string; closeLabel: string; sections: MenuSection[] } = {
+/** Carte complète (page /carte/). Un plat sans `price` affiche `priceTbc`, une section vide est masquée : à compléter avec Jing & Chen. */
+export const fullMenu: { title: string; lede: string; priceTbc: string; photo: Photo; sections: MenuSection[] } = {
   title: 'La Carte',
-  closeLabel: 'Fermer la carte',
+  lede: dishes.onSite.points[1],
+  // TODO(client) : prix de tous les plats (seul le menu en a un)
+  priceTbc: 'Prix à venir',
+  photo: { subject: 'un plat de la maison, vu de dessus', alt: '' },
   sections: [
     {
       id: 'menus',
@@ -351,7 +357,7 @@ export const invitation: InvitationContent = {
   heading: 'Poussez la porte du 43 Quai Richelieu',
   phoneLabel: 'Téléphone',
   todayLabel: "Aujourd'hui",
-  navLabel: 'Sur cette page',
+  navLabel: 'Navigation',
   text: 'À deux pas du Pont de Pierre, face à la Garonne.',
   addressLabel: 'Adresse',
   address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
@@ -409,7 +415,7 @@ export const reviews: ReviewsContent = {
 export const offers = {
   title: 'Ce qu’on sert',
   items: [
-    { name: 'La carte', text: 'Les plats de la maison, du Yi Wan Xiang au bar entier en marmite. Le piment se dose à la demande, du doux au très relevé.', action: 'Voir la carte', target: 'menu' },
+    { name: 'La carte', text: 'Les plats de la maison, du Yi Wan Xiang au bar entier en marmite. Le piment se dose à la demande, du doux au très relevé.', action: 'Voir la carte', target: nav.menuHref },
     { name: 'La Carte Secrète', text: 'La carte chinoise, celle des initiés : Shui Zhu Yu, Mei Cai Kou Rou… On vous montre comment la commander.', action: 'L’ouvrir', target: '#carte-secrete' },
     { name: 'Formules', text: 'Menu dès 20,90 €. Options végé. Terrasse sur le Quai Richelieu.', action: 'Horaires & accès', target: '#acces' },
   ],
