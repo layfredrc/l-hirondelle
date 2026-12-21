@@ -79,13 +79,22 @@ export function Wok(p: SVGProps<SVGSVGElement>) {
 
 export function Swallow(p: SVGProps<SVGSVGElement>) {
   return (
-    <Drawing id="swallow" viewBox="0 0 200 120" {...p}>
-      {/* de profil, en vol vers la gauche : une silhouette pleine (bec, aile haute en croissant, aile basse, deux filets de queue) */}
-      <path d="M4 60C12 53 22 50 32 51L58 54C80 30 118 10 170 2C136 22 106 42 86 57C104 58 118 59 128 60C150 56 176 46 198 30C176 52 156 62 140 65C160 70 180 82 196 98C172 84 150 72 128 68C108 70 88 70 72 67C86 82 106 98 134 116C104 108 76 92 56 70C40 70 24 66 14 63Z" />
-      <circle cx="26" cy="57" r="1.8" fill="currentColor" stroke="none" />
-      {/* gorge et rémiges */}
-      <path d="M16 63c6 2 12 2 18 0" />
-      <path d="M92 40c20-14 42-26 66-34M100 47c16-10 32-18 48-24M84 82c14 10 28 18 42 26" />
+    <Drawing id="swallow" viewBox="0 0 200 140" {...p}>
+      {/* posée de profil, comme sur l'enseigne de la devanture : tête ronde, petit bec, poitrine ; l'aile fait le dos */}
+      <path d="M34 44L46 37C48 28 56 23 64 25C72 27 77 33 79 40" />
+      <path d="M34 44L47 46C46 59 54 74 72 82C90 88 112 88 130 82" />
+      <circle cx="56" cy="35" r="2.4" fill="currentColor" stroke="none" />
+      {/* gorge */}
+      <path d="M48 48c5 6 11 8 18 5" />
+      {/* aile repliée, pointe qui dépasse la queue */}
+      <path d="M79 40C102 50 128 68 166 94C142 90 120 86 100 80C88 75 80 64 78 54" />
+      <path d="M104 74c16 5 30 11 44 17" />
+      {/* queue en deux longs filets */}
+      <path d="M126 84C150 94 174 100 198 102" />
+      <path d="M124 86C146 102 164 116 180 132" />
+      <path d="M128 85l6 4" />
+      {/* pattes repliées */}
+      <path d="M80 85l-2 7M90 87l-1 6" />
     </Drawing>
   )
 }
