@@ -29,3 +29,7 @@ dist-ssr
 
 # sorties de vérification du skill taste
 .taste-skill/
+.claude/worktrees/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/live/

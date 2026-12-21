@@ -1,0 +1,269 @@
+---
+name: L'Hirondelle · « Bistro bleu »
+description: Bistro du quai en bleu devanture. Structure du template Wix « Fleur » (aplats bord à bord, capitales, photos en quinconce, dessins au trait), typo de Fleur (Helvetica Neue Light + Courier Prime), chinois au pinceau.
+colors:
+  paper: '#FFF6E3'
+  mist: '#F8F8F8'
+  cobalt: '#2238A8'
+  ink: '#1B1E27'
+  ink-soft: '#3D4150'
+  night: '#111C5C'
+  vermilion: '#B8352A'
+typography:
+  display:
+    fontFamily: "'Helvetica Neue', 'Inter', Arial, sans-serif"
+    fontSize: clamp(2rem, 3.4vw, 3rem)
+    fontWeight: 300
+    lineHeight: 1.02
+  quote:
+    fontFamily: "'Helvetica Neue', 'Inter', Arial, sans-serif"
+    fontSize: 3rem
+    fontWeight: 300
+    lineHeight: 1.25
+  title:
+    fontFamily: "'Helvetica Neue', 'Inter', Arial, sans-serif"
+    fontSize: 1.25rem
+    fontWeight: 300
+    lineHeight: 1.4
+  body:
+    fontFamily: "'Courier Prime', 'Courier New', monospace"
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "'Courier Prime', 'Courier New', monospace"
+    fontSize: 1rem
+    fontWeight: 400
+    letterSpacing: 0.06em
+  wordmark:
+    fontFamily: "'Helvetica Neue', 'Inter', Arial, sans-serif"
+    fontSize: 1.25rem
+    fontWeight: 300
+    letterSpacing: 0.32em
+  chinese:
+    fontFamily: "'Ma Shan Zheng', 'Noto Serif SC', serif"
+    fontWeight: 400
+rounded:
+  none: 0px
+spacing:
+  page-x: 24px
+  page-x-md: 40px
+  container: 1440px
+  section-y: 56px
+  section-y-lg: 112px
+  touch: 44px
+components:
+  button-outline:
+    textColor: '{colors.paper}'
+    typography: '{typography.label}'
+    rounded: '{rounded.none}'
+    padding: 0 20px
+    height: 48px
+  link-action:
+    textColor: '{colors.cobalt}'
+    typography: '{typography.label}'
+    height: 44px
+  button-outline-ink:
+    textColor: '{colors.ink}'
+    typography: '{typography.label}'
+    rounded: '{rounded.none}'
+    padding: 0 24px
+    height: 48px
+  nav-bar-hero:
+    backgroundColor: transparent
+    textColor: '{colors.ink}'
+  nav-bar:
+    backgroundColor: '{colors.paper}'
+    textColor: '{colors.ink}'
+  nav-bar-secret:
+    backgroundColor: '{colors.night}'
+    textColor: '{colors.paper}'
+  band-hero:
+    backgroundColor: '{colors.cobalt}'
+    textColor: '{colors.paper}'
+  photo-label:
+    backgroundColor: '{colors.paper}'
+    textColor: '{colors.ink}'
+---
+
+# DESIGN.md · L'Hirondelle, direction « Bistro bleu »
+
+Système visuel du site, relevé sur le code livré le 21/12/2026 (branche `redesign-bistro-bleu`, puis `home-fleur-motion` : mouvement de Fleur, citation épinglée, bloc Réserver, footer en quatre colonnes). La grammaire de mouvement vit dans `src/lib/motion.ts`, l'audit des effets de Fleur (E1–E17) dans `docs/fleur-audit.md`. Les tokens vivent dans `src/index.css`, les textes dans `src/data/content.ts`, le contrat de direction dans `.impeccable/surfaces/src-app-tsx.md`, le produit dans `PRODUCT.md`.
+
+---
+
+## 0. Vérification du DESIGN.md généré depuis le template
+
+Le fichier produit par l'outil (`@designmdcc/cli`) **ne décrit pas Fleur** : il a lu la page de présentation de Wix (`fr.wix.com/website-template/view/html/3302`), dont le template n'occupe qu'une iframe. Mesure faite sur la démo réelle (`wix.com/demone2/ws-fleur`, styles calculés, 1440 px) :
+
+| Valeur générée | Ce que Fleur utilise réellement | Ce qu'on en fait |
+|---|---|---|
+| Accent `#3910ED` (violet) | Introuvable. L'accent est un **jaune `#F6C138`**, avec une crème `#FFF6E3`, un gris `#F8F8F8` et un brun `#524013`. | Le jaune devient **le bleu de la devanture**. La crème devient `paper`, le gris devient `mist`. |
+| Police `Madefor` partout | Madefor est la police de l'interface Wix. Fleur met ses titres en **Helvetica Light (~62 px)** et son texte courant en **Courier New**. | **Repris tel quel** : Helvetica Neue Light + Courier Prime, le chinois restant au pinceau (§3). |
+| Focus `#116DFF` | C'est le bleu du bandeau Wix, pas celui du template. | Le focus utilise le cobalt (outline natif). |
+| Ombres multi-couches violettes, cartes à ombre | Aucune ombre dans le template. | **Aucune ombre.** |
+| Rayons 4 / 6 / 7 / 81 px | Quasi aucun (trois éléments d'interface Wix). | **Angles droits partout.** |
+| Grille 1200 px, 12 colonnes, breakpoints « suggérés » | Non mesuré par l'outil (il le dit lui-même). | Conteneur 1440 px, grilles par section (§4). |
+
+**À retenir de Fleur, et seulement ça :** des sections en aplats pleins qui se suivent bord à bord, un bandeau de couleur sous l'image du hero, des titres et libellés en capitales, des photos en quinconce avec des légendes courtes, des dessins au trait qui débordent des sections, des offres disposées en diagonale et des liens « ACTION → ». Aucun asset, dessin ni texte de Fleur n'est repris.
+
+---
+
+## 1. Thèse
+
+Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro : court, en capitales, factuel. Ce qui donne envie, ce sont les plats, la terrasse et la Carte Secrète, pas un récit. Seule l'intro (le vol de l'hirondelle) garde l'aquarelle, comme un seuil.
+
+- **Mode :** persuader (le visiteur décide de venir ce soir).
+- **Action principale :** « Réserver → » (`tel:`, réservation par téléphone uniquement). Sans numéro, elle redevient « Venir ce soir → » (itinéraire). Action secondaire : « La carte → ».
+- **Moment signature :** la Carte Secrète. On appuie sur le sceau 秘, l'encre nuit monte, puis « Montrer en salle » affiche le nom chinois en très grand pour le serveur.
+
+---
+
+## 2. Couleur
+
+| Token | Hex | Rôle |
+|---|---|---|
+| `paper` | `#FFF6E3` | Fond de page, à plat : la crème de la citation de Fleur, complémentaire du bleu. Le canvas du hero s'y fond en `multiply`, le texte sur le bleu est en crème. |
+| `mist` | `#F8F8F8` | Gris neutre des sections « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme chez Fleur. |
+| `cobalt` | `#2238A8` | Le bleu de la devanture (mesuré sur la façade). Aplats bord à bord (bandeau du hero, La maison), liens et actions sur fond clair. |
+| `ink` / `ink-soft` | `#1B1E27` / `#3D4150` | Texte et dessins au trait sur fond clair. |
+| `night` | `#111C5C` | La Carte Secrète ouverte, et le header au-dessus d'elle. |
+| `vermilion` | `#B8352A` | Piment, sceau 秘, mentions « Exemple ». **Jamais un bouton**, jamais un fond. |
+
+Sur le bleu, le texte et les dessins sont en `paper`. La sélection de texte est en cobalt sur papier.
+
+**Contrastes (WCAG) :** ink/paper 15,5 · paper/night 14,6 · cobalt/paper 8,9 · paper/cobalt 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,5 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
+
+**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → papier (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → papier, ou nuit une fois ouverte (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
+
+---
+
+## 3. Typographie (actée le 21/12/2026 : celle de Fleur, sauf le chinois)
+
+| Rôle | Police | Pile CSS | Licence |
+|---|---|---|---|
+| Titres (`h1`–`h3`, `font-display`) : nom du hero, sections, citations, nom dans le header et le footer | **Helvetica Neue Light** (300), en capitales | `'Helvetica Neue', 'Inter', Arial, sans-serif` | Helvetica Neue est installée sur les appareils Apple. Ailleurs, c'est **Inter Light** (OFL, `InterVariable.woff2`), téléchargée seulement si Helvetica Neue manque. « Helvetica » seule est exclue de la pile, car Windows la remplace par Arial, qui n'a pas de Light. |
+| Tout le reste (`font-sans`) : texte courant, navigation, liens d'action, boutons, légendes | **Courier Prime** (400, 700 pour les boutons des modales) | `'Courier Prime', 'Courier New', monospace` | OFL, `CourierPrime-Regular/Bold.ttf`. Pas de fichier italique : le navigateur penche le romain. |
+| Chinois (`font-cn`, `font-brush`) | **Ma Shan Zheng**, inchangée | `'Ma Shan Zheng', 'Noto Serif SC', serif` | Réduite aux caractères du site (`__CN_FONT_TEXT__`, `vite.config.ts`). |
+
+Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la voix de la carte, tapée à la machine. Les titres font le contrepoint, fins et larges.
+
+**Règles :**
+- La règle de base `h1, h2, h3 { font-family: display; font-weight: 300 }` vit dans `index.css`. Ne pas remettre de `font-medium` sur les titres.
+- Le chinois porte toujours sa classe (`font-cn` / `font-brush`), qui l'emporte sur la règle des titres. Une seule graisse, jamais de gras simulé, toujours en grand quand il porte le sens.
+- Capitales pour les titres, libellés, navigation et actions. Interlettrage : 0,06 em pour les actions, 0,08 em pour la navigation, 0,32 em pour le nom.
+- Le texte courant reste en casse normale ; dans le bandeau du hero, les trois lignes passent en capitales. Interlignage ~1,6, `text-wrap: pretty`.
+- Tailles : `text-sm` (légendes) · `text-base` / `text-lg` (texte) · `text-xl`–`text-3xl` (titres de section ; 2,6 rem pour le titre centré de Réserver) · `text-5xl`–`text-7xl` (nom du hero, citation épinglée, chinois en salle).
+- Chiffres (prix, horaires, notes) en `tabular-nums`.
+- Préchargement : seulement `CourierPrime-Regular.ttf` (texte du premier écran).
+
+---
+
+## 4. Mise en page
+
+- **Conteneur :** `max-w-[1440px] mx-auto`, marges `px-6` (mobile) et `md:px-10`. Les aplats de couleur, eux, vont toujours **bord à bord**.
+- **Sections :** pleine largeur, sans cartes, sans ombre, sans coins arrondis, sans trait vertical décoratif. Respiration verticale de `py-14` à `md:py-28` selon le poids de la section.
+- **Grilles propres à chaque section** (pas de grille 12 colonnes globale) :
+  - La maison : une rangée de trois (titre / texte / action) sous les dessins.
+  - La journée : d'abord la citation épinglée (`sticky top-0 h-svh`, centrée), puis la liste qui commence juste sous elle (la photo 1 entre par le bas quand la citation s'épingle) et passe par-dessus. La citation reste épinglée jusqu'à Réserver, recouverte par chaque section (positionnée, opaque). Liste en quinconce aux positions et formats relevés sur Fleur (desktop et mobile), légendes à gauche sous la photo ; chaque photo remonte de 400 px entre cover 65 % et 80 %.
+  - Ce qu'on sert : 4 colonnes égales (titre, puis offres en diagonale, intitulés en Courier) ; au-dessus et le long du bord droit, le même piment 7 fois en quart de cercle, pointe en avant, qui pivote à chaque pas (les bouteilles de Fleur). Mobile : titre à gauche, offres dans la colonne de droite, la courbe redescend à gauche.
+  - Ils en parlent : visuel pleine largeur en tête (1440/594, mobile 390/231) : la salle quand elle existe, sinon les montagnes du Hunan à l'encre (`public/photos/montagnes-hunan.webp`, de `sources/img/montagne.jpeg`).
+  - Ils en parlent : `0.7fr + 3 × 1fr`, titre à gauche, trois avis Google en colonnes (la mention presse est passée dans la citation épinglée).
+  - Réserver (`#reserver`) : colonne centrée de 1120 px (dessin, titre, une phrase), puis une rangée `1fr 1fr 1fr auto` alignée en bas : téléphone, statut du jour, adresse, bouton.
+  - Footer : `1.2fr 1fr 1fr 1fr` (nom et hirondelle, navigation de la page, adresse et accès `#acces`, horaires et téléphone), filet haut `ink` à 15 %. Pas de plan, pas d'image, pas de réseaux ni de newsletter.
+- **Hero :** `h-svh` en colonne. Le canvas de la devanture occupe l'espace libre, puis vient le bandeau bleu (nom en capitales, trois lignes factuelles, actions, statut ouvert/fermé). 湘辣诱惑 est vertical à droite sur desktop, et passe dans le titre sur mobile.
+- **Pas d'eyebrow** (surtitre en petites capitales au-dessus d'un titre) : le titre suffit.
+
+---
+
+## 5. Composants
+
+| Élément | Règle |
+|---|---|
+| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : « La maison » et « Horaires & accès » à gauche, **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. |
+| Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
+| Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |
+| `PhotoFrame` | `object-cover`, cadrage serré, légende courte avec un horaire (« 13 h · Le wok, à feu vif »). Une photo `stock` porte le libellé **« Photo d'illustration »**. Sans `src`, un emplacement hachuré « Photo à venir · sujet ». |
+| Dessins au trait (`Doodles.tsx`) | Chili (épaule, collerette, pointe en crochet, un reflet), RiceBowl, Wok, Swallow (mascotte : posée de profil comme sur l'enseigne, queue en V ; pas de silhouette en vol, qui se lit comme un poisson). Un seul tracé, épaisseur 2, `currentColor`, tremblement de main (filtre SVG feTurbulence + feDisplacementMap). Ils **débordent** du bord des sections (`-right-12`, rotation légère). Masqués ou réduits sur mobile. Ceux qui bougent le déclarent : `data-loop` (boucle) ou `data-scroll` (lié au défilement), cf. §6. |
+| Citation épinglée (`Day.tsx`) | La mention réelle (`reviews.mentions[0]`), verbatim, en capitales Helvetica Light, `text-3xl`→`text-5xl`, 20 ch max, entre « », centrée dans un écran collant. Dessous : « Auteur, contexte » en encre douce, puis le lien vers la source (cobalt, `↗`). Les photos de la journée passent par-dessus ; leurs légendes ont un fond papier pour rester lisibles. Sans mention, pas de bloc. |
+| Bloc Réserver (`Reserve.tsx`) | RiceBowl au trait, titre centré en capitales (« Poussez la porte du 43 Quai Richelieu »), une phrase en encre douce. Rangée de faits : libellé en petites capitales espacées (0,08 em, encre douce) au-dessus de la valeur en `text-lg` ; téléphone et adresse sont des liens cobalt (`→` / `↗`), le statut du jour est du texte. Puis le bouton bordé encre. **Pas de faux champs de formulaire** : la réservation se fait par téléphone. |
+| Footer (`Act5Footer.tsx`) | Quatre colonnes (§4). En-têtes de colonne en petites capitales encre. Liens de navigation en capitales encre, cobalt au survol ; l'adresse mène à Google Maps. L'hirondelle respire (`breathe-y`). Une ligne de fin en `text-sm` encre douce. |
+| Jauge de piment | `piment-icone.png` répété de 1 à 3 fois. |
+| Sceau 秘 | `sceau-secret.png`, détouré, sans multiply. Fait tampon au clic. |
+| Modales (`FullMenuModal`, `ShowDishModal`) | `<dialog>`, focus piégé, Échap pour fermer. Titres en Helvetica Light et en capitales, comme le reste du site. |
+
+---
+
+## 6. Mouvement
+
+- **Intro :** vidéo du vol (~3 s, lue ×1,6) dessinée dans un canvas, avec le blanc rendu transparent image par image. Une fois par session, sautée sur un lien `#ancre`, interrompue au premier geste. Bouton « Passer l'intro ».
+- **Boucle du hero (comme la vidéo de fond de Fleur) :** après l'intro, ou d'emblée sans elle, la devanture reste 15 s, puis fondu par le papier (0,6 s sortie, 0,8 s entrée) et nouveau vol à ×1. « Lire » pendant l'attente relance le vol aussitôt. Redessiné seulement quand l'image change, arrêté hors écran. Bouton pause/lecture (icône cobalt, 44 px) en bas à gauche de la devanture : au survol, au clavier, toujours visible au doigt. La pause du visiteur est respectée.
+- **Carte Secrète :** tampon du sceau (léger `scale`), puis l'encre nuit monte depuis le point d'appui (GSAP), puis `ScrollTrigger.refresh()`.
+- **Survols et révélations :** `duration-300` pour les survols, `duration-500` pour les apparitions. Pas de pin GSAP ni d'image qui suit le curseur ; l'épinglage de la citation est du CSS (`sticky`).
+- **Grammaire de Fleur (`src/lib/motion.ts`), mesurée sur le template (`docs/fleur-audit.md` §7) :**
+  - `useMotion(ref, setup)` : un `gsap.matchMedia` limité à la section. Sous `prefers-reduced-motion`, rien n'est créé et le contenu reste dans son état final. Tout est annulé au démontage.
+  - Deux courbes : `float` = `sine.inOut` (`cubic-bezier(0.445,0.05,0.55,0.95)`) et `reveal` = `power2.inOut` (`cubic-bezier(0.645,0.045,0.355,1)`).
+  - `floatIn` : opacité et 60 px vers le haut, une seule fois à l'entrée (haut à 85 %). Court pour les offres (0,3 s, cascade 0,1 s) ; long pour les avis (1,2 s, 0,4 s de délai, colonnes ensemble) ; bol et wok de « La carte » en 1,2 s, cascade 0,2 s.
+  - `revealIn` : volet `clip-path` de gauche à droite, 1,2 s, sur le titre de « La carte ».
+  - `loopDrawings` : les dessins `data-loop` bouclent, en pause hors écran. `breathe-x` / `breathe-y` ±10 px sur 5 s ; `swing` ±12° autour d'un pivot en haut sur 8 s ; `wiggle` 10 s (10 / −8 / 6 / −4°, −10 px).
+  - Liés au défilement (`scrub`, repère `cover()`) : le piment de « La carte » tourne de +36° (cover 0 → 35 %) ; chaque photo de la journée remonte de 400 px (200 sur mobile) entre cover 65 et 80 %.
+- **`prefers-reduced-motion` :** ni intro ni boucle (dernière image du vol affichée d'emblée, vidéo non chargée), l'encre apparaît sans animation.
+- Une seule instance de Lenis, synchronisée avec le ticker GSAP. Chaque animation passe par `gsap.context()` et `ctx.revert()`.
+
+---
+
+## 7. Contenu et vérité (règles de design autant que de texte)
+
+- **Zéro fait inventé :** adresse, prix (menu dès 20,90 €), horaires, plats, histoire de Jing & Chen. Tout vient de `content.ts`.
+- **Photos :** jamais la photo d'un autre lieu présentée comme la nôtre. Les photos Unsplash de `public/photos/` sont provisoires, leur provenance est notée dans `content.ts` et elles sont marquées « Photo d'illustration » jusqu'au shooting.
+- **Avis :** jamais de faux avis publié. Les avis d'exemple ne s'affichent qu'en dev (`import.meta.env.DEV`). Les mentions (influenceurs, presse) sont citées mot pour mot, avec un lien, et uniquement si elles datent d'après la reprise par Jing & Chen (juillet 2016).
+- **Ton :** phrases courtes, concrètes et datées (« 12 h · Le service du midi commence »). Pas de registre publicitaire (« sans compromis », « une explosion de saveurs »).
+
+---
+
+## 8. À ne pas faire
+
+- Ombres, cartes, coins arrondis, dégradés, textures de papier.
+- Vermillon sur un bouton ou en fond.
+- Eyebrow au-dessus d'un titre, trait vertical décoratif d'un seul côté.
+- Une troisième police latine, ou une graisse de titre au-dessus de 300.
+- Violet, jaune ou toute autre couleur de la référence Wix : ici, l'accent est le bleu de la devanture.
+- Texte en cobalt sur le bleu ou en nuit sur le bleu : sur un aplat, le texte est toujours en papier.
+- Réutiliser un asset, un dessin ou un texte de Fleur.
+
+---
+
+## 9. Feuille de route
+
+### Fait (refonte du 21/12/2026)
+- [x] Structure Fleur reconstruite : hero et bandeau bleu, La maison, La journée, Ce qu'on sert, Ils en parlent, Carte Secrète, footer.
+- [x] Palette « Bistro bleu », textures et aquarelles de section retirées.
+- [x] Typo de Fleur : Helvetica Neue Light + Courier Prime, chinois au pinceau (Satoshi et Soria retirées).
+- [x] Dessins au trait faits main (filtre de tremblement) qui débordent des sections.
+- [x] Textes réécrits (court, factuel, horaires dans les légendes).
+- [x] Carte Secrète reprise en capitales (sceau, titre, bouton bordé), encre nuit conservée.
+- [x] « Ils en parlent » : mention vérifiée du Guide Ultime (reel Instagram), avis Google d'exemple affichés en dev seulement.
+- [x] Mouvement de Fleur (`motion.ts`) : dessins qui respirent, se balancent et frétillent, volet sur le titre, apparitions, piment qui tourne, photos qui accélèrent en sortie. Rien en mouvement réduit.
+- [x] Header transparent sur la devanture ; « Réserver → » en action principale (`tel:`).
+- [x] Mention presse déplacée dans une citation épinglée que les photos de la journée recouvrent ; « Ils en parlent » ne garde que les avis Google.
+- [x] Bloc Réserver (`#reserver`) et footer en quatre colonnes.
+- [x] Relecture design finale et fichier `.impeccable/design.json`.
+
+### À faire
+- [ ] **Shooting photo :** remplacer les quatre photos d'illustration et l'emplacement « 21 h · La terrasse », et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
+- [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
+- [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.
+- [ ] **Téléphone :** sources contradictoires (+33 5 56 44 37 34 à confirmer avec le restaurant ; ce numéro porte déjà toutes les actions « Réserver »).
+
+### Éléments de la version précédente à réintégrer (candidats, à valider un par un)
+
+Les aquarelles d'origine sont dans `sources/img/` et l'ancien contenu sur la branche `main`. Chaque élément ne revient que s'il respecte la grammaire ci-dessus : aplat, capitales, rôle précis.
+
+| Élément d'avant | Source | Où il pourrait revenir |
+|---|---|---|
+| Aquarelles des plats signature (poulet croustillant, bol de porc, bol de poisson, marmite) | `bol_*.jpeg`, `poulet_croustillant.jpeg`, `marmite.jpeg` | Dans la modale « La carte », en vignettes à côté des plats, pour garder le fil aquarelle de l'intro. Ou comme repli « illustration » à la place des photos Unsplash en attendant le shooting (option la plus honnête). |
+| « Les signatures de la maison » (ancien Acte 3) | `main:src/data/content.ts` | Une section plats (nom chinois en grand, nom français en capitales, prix) entre La journée et Ce qu'on sert, si la carte seule ne suffit pas à donner envie. |
+| Plan de Bordeaux aquarelle | `map.jpeg` | Plus de colonne « Venir » : le footer a été livré sans plan ni image. Seule place possible, la colonne « Nous trouver » (adresse et accès), à valider. |
+| Hirondelle à Bordeaux, théière, piment, épices | `hirondelle_bordeau.jpeg`, `the.jpeg`, `piment.jpeg`, `epice.jpeg` | Plutôt redessinés au trait (`Doodles.tsx`) que repris en aquarelle, pour rester dans la grammaire. |
+| Montagnes et nuages (le « Lointain ») | `montagne.jpeg`, `nuages.jpeg` | À éviter en fond. Possible en bandeau unique et fixe derrière la Carte Secrète verrouillée, si on veut un rappel du Hunan. |
+| Récit du Hunan (ancien Acte 2) | `main:src/data/content.ts` | Pas comme récit. Au plus une ligne factuelle dans La maison. |
