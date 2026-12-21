@@ -18,7 +18,7 @@ export function Reserve() {
     : { href: invitation.secondaryCta.href, label: invitation.secondaryCta.label, external: true }
 
   return (
-    <section id="reserver" aria-labelledby="reserver-title" className="px-6 pt-24 pb-20 text-ink md:px-10 md:pt-28 md:pb-28">
+    <section id="reserver" aria-labelledby="reserver-title" className="relative bg-paper px-6 pt-24 pb-20 text-ink md:px-10 md:pt-28 md:pb-28">
       <div className="mx-auto flex max-w-[1120px] flex-col items-center text-center">
         <RiceBowl className="w-20 text-ink" />
         <h2 id="reserver-title" className="mt-6 max-w-[20ch] text-3xl text-balance uppercase md:text-[2.6rem] md:leading-tight">
