@@ -6,6 +6,8 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 >
 > * **Bandeau du hero :** `L'Hirondelle.` / `Cuisine du Hunan` · `Au 43 Quai Richelieu, face à la Garonne.` · `Jing et Chen cuisinent le Hunan comme chez eux : piment franc, riz blanc, plats à partager.` · `Menu dès 20,90 €. Options végé.`
 > * **La maison :** `La maison de Jing & Chen` · `Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Le piment se dose à la demande, du doux au très relevé.`
+> * **La maison, lien :** `À propos` (vers `/a-propos/`)
+> * **Page « À propos » :** `À propos de L'Hirondelle` · sous-titre et textes repris mot pour mot de l'Acte 2 (« Du Hunan à Bordeaux, le goût sans détour. », « Derrière la devanture bleue… », « Ici, le piment… », « Une table de cœur… »), du texte de « La maison » et du « réflexe du Hunan » ; titre `Cuisine du Hunan`, intitulés `Piment franc` / `Riz blanc` / `Plats à partager` (bandeau du hero).
 > * **La journée (légendes) :** `12 h · Le service du midi commence` · `13 h · Le wok, à feu vif` · `19 h · Le piment, frais et entier` · `20 h · Un plat à partager, du riz blanc` · `21 h · La terrasse, Quai Richelieu` (photos d'emprunt marquées « Photo d'illustration » jusqu'au shooting)
 > * **Ce qu'on sert :** La carte / La Carte Secrète / Formules (textes dans `offers`).
 > * **Page La carte (`/carte/`) :** `La Carte` · `Piment dosé à la demande, du doux au très relevé` · plats dans `fullMenu` · plat sans prix connu : `Prix à venir`.

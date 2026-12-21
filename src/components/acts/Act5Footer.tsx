@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { contact, hero, invitation, nav, secretMenu } from '../../data/content'
+import { about, contact, hero, invitation, nav, secretMenu } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { type Page, sectionHref } from '../../lib/page'
 import { Swallow } from '../Doodles'
@@ -7,10 +7,11 @@ import { Swallow } from '../Doodles'
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
 const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em] transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
 
-/** Sans `section` : la page de la carte. */
-const links: { label: string; section?: string }[] = [
+/** Une section de l'accueil, ou une page du site. */
+const links: ({ label: string; section: string } | { label: string; page: Page; href: string })[] = [
   { label: 'La maison', section: '#maison' },
-  { label: nav.menuLabel },
+  { label: about.label, page: 'a-propos', href: about.href },
+  { label: nav.menuLabel, page: 'carte', href: nav.menuHref },
   { label: secretMenu.title, section: '#carte-secrete' },
   { label: nav.reserveLabel, section: '#reserver' },
 ]
@@ -39,8 +40,8 @@ export function Act5Footer({ page }: { page: Page }) {
               <li key={l.label}>
                 {/* page courante : en couleur d'accent, comme chez Fleur */}
                 <a
-                  href={l.section ? sectionHref(page, l.section) : nav.menuHref}
-                  aria-current={!l.section && page === 'carte' ? 'page' : undefined}
+                  href={'section' in l ? sectionHref(page, l.section) : l.href}
+                  aria-current={'page' in l && l.page === page ? 'page' : undefined}
                   className={`${linkClass} aria-[current=page]:text-cobalt`}
                 >
                   {l.label}

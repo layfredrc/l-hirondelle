@@ -1,11 +1,11 @@
 import { useRef } from 'react'
-import { house, nav } from '../../data/content'
+import { about, house } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { Chili, RiceBowl, Swallow, Wok } from '../Doodles'
 
 /**
  * L'aplat bleu devanture, bord à bord : dessins au trait blancs posés librement en haut,
- * une ligne de trois colonnes en bas (titre, Jing & Chen, lien vers la carte).
+ * une ligne de trois colonnes en bas (titre, Jing & Chen, lien vers la page « À propos », comme « ABOUT US → » chez Fleur).
  */
 export function House() {
   const ref = useRef<HTMLElement>(null)
@@ -32,7 +32,7 @@ export function House() {
           <p className="max-w-[46ch] text-lg leading-relaxed">{house.text}</p>
           <div>
             <a
-              href={nav.menuHref}
+              href={about.href}
               className="group inline-flex h-11 items-center gap-3 text-lg uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
             >
               {house.link}

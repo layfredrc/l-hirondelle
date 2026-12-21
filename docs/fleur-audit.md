@@ -235,6 +235,23 @@ Une seule carte est affichée, donc **pas d'onglets** et pas de navigation entre
 
 **Animations.** Les deux dessins ont `breathe` vertical (5 s, ±**25 px**, à l'infini, en WAAPI). Il n'y a aucune apparition à l'entrée.
 
+**Mesures détaillées** (captures 15 et 16) :
+
+| Élément | 1440 × 900 (x, y, l × h) | 390 × 844 |
+|---|---|---|
+| section 1 / section 2 | 946 / 926 px de haut | 1257 / 1362 px |
+| h1, Helvetica | 22, 135 ; 37 px | 20, 120 ; 28 px |
+| sous-titre, Helvetica | 23, 200 ; 20/28 px | 172 ; 17/24 px |
+| portrait | 473, 135, 450 × 626 | 20, 273, 340 × 400 |
+| paragraphe, Courier | 968, 177, largeur 405 ; 16/22,4 px | 703 ; 15/21 px |
+| lien fléché, 18 px | 968, 525 | 1048 |
+| dessin 1 | 1296, 577, 76 × 138, à droite | 283, 1089 |
+| h2 / dessin 2 | 22, 968 ; 20 px / 22, 1042, 139 × 124 | 1277 ; 17 px / 1287 (chevauche le titre) |
+| sous-blocs (h3 Courier 18 px, 10 px, texte, 60 px) | 473, 969, largeur 405 | sous la photo, 1874 |
+| seconde photo | 968, 969, 450 × 634 | 20, 1455, 340 × 400 |
+
+Repris sur `/a-propos/` (`src/AboutPage.tsx`).
+
 ## 6. Privacy Policy
 
 C'est une page de texte légal (titre, puis paragraphes), sans aucun effet. Elle n'est pas à reprendre telle quelle. En revanche, notre site devra avoir ses mentions légales, ce qui sort du cadre de cet audit.
@@ -374,3 +391,5 @@ export const withMotion = (fn: () => void) => {
 | `12-page-about.png` | About en trois colonnes |
 | `13-accueil-mobile.png` | accueil en mobile (iPhone 13) |
 | `14-survol-lien-header.png` | « MENU → » au repos, à 100 ms puis à 700 ms de survol |
+| `15-page-about-complete.webp` | About entière en 1440 px |
+| `16-page-about-mobile.webp` | About entière en 390 px |

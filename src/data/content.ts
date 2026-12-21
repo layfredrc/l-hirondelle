@@ -51,7 +51,24 @@ export const heroBand = {
 export const house = {
   title: 'La maison de Jing & Chen',
   text: "Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Le piment se dose à la demande, du doux au très relevé.",
-  link: 'Voir la carte',
+  link: 'À propos',
+}
+
+/**
+ * Page « À propos » (/a-propos/), structure de la page About de Fleur. Tout est repris mot pour mot : sous-titre, premier
+ * paragraphe et textes « piment » / « à partager » de l'Acte 2 du copywriting, second paragraphe de `house`, intitulés de
+ * la troisième phrase de `heroBand` (« piment franc, riz blanc, plats à partager »), riz de `secretMenu.reflex`.
+ */
+export const about = {
+  href: '/a-propos/',
+  label: 'À propos',
+  title: "À propos de L'Hirondelle",
+  subtitle: 'Du Hunan à Bordeaux, le goût sans détour.',
+  text: [
+    'Derrière la devanture bleue du 43 Quai Richelieu, Jing et Chen perpétuent la cuisine vive et généreuse de leur province natale : le Hunan.',
+    house.text,
+  ],
+  portrait: { subject: 'Jing & Chen', alt: '' } as Photo,
 }
 
 /** La journée en photos, en quinconce (légendes courtes, horaires réels). */
@@ -106,9 +123,9 @@ export const nav: NavContent = {
   // TODO(client) : deux libellés provisoires, absents du copywriting (lus par les lecteurs d'écran, jamais affichés)
   openLabel: 'Ouvrir la navigation',
   closeLabel: 'Fermer la navigation',
-  // « À propos » s'ajoutera ici (/a-propos/) quand la page existera
   overlayLinks: [
     { label: 'La maison', href: '#maison' },
+    { label: about.label, href: about.href },
     { label: 'La carte', href: '/carte/' },
     { label: 'Horaires & accès', href: '#acces' },
     { label: 'Réserver', href: '#reserver' },
@@ -409,6 +426,21 @@ export const reviews: ReviewsContent = {
   ],
   placeholderNote: 'Exemple — à remplacer par un vrai avis',
   cta: { label: 'Lire les avis sur Google', href: contact.mapsHref },
+}
+
+/** Seconde section de la page « À propos » (la « philosophie » de Fleur) : titre, trois sous-blocs, photo. */
+export const aboutKitchen = {
+  title: hero.headline,
+  blocks: [
+    {
+      name: 'Piment franc',
+      text: "Ici, le piment n'est pas là pour masquer, mais pour réveiller. Frais, séché ou fermenté, il dialogue avec l'ail, le gingembre et les bouillons longuement mijotés.",
+    },
+    { name: 'Riz blanc', text: secretMenu.reflex.text },
+    { name: 'Plats à partager', text: 'Une table de cœur, où chaque plat arrive fumant au centre, prêt à être partagé.' },
+  ],
+  // même photo d'illustration que « 19 h · Le piment » (marquée), jusqu'au shooting
+  photo: day[2].photo,
 }
 
 /** « La carte » : trois offres en quinconce sur fond gris (grammaire « The Experience » de la référence). */

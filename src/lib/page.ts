@@ -1,5 +1,5 @@
-/** Les pages du site : l'accueil (index.html) et la carte (carte/index.html). */
-export type Page = 'home' | 'carte'
+/** Les pages du site : l'accueil (index.html) et la carte (carte/index.html), « À propos » (a-propos/index.html). */
+export type Page = 'home' | 'carte' | 'a-propos'
 
 /** Ancre d'une section de l'accueil, préfixée quand on la vise depuis une autre page. */
 export const sectionHref = (page: Page, hash: string) => (page === 'home' ? hash : `/${hash}`)

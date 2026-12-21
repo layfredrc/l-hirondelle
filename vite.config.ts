@@ -30,6 +30,6 @@ function cnFontSubset(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), cnFontSubset()],
-  // deux pages : l'accueil et la carte (/carte/)
-  build: { rollupOptions: { input: ['index.html', 'carte/index.html'] } },
+  // trois pages : l'accueil, la carte (/carte/) et « À propos » (/a-propos/)
+  build: { rollupOptions: { input: ['index.html', 'carte/index.html', 'a-propos/index.html'] } },
 })
