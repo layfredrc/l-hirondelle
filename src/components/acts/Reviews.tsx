@@ -1,12 +1,15 @@
 import { useRef } from 'react'
-import { reviews } from '../../data/content'
+import { reviews, reviewsVisual, roomPhoto } from '../../data/content'
+import { PhotoFrame } from '../PhotoFrame'
 import { floatIn, useMotion } from '../../lib/motion'
 
 const showGoogle = import.meta.env.DEV || !reviews.placeholderNote
 
 /**
  * « Ils en parlent » sur le gris : titre à gauche, les avis Google en colonnes
- * (la mention presse/influenceur est épinglée au-dessus de « La journée », cf. Day). Tant que reviews.placeholderNote existe, ces avis sont marqués « Exemple » et ne s'affichent qu'en dev.
+ * (la mention presse/influenceur est épinglée au-dessus de « La journée », cf. Day). Tant que reviews.placeholderNote existe, ces avis sont marqués « Exemple » et ne s'affichent qu'en dev :
+ * en production restent le visuel, le titre et le lien vers les avis Google.
+ * En tête, le visuel pleine largeur de Fleur (1440 × 594, 390 × 231) : la salle quand elle existe, sinon les montagnes à l'encre.
  */
 export function Reviews() {
   const ref = useRef<HTMLElement>(null)
@@ -14,7 +17,10 @@ export function Reviews() {
   useMotion(ref, (root) => floatIn(root.querySelectorAll('figure'), root, { duration: 1.2, delay: 0.4 }))
   return (
     <section ref={ref} id="avis" aria-labelledby="avis-title" className="relative bg-mist text-ink">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:gap-10 md:px-10 md:py-16">
+      <div className="aspect-[390/231] w-full overflow-hidden md:aspect-[1440/594]">
+        {roomPhoto.src ? <PhotoFrame photo={roomPhoto} /> : <img src={reviewsVisual.src} alt={reviewsVisual.alt} loading="lazy" decoding="async" className="block size-full object-cover object-[22%_100%] md:object-bottom" />}
+      </div>
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:gap-10 md:px-6 md:pt-11 md:pb-16">
         <div>
           <h2 id="avis-title" className="text-xl uppercase">
             {reviews.title}

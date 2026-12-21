@@ -62,8 +62,8 @@ src/
 │       ├── Act1HeroCanvas.tsx  # Intro auto-play (vol) puis devanture + bandeau bleu (nom, 3 lignes, action, ouvert/fermé)
 │       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait
 │       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
-│       ├── Offers.tsx          # « Ce qu'on sert » : La carte / La Carte Secrète / Formules, sur gris
-│       ├── Reviews.tsx         # « Ils en parlent » : avis Google (exemples marqués : affichés en dev seulement)
+│       ├── Offers.tsx          # « Ce qu'on sert » sur gris : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
+│       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), avis Google (exemples marqués : dev seulement)
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
@@ -71,7 +71,7 @@ src/
 └── App.tsx
 ```
 
-- Ordre de la page : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → (photo de salle, quand elle existe) → Ils en parlent → Carte Secrète → Réserver → Footer.
+- Ordre de la page : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → Ils en parlent (visuel pleine largeur en tête) → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 
 ---
@@ -97,7 +97,7 @@ src/
 
 ### C. Mouvement des sections (`src/lib/motion.ts`)
 - Effets repris de Fleur (`docs/fleur-audit.md` §7) via `useMotion(ref, setup)` : `gsap.matchMedia` limité à la section, rien n'est créé sous `prefers-reduced-motion`, `revert()` au démontage.
-- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade, piment qui tourne au défilement. Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
+- Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran. La carte : volet sur le titre, offres en cascade ; piments n° 1 et 3 qui tournent de 36° (cover 0–35 % et 15–50 %), les autres en fondu (cover 22–32 %), mesurés sur leur conteneur (un `<svg>` n'a pas d'`offsetHeight`) ; la rotation de base est sur le conteneur (GSAP absorbe un `rotate` CSS posé sur l'élément animé). Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
 - **État verrouillé (par défaut) :** sur le papier, centré : petit sceau `sceau-secret.png`, titre en capitales, une phrase, bouton bordé « Ouvrir la carte → ».

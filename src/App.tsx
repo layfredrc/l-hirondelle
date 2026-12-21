@@ -6,8 +6,6 @@ import { House } from './components/acts/House'
 import { Day, PressQuote } from './components/acts/Day'
 import { Offers } from './components/acts/Offers'
 import { Reviews } from './components/acts/Reviews'
-import { PhotoFrame } from './components/PhotoFrame'
-import { reviews, roomPhoto } from './data/content'
 import { Act4SecretMenu } from './components/acts/Act4SecretMenu'
 import { Act5Footer } from './components/acts/Act5Footer'
 import { Reserve } from './components/acts/Reserve'
@@ -33,14 +31,7 @@ function App() {
           <PressQuote />
           <Day />
           <Offers onOpenMenu={openMenu} />
-          {/* grande photo de salle : seulement quand la vraie photo existe (jamais un lieu d'emprunt) */}
-          {roomPhoto.src && (
-            <div className="relative aspect-[21/9] max-h-[80svh] w-full">
-              <PhotoFrame photo={roomPhoto} />
-            </div>
-          )}
-          {/* avis d'exemple : visibles en dev seulement, jamais publiés comme vrais */}
-          {(import.meta.env.DEV || !reviews.placeholderNote) && <Reviews />}
+          <Reviews />
           <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
           <Reserve />
         </div>
