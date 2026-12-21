@@ -9,6 +9,8 @@ export type HeroContent = {
   facts: string[]
   /** Bouton discret pour écourter l'intro animée. */
   skipLabel: string
+  /** Bouton de la boucle vidéo du hero (libellés accessibles). */
+  video: { pause: string; play: string }
   /** Nom chinois peint sur la devanture, calligraphié à la verticale à droite du hero. */
   cnName: { text: string; pinyin: string; fr: string }
 }
@@ -19,6 +21,7 @@ export const hero: HeroContent = {
   subtitle: 'Face à la Garonne, piment compris.',
   facts: ['43 Quai Richelieu, Bordeaux', 'Menu dès 20,90 €', 'Options végé'],
   skipLabel: 'Passer l’intro',
+  video: { pause: 'Mettre la vidéo en pause', play: 'Lire la vidéo' },
   cnName: { text: '湘辣诱惑', pinyin: 'Xiāng Là Yòu Huò', fr: 'Tentation épicée du Hunan' },
 }
 

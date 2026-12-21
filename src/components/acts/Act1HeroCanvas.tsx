@@ -16,10 +16,12 @@ const REVEAL_AT = 0.7
 const fitEase = gsap.parseEase('power2.inOut')
 
 /**
- * Acte 1 — intro auto-play puis hero fixe d'un écran (100svh).
+ * Acte 1 — intro auto-play puis hero d'un écran (100svh).
  * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~3 s, bouton « Passer l'intro ») ; le premier
- * geste (molette, toucher, touche) atterrit aussitôt. La dernière image devient le visuel du hero.
- * Une fois par session ; en mouvement réduit ou sur un lien profond (#ancre), on arrive directement sur la devanture.
+ * geste (molette, toucher, touche) atterrit aussitôt. Ensuite le vol tourne en boucle (×1), comme la vidéo de fond
+ * de la référence, avec un bouton pause/lecture (au survol, au clavier, toujours visible au doigt).
+ * Intro une fois par session ; sur un lien profond (#ancre) ou au retour, la boucle démarre directement.
+ * Mouvement réduit : ni intro ni boucle, la devanture fixe (hero.webp).
  * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
  */
 export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; onOpenMenu: () => void }) {
@@ -27,7 +29,11 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const skipRef = useRef<() => void>(() => {})
+  // pause choisie par le visiteur : la boucle ne repart pas toute seule (retour à l'écran)
+  const userPausedRef = useRef(false)
   const [introRunning, setIntroRunning] = useState(playIntro)
+  const [looping, setLooping] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [status] = useState(() => openStatus(invitation.hours))
 
   useEffect(() => {
@@ -40,6 +46,7 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
     const state = { fit: playIntro ? 0 : 1 }
     let source: HTMLVideoElement | HTMLImageElement | null = null
     let cancelled = false
+    let loopOn = false
 
     const render = () => {
       if (!source) return
@@ -129,20 +136,79 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
     still
       .decode()
       .then(() => {
-        if (cancelled || !landed) return
+        if (cancelled || !landed || loopOn) return
         source = still
         render()
       })
       .catch(() => {})
 
-    // Pas d'intro (mouvement réduit, lien profond) : seule la devanture est chargée, le hero est en place
     const video = videoRef.current
-    if (!playIntro || !video) {
-      return () => {
-        cancelled = true
-        observer.disconnect()
-        ctx.revert()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Boucle : redessinée seulement quand l'image de la vidéo change (48 i/s, détourage coûteux)
+    let lastTime = -1
+    const loopTick = () => {
+      if (!video || video.currentTime === lastTime) return
+      lastTime = video.currentTime
+      render()
+    }
+    // hors écran, la boucle s'arrête (batterie) ; elle reprend au retour, sauf pause du visiteur
+    let inView = true
+    const resume = () => {
+      if (!video || !loopOn) return
+      if (inView && !userPausedRef.current) video.play().catch(() => {})
+      else video.pause()
+    }
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      resume()
+    })
+    io.observe(section)
+
+    const startLoop = () => {
+      if (!video || reduced || cancelled || loopOn) return
+      loopOn = true
+      video.loop = true
+      video.playbackRate = video.defaultPlaybackRate = 1
+      gsap.ticker.add(loopTick)
+      setLooping(true)
+      if (!inView || userPausedRef.current) return
+      video
+        .play()
+        .then(() => {
+          if (!cancelled) source = video
+        })
+        .catch(() => {
+          // démontage (StrictMode) : ce rejet ne doit pas masquer le bouton du montage suivant
+          if (cancelled) return
+          // lecture auto refusée (économie d'énergie iOS…) : la devanture fixe reste, sans bouton
+          loopOn = false
+          gsap.ticker.remove(loopTick)
+          setLooping(false)
+        })
+    }
+
+    const teardown = () => {
+      cancelled = true
+      gsap.ticker.remove(loopTick)
+      io.disconnect()
+      if (video) {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
       }
+      observer.disconnect()
+      ctx.revert()
+    }
+
+    // Pas d'intro : la devanture fixe d'abord, puis la boucle dès que la vidéo joue (sauf mouvement réduit)
+    if (!playIntro || !video) {
+      if (video && !reduced) {
+        video.muted = true
+        video.src = VIDEO_URL
+        startLoop()
+      }
+      return teardown
     }
 
     // l'intro part toujours du haut : pas de restauration de la position au rechargement
@@ -188,6 +254,7 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
       reveal(0.5)
       unlockScroll()
       setIntroRunning(false)
+      startLoop()
     }
     skipRef.current = land
     const timer = window.setTimeout(land, READY_TIMEOUT_MS)
@@ -217,21 +284,25 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
       .catch(land) // lecture auto refusée (économie d'énergie iOS…) : on atterrit
 
     return () => {
-      cancelled = true
       window.clearTimeout(timer)
       gestures.forEach((g) => window.removeEventListener(g, land))
       gsap.ticker.remove(tick)
       video.removeEventListener('loadeddata', onFirstFrame)
       video.removeEventListener('ended', land)
-      video.pause()
-      video.removeAttribute('src')
-      video.load()
-      observer.disconnect()
-      ctx.revert()
+      teardown()
       skipRef.current = () => {}
       if (!landed) unlockScroll() // démontage en plein vol (StrictMode) : ne jamais laisser la page figée
     }
   }, [playIntro])
+
+  const togglePlayback = () => {
+    const video = videoRef.current
+    if (!video) return
+    userPausedRef.current = !video.paused
+    if (video.paused) video.play().catch(() => {})
+    else video.pause()
+    setPaused(userPausedRef.current)
+  }
 
   // masqué jusqu'à la révélation quand l'intro joue ; GSAP l'affiche (autoAlpha) à REVEAL_AT du vol
   const hidden = playIntro ? 'invisible opacity-0' : ''
@@ -239,13 +310,27 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   return (
     <section ref={sectionRef} id="accueil" className="relative flex h-svh flex-col" aria-labelledby="hero-title">
       {/* la devanture (fin du vol), au-dessus du bandeau : sous le header fixe */}
-      <div className="relative min-h-0 flex-1 pt-14 md:pt-16">
+      <div className="group/hero relative min-h-0 flex-1 pt-14 md:pt-16">
         <div className="relative size-full">
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
         </div>
         <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
         {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
         <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
+
+        {/* pause/lecture de la boucle (référence : contrôle de la vidéo de fond) ; au doigt, pas de survol : toujours visible */}
+        {looping && (
+          <button
+            type="button"
+            onClick={togglePlayback}
+            aria-label={paused ? hero.video.play : hero.video.pause}
+            className="absolute bottom-2 left-4 z-10 inline-flex size-11 cursor-pointer items-center justify-center text-cobalt opacity-0 transition-opacity duration-300 group-hover/hero:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:left-8 [@media(hover:none)]:opacity-100"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="currentColor">
+              {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zm5 0h3v11H9z" />}
+            </svg>
+          </button>
+        )}
 
         {/* 湘辣诱惑 : le nom peint sur la devanture, en colonne à droite */}
         <div data-reveal className={`absolute top-24 right-10 max-md:hidden ${hidden}`}>
