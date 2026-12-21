@@ -13,13 +13,15 @@ const READY_TIMEOUT_MS = 3000
 const PLAYBACK_RATE = 1.6
 /** Part du vol à laquelle le hero (titre, repère, CTA) et la navigation apparaissent. */
 const REVEAL_AT = 0.7
+/** Temps posé sur la devanture entre deux vols (boucle du hero). */
+const REPLAY_AFTER_S = 15
 const fitEase = gsap.parseEase('power2.inOut')
 
 /**
  * Acte 1 — intro auto-play puis hero d'un écran (100svh).
  * L'hirondelle vole des monts du Hunan jusqu'à la devanture (~3 s, bouton « Passer l'intro ») ; le premier
- * geste (molette, toucher, touche) atterrit aussitôt. Ensuite le vol tourne en boucle (×1), comme la vidéo de fond
- * de la référence, avec un bouton pause/lecture (au survol, au clavier, toujours visible au doigt).
+ * geste (molette, toucher, touche) atterrit aussitôt. Ensuite, comme la vidéo de fond de la référence, le vol revient
+ * en boucle : 15 s sur la devanture, fondu, nouveau vol (×1). Bouton pause/lecture (survol, clavier, toujours au doigt).
  * Intro une fois par session ; sur un lien profond (#ancre) ou au retour, la boucle démarre directement.
  * Mouvement réduit : ni intro ni boucle, la devanture fixe (hero.webp).
  * La vidéo est dessinée dans le canvas (cadrage, bords fondus) ; tout se cale sur son currentTime.
@@ -31,6 +33,8 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   const skipRef = useRef<() => void>(() => {})
   // pause choisie par le visiteur : la boucle ne repart pas toute seule (retour à l'écran)
   const userPausedRef = useRef(false)
+  // applique la pause/lecture du visiteur à la boucle (vol ou attente), branché par l'effet
+  const controlsRef = useRef<() => void>(() => {})
   const [introRunning, setIntroRunning] = useState(playIntro)
   const [looping, setLooping] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -136,7 +140,8 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
     still
       .decode()
       .then(() => {
-        if (cancelled || !landed || loopOn) return
+        // la vidéo déjà à l'écran (boucle en vol) garde la main
+        if (cancelled || !landed || source === videoRef.current) return
         source = still
         render()
       })
@@ -145,18 +150,62 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
     const video = videoRef.current
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    // Boucle : redessinée seulement quand l'image de la vidéo change (48 i/s, détourage coûteux)
+    // Boucle : vol (×1) → 15 s posé sur la devanture → fondu par le papier → le vol repart.
+    // Redessinée seulement quand l'image de la vidéo change (48 i/s, détourage coûteux).
     let lastTime = -1
     const loopTick = () => {
       if (!video || video.currentTime === lastTime) return
       lastTime = video.currentTime
       render()
     }
-    // hors écran, la boucle s'arrête (batterie) ; elle reprend au retour, sauf pause du visiteur
     let inView = true
+    let hold: gsap.core.Tween | null = null
+    const fade = (opacity: number, duration: number, onComplete?: () => void) =>
+      ctx.add(() => gsap.to(canvas, { opacity, duration, ease: 'power1.inOut', onComplete }))
+
+    const replay = () => {
+      if (!video || cancelled) return
+      hold?.kill()
+      hold = null
+      fade(0, 0.6, () => {
+        video.currentTime = 0
+        video
+          .play()
+          .then(() => {
+            if (cancelled) return
+            source = video
+            fade(1, 0.8)
+          })
+          .catch(() => {
+            // démontage (StrictMode) : ce rejet ne doit pas toucher au montage suivant
+            if (cancelled) return
+            // lecture auto refusée (économie d'énergie iOS…) : la devanture fixe revient, sans bouton
+            loopOn = false
+            gsap.ticker.remove(loopTick)
+            if (still.complete && still.naturalWidth) source = still
+            render()
+            fade(1, 0.4)
+            setLooping(false)
+          })
+      })
+    }
+    // la devanture reste à l'écran, le prochain vol part dans REPLAY_AFTER_S
+    const scheduleReplay = () => {
+      if (!loopOn || cancelled) return
+      hold?.kill()
+      ctx.add(() => {
+        hold = gsap.delayedCall(REPLAY_AFTER_S, replay)
+      })
+      if (!inView || userPausedRef.current) hold?.pause()
+    }
+    // hors écran ou pause du visiteur : vol et attente suspendus ; ils reprennent au retour
     const resume = () => {
       if (!video || !loopOn) return
-      if (inView && !userPausedRef.current) video.play().catch(() => {})
+      const go = inView && !userPausedRef.current
+      if (hold) {
+        if (go) hold.resume()
+        else hold.pause()
+      } else if (go) video.play().catch(() => {})
       else video.pause()
     }
     const io = new IntersectionObserver(([entry]) => {
@@ -164,35 +213,30 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
       resume()
     })
     io.observe(section)
+    // « Lire » pendant l'attente : le vol repart tout de suite
+    controlsRef.current = () => {
+      if (!userPausedRef.current && hold && inView) replay()
+      else resume()
+    }
 
     const startLoop = () => {
       if (!video || reduced || cancelled || loopOn) return
       loopOn = true
-      video.loop = true
+      video.loop = false
       video.playbackRate = video.defaultPlaybackRate = 1
+      video.addEventListener('ended', scheduleReplay)
       gsap.ticker.add(loopTick)
       setLooping(true)
-      if (!inView || userPausedRef.current) return
-      video
-        .play()
-        .then(() => {
-          if (!cancelled) source = video
-        })
-        .catch(() => {
-          // démontage (StrictMode) : ce rejet ne doit pas masquer le bouton du montage suivant
-          if (cancelled) return
-          // lecture auto refusée (économie d'énergie iOS…) : la devanture fixe reste, sans bouton
-          loopOn = false
-          gsap.ticker.remove(loopTick)
-          setLooping(false)
-        })
+      scheduleReplay()
     }
 
     const teardown = () => {
       cancelled = true
       gsap.ticker.remove(loopTick)
       io.disconnect()
+      controlsRef.current = () => {}
       if (video) {
+        video.removeEventListener('ended', scheduleReplay)
         video.pause()
         video.removeAttribute('src')
         video.load()
@@ -201,10 +245,11 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
       ctx.revert()
     }
 
-    // Pas d'intro : la devanture fixe d'abord, puis la boucle dès que la vidéo joue (sauf mouvement réduit)
+    // Pas d'intro : la devanture fixe, puis le premier vol dans REPLAY_AFTER_S (sauf mouvement réduit)
     if (!playIntro || !video) {
       if (video && !reduced) {
         video.muted = true
+        video.preload = 'auto'
         video.src = VIDEO_URL
         startLoop()
       }
@@ -296,12 +341,9 @@ export function Act1HeroCanvas({ playIntro, onOpenMenu }: { playIntro: boolean; 
   }, [playIntro])
 
   const togglePlayback = () => {
-    const video = videoRef.current
-    if (!video) return
-    userPausedRef.current = !video.paused
-    if (video.paused) video.play().catch(() => {})
-    else video.pause()
+    userPausedRef.current = !userPausedRef.current
     setPaused(userPausedRef.current)
+    controlsRef.current()
   }
 
   // masqué jusqu'à la révélation quand l'intro joue ; GSAP l'affiche (autoAlpha) à REVEAL_AT du vol
