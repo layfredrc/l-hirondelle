@@ -36,7 +36,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 - Titres et libellés en **capitales**, texte court et factuel (ton carte de bistro, pas de récit). Liens d'action en capitales suivis d'une flèche `→`.
 - **Dessins au trait** (`src/components/Doodles.tsx`) : un seul tracé, une seule épaisseur, `currentColor` (blanc sur le bleu, encre sur le papier).
 - **Photos** (`src/components/PhotoFrame.tsx`) : `object-cover`, cadrées serré, en quinconce avec une légende courte. Sans `src`, un emplacement marqué « Photo à venir · sujet » (jamais une photo d'un autre lieu présentée comme la nôtre).
-- Les photos de `public/photos/` sont **provisoires** (Licence Unsplash, provenance dans `content.ts`) ; à remplacer par le shooting.
+- Les photos de `public/photos/` sont **provisoires** (Licence Unsplash, provenance dans `content.ts`) ; à remplacer par le shooting. Sauf `terrasse-soir.webp` et `porte-soir.webp` (la même, recadrée sur la porte), la devanture, fournie par le client.
 
 ### Typographie (celle du template Fleur, sauf le chinois)
 - **Titres** (`h1`–`h3`, `font-display`) : `Helvetica Neue` Light (300), en capitales ; `Inter` Light (`public/fonts/InterVariable.woff2`) en repli hors Apple. La règle de base est dans `index.css` : pas de `font-medium` sur un titre.
@@ -78,7 +78,7 @@ src/
 ```
 
 - **Trois pages** (Vite multi-entrées, `build.rollupOptions.input`, aucun routeur) : `/`, `/carte/` et `/a-propos/`, chacune avec son `<head>`. Nav, footer et `SmoothScroll` (une instance de Lenis par page) sont partagés. Lien vers la carte : toujours `nav.menuHref` (`/carte/`, avec la barre finale) ; ancre de l'accueil dans un composant partagé : `sectionHref(page, '#…')`.
-- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photo `sticky top-0 h-svh` à gauche, carte à droite sur `mist` ; mobile sans photo, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
+- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photos collées à gauche (`section.photo` de `fullMenu` : chacune glisse sur la précédente, CSS seul, sous le header), carte à droite sur `mist` ; mobile : photo pleine largeur au-dessus du titre de sa section, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
 - Ordre de l'accueil : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → Ils en parlent (visuel pleine largeur en tête) → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 

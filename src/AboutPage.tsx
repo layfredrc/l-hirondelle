@@ -32,7 +32,7 @@ export function AboutPage() {
 
           <div className={`${cellClass} mt-[30px] md:mt-0`}>
             <div className="aspect-[340/400] md:aspect-[450/626] md:w-[95.3%]">
-              <PhotoFrame photo={about.portrait} />
+              <PhotoFrame photo={about.photo} />
             </div>
           </div>
 
