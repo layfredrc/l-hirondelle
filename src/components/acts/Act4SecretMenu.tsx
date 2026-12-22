@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { secretMenu, type SecretDish } from '../../data/content'
+import { secretMenu, ui, type SecretDish } from '../../data/content'
+import { locale } from '../../lib/locale'
 import { SpiceGauge } from '../SpiceGauge'
 import { ShowDishModal } from '../ShowDishModal'
 
@@ -153,7 +154,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                 <button
                   type="button"
                   onClick={() => setShown(dish)}
-                  aria-label={`${secretMenu.show.aria} ${dish.name}`}
+                  aria-label={`${secretMenu.show.aria} ${locale === 'zh' ? dish.cn : dish.name}`}
                   className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
                 />
                 <p
@@ -168,9 +169,10 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                     <span className="sr-only" lang="zh-Hans">
                       {dish.cn},{' '}
                     </span>
-                    {dish.name}
+                    {/* en chinois, le nom français reste : pour les amis français à table */}
+                    <span lang="fr">{dish.name}</span>
                   </h3>
-                  <p className="mt-2 text-lg text-paper/75">{dish.pinyin}</p>
+                  {locale === 'fr' && <p className="mt-2 text-lg text-paper/75">{dish.pinyin}</p>}
                   <p aria-hidden="true" className="mt-4 inline-flex items-center gap-2 text-base uppercase tracking-[0.06em] text-paper/75 transition-colors duration-300 group-hover:text-paper">
                     {secretMenu.show.hint}
                     <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
@@ -185,7 +187,7 @@ export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
                     <figcaption className="text-base uppercase tracking-[0.06em] text-paper/75">
                       {secretMenu.wordLabel}
                     </figcaption>
-                    <blockquote className="mt-2 leading-relaxed text-paper/90">« {dish.word} »</blockquote>
+                    <blockquote className="mt-2 leading-relaxed text-paper/90">{ui.quotes[0]}{dish.word}{ui.quotes[1]}</blockquote>
                   </figure>
                 </div>
               </li>

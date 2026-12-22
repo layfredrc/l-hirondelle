@@ -7,6 +7,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 > **Sources de vérité obligatoires :**
 > - Textes définitifs (zéro *Lorem Ipsum*) : `docs/copywriting_complet_l_hirondelle.md`
+> - Textes chinois : `src/data/content.zh.ts`, à relire par Jing & Chen dans `docs/traduction-zh.md` (généré)
 
 ---
 
@@ -41,6 +42,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 ### Typographie (celle du template Fleur, sauf le chinois)
 - **Titres** (`h1`–`h3`, `font-display`) : `Helvetica Neue` Light (300), en capitales ; `Inter` Light (`public/fonts/InterVariable.woff2`) en repli hors Apple. La règle de base est dans `index.css` : pas de `font-medium` sur un titre.
 - **Tout le reste** (`font-sans`) : `Courier Prime` (`public/fonts/CourierPrime-*.ttf`), texte, nav, liens, boutons.
+- **Pages chinoises (`/zh/`) :** mêmes rôles, mêmes tailles. Le latin et les chiffres gardent Helvetica / Courier ; le chinois passe en `PingFang SC` Light (Apple) ou `Noto Sans SC` Light pour les titres, et en `Zhuque Fangsong` (la machine à écrire chinoise, réduite aux caractères du site au build) pour le reste. Le pinceau reste réservé à l'enseigne, aux noms de plats et au lien « 中文 ». Interligne du texte 1,75.
 - **Chinois :** `Ma Shan Zheng` (`font-cn`, `font-brush`), réduite aux caractères du site via `__CN_FONT_TEXT__` (`vite.config.ts`), `Noto Serif SC` en repli. Une seule graisse. Toujours avec sa classe, qui l'emporte sur la règle des titres.
 
 ### Assets
@@ -56,6 +58,7 @@ src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
 │   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte → (/carte/), Réserver → (tel:, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : gris de la page, ancres vers /#section, barre d'action réduite à Réserver
+│   ├── LanguageSwitch.tsx      # La même page dans l'autre langue : « 中文 » au pinceau / « Français » (« FR » sur mobile), à côté du burger et au bas du menu burger ; garde la section en cours
 │   ├── NavOverlay.tsx          # Menu burger plein écran (Fleur) : <dialog> sur gris, liens géants centrés (nav.overlayLinks), section courante en cobalt, croix qui pivote au survol
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »
@@ -70,13 +73,17 @@ src/
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
-├── lib/page.ts                 # Type Page + sectionHref (#section sur l'accueil, /#section ailleurs)
-├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
+├── lib/locale.ts               # Langue de la page, lue sur <html lang>
+├── lib/page.ts                 # Type Page + pageHref (/carte/ ou /zh/carte/) + sectionHref (#section sur l'accueil, /#section ailleurs)
+├── data/content.ts             # Point d'entrée des composants : le contenu dans la langue de la page
+├── data/content.fr.ts          # Tous les textes français et tous les faits (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
+├── data/content.zh.ts          # Les mots en chinois ; prix, horaires, piment, liens et photos viennent de content.fr.ts
 ├── App.tsx                     # Accueil (index.html → main.tsx)
 ├── CartePage.tsx               # La carte, /carte/ (carte/index.html → carte-main.tsx)
 └── AboutPage.tsx               # « À propos », /a-propos/ (a-propos/index.html → a-propos.tsx) : page About de Fleur, grille 450/495/495 sur gris, portrait + texte, puis 3 sous-blocs + photo ; Chili et RiceBowl qui respirent (±25 px)
 ```
 
+- **Deux langues :** chaque page existe en chinois sous `/zh/` (`zh/index.html`, `zh/carte/`, `zh/a-propos/` : même script, `lang="zh-Hans"`, `<head>` traduit). Tout texte ajouté à `content.fr.ts` se traduit dans `content.zh.ts` (un bloc manquant ne compile pas), puis `node --experimental-strip-types scripts/export-traduction.ts` met à jour le document de relecture et liste les oublis. Aucun texte en dur dans un composant : mentions d'interface dans `ui`. Pas de redirection automatique selon la langue du navigateur.
 - **Trois pages** (Vite multi-entrées, `build.rollupOptions.input`, aucun routeur) : `/`, `/carte/` et `/a-propos/`, chacune avec son `<head>`. Nav, footer et `SmoothScroll` (une instance de Lenis par page) sont partagés. Lien vers la carte : toujours `nav.menuHref` (`/carte/`, avec la barre finale) ; ancre de l'accueil dans un composant partagé : `sectionHref(page, '#…')`.
 - **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photos collées à gauche (`section.photo` de `fullMenu` : chacune glisse sur la précédente, CSS seul, sous le header), carte à droite sur `mist` ; mobile : photo pleine largeur au-dessus du titre de sa section, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
 - Ordre de l'accueil : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → Ils en parlent (visuel pleine largeur en tête) → Carte Secrète → Réserver → Footer.
@@ -120,5 +127,5 @@ src/
 ## 5. Protocole de Travail pour Claude
 
 1. **Développement incrémental :** Construire le site **acte par acte** (Acte 1 → validation → Acte 2, etc.). Ne pas tout générer d'un seul bloc.
-2. **Zéro texte inventé :** tous les textes viennent de `src/data/content.ts` ; les faits (adresse, prix, horaires, plats, Jing & Chen) ne s'inventent pas. Aucun faux avis ni photo d'un autre lieu publiés comme vrais.
+2. **Zéro texte inventé :** tous les textes viennent de `src/data/content.fr.ts` et `content.zh.ts` ; les faits (adresse, prix, horaires, plats, Jing & Chen) ne s'inventent pas. Aucun faux avis ni photo d'un autre lieu publiés comme vrais.
 3. **Code propre :** Composants fonctionnels TypeScript strictement typés, pas de `any`, pas de styles inline inutiles si faisable en classes Tailwind.

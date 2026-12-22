@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, hero, nav, primaryAction } from '../data/content'
-import type { Page } from '../lib/page'
+import { about, hero, nav, primaryAction, ui } from '../data/content'
+import { type Page, pageHref } from '../lib/page'
+import { LanguageSwitch } from './LanguageSwitch'
 import { NavOverlay } from './NavOverlay'
 
 const linkClass =
@@ -39,7 +40,7 @@ function currentSection(): string | null {
 
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
- * à gauche, nom au centre, La carte (page /carte/) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
+ * et langue (中文 / Français) à gauche, nom au centre, La carte (page /carte/) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
  * Sur la Carte Secrète ouverte, il bascule en bleu nuit / texte papier.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
  * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
@@ -94,21 +95,25 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,color] duration-700 motion-reduce:transition-none ${tone}`}
       >
         <nav aria-label={nav.navigationLabel} className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:h-16 md:px-10">
-          <button
-            type="button"
-            onClick={openNav}
-            aria-label={nav.openLabel}
-            aria-haspopup="dialog"
-            aria-expanded={navOpen}
-            className={`col-start-3 row-start-1 -mr-0.5 grid size-11 cursor-pointer place-items-center justify-self-end focus-visible:outline-2 focus-visible:outline-current md:col-start-1 md:mr-0 md:-ml-1.5 md:justify-self-start ${onNight ? '' : 'duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors'}`}
-          >
-            {/* trois traits à la main, comme les dessins du site */}
-            <svg viewBox="0 0 32 32" className="size-6 md:size-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-              <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
-            </svg>
-          </button>
+          {/* burger et langue : à gauche sur desktop, à droite sur mobile (le burger reste au bord dans les deux cas) */}
+          <div className="col-start-3 row-start-1 flex items-center justify-self-end max-md:flex-row-reverse md:col-start-1 md:gap-3 md:justify-self-start">
+            <button
+              type="button"
+              onClick={openNav}
+              aria-label={nav.openLabel}
+              aria-haspopup="dialog"
+              aria-expanded={navOpen}
+              className={`-mr-0.5 grid size-11 cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-current md:mr-0 md:-ml-1.5 ${onNight ? '' : 'duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors'}`}
+            >
+              {/* trois traits à la main, comme les dessins du site */}
+              <svg viewBox="0 0 32 32" className="size-6 md:size-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+                <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
+              </svg>
+            </button>
+            <LanguageSwitch page={page} short className={onNight ? '' : 'duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors'} />
+          </div>
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
-          <a href={onHome ? '#' : '/'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
+          <a href={onHome ? '#' : pageHref('home')} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
           <div className="col-start-3 row-start-1 flex items-center justify-self-end max-md:hidden">
@@ -122,9 +127,9 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
               {...(primaryAction.external ? externalProps : {})}
               className={linkClass}
             >
-              {primaryAction.external ? 'Venir' : primaryAction.label}
+              {primaryAction.external ? ui.visitShort : primaryAction.label}
               <span aria-hidden="true" className="ml-2">→</span>
-              {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+              {primaryAction.external && <span className="sr-only"> {ui.directionsNewTab}</span>}
               <Underline />
             </a>
           </div>
@@ -132,7 +137,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
       </header>
 
       <nav
-        aria-label="Actions rapides"
+        aria-label={ui.quickActions}
         className={`fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] transition-[translate,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
           showBar ? 'visible translate-y-0' : 'invisible translate-y-full'
         }`}
@@ -148,7 +153,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
           className="inline-flex h-14 items-center justify-center gap-2 bg-cobalt text-base uppercase tracking-[0.08em] text-paper"
         >
           {primaryAction.label}
-          {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+          {primaryAction.external && <span className="sr-only"> {ui.directionsNewTab}</span>}
         </a>
       </nav>
 

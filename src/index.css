@@ -70,3 +70,23 @@
     color: var(--color-paper);
   }
 }
+
+/*
+ * Pages chinoises (/zh/) : mêmes rôles, mêmes tailles. Le latin et les chiffres gardent Helvetica / Courier ; le chinois
+ * prend le relais caractère par caractère : un sans fin pour les titres, le fangsong (la machine à écrire chinoise) pour le texte.
+ */
+html:lang(zh) {
+  --font-display: 'Helvetica Neue', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Courier Prime', 'Zhuque Fangsong', 'Noto Serif SC', 'Songti SC', serif;
+  /* le fangsong n'a qu'une graisse : pas de faux gras */
+  font-synthesis-weight: none;
+  line-break: strict;
+}
+
+/* les caractères chinois remplissent leur carré : plus d'air entre les lignes de texte (les titres et le pinceau ne bougent pas) */
+html:lang(zh) main p:not([class*='font-']) {
+  line-height: 1.75;
+}
+html:lang(zh) main p.leading-snug {
+  line-height: 1.5;
+}

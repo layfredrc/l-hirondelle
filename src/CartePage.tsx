@@ -4,6 +4,7 @@ import { PhotoFrame } from './components/PhotoFrame'
 import { SmoothScroll } from './components/SmoothScroll'
 import { SpiceGauge } from './components/SpiceGauge'
 import { fullMenu, type MenuItem } from './data/content'
+import { locale } from './lib/locale'
 
 // sections encore vides (en attente de Jing & Chen) : masquées
 const sections = fullMenu.sections.filter((section) => section.items.length > 0)
@@ -15,14 +16,20 @@ function DishRow({ item }: { item: MenuItem }) {
     <li className="md:grid md:grid-cols-[1fr_auto] md:gap-x-4 md:py-4">
       <div>
         <h3 className="font-sans text-base leading-[1.4] uppercase">
-          {item.name}
+          {/* le nom de la langue lue d'abord : le français puis le chinois, ou l'inverse sur /zh/ (en plus grand) */}
+          {locale === 'fr' || !item.cn ? item.name : null}
           {item.cn && (
             <>
               {' '}
-              <span lang="zh-Hans" className="font-cn text-xl leading-[0] whitespace-nowrap text-cobalt">
+              <span lang="zh-Hans" className={`font-cn whitespace-nowrap text-cobalt ${locale === 'zh' ? 'mr-3 text-2xl leading-none' : 'text-xl leading-[0]'}`}>
                 {item.cn}
               </span>
             </>
+          )}
+          {locale === 'zh' && item.cn && (
+            <span lang="fr" className="text-sm text-ink-soft max-md:mt-1 max-md:block">
+              {item.name}
+            </span>
           )}
         </h3>
         {item.note && <p className="mt-3 leading-[1.4]">{item.note}</p>}

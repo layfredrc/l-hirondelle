@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { contact, invitation } from '../../data/content'
+import { contact, invitation, ui } from '../../data/content'
+import { invitation as frInvitation } from '../../data/content.fr'
+import { locale } from '../../lib/locale'
 import { openStatus } from '../../lib/openStatus'
 import { RiceBowl } from '../Doodles'
 
@@ -12,7 +14,7 @@ const linkClass = 'mt-1 inline-flex min-h-11 items-center gap-2 text-lg text-cob
  * Réservation par téléphone (docs/fleur-audit.md §10) : la rangée donne des faits, pas de faux champs de formulaire.
  */
 export function Reserve() {
-  const [status] = useState(() => openStatus(invitation.hours))
+  const [status] = useState(() => openStatus(frInvitation.hours, undefined, locale))
   const action = contact.phone
     ? { href: `tel:${contact.phone.tel}`, label: invitation.callCta, external: false }
     : { href: invitation.secondaryCta.href, label: invitation.secondaryCta.label, external: true }
@@ -46,7 +48,7 @@ export function Reserve() {
           <a href={invitation.secondaryCta.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
             {invitation.address.street}
             <span aria-hidden="true">↗</span>
-            <span className="sr-only"> ({invitation.secondaryCta.label}, nouvel onglet)</span>
+            <span className="sr-only"> ({invitation.secondaryCta.label}) {ui.newTab}</span>
           </a>
         </div>
         <a
@@ -56,7 +58,7 @@ export function Reserve() {
         >
           {action.label}
           <span aria-hidden="true">→</span>
-          {action.external && <span className="sr-only"> (nouvel onglet)</span>}
+          {action.external && <span className="sr-only"> {ui.newTab}</span>}
         </a>
       </div>
     </section>

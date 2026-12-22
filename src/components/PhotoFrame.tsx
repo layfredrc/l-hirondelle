@@ -1,4 +1,4 @@
-import type { Photo } from '../data/content'
+import { ui, type Photo } from '../data/content'
 
 const keepClass = { top: 'object-top', bottom: 'object-[50%_92%]' }
 
@@ -14,17 +14,17 @@ export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?
     return (
       <div className="relative size-full">
         {img}
-        <span className="absolute bottom-2 left-2 bg-paper px-1.5 py-0.5 text-[10px] whitespace-nowrap text-ink-soft md:px-2 md:text-xs">Photo d’illustration</span>
+        <span className="absolute bottom-2 left-2 bg-paper px-1.5 py-0.5 text-[10px] whitespace-nowrap text-ink-soft md:px-2 md:text-xs">{ui.stockPhoto}</span>
       </div>
     )
   }
   return (
     <div
       role="img"
-      aria-label={`Photo à venir : ${photo.subject}`}
+      aria-label={`${ui.pendingPhoto} : ${photo.subject}`}
       className={`flex size-full items-end bg-[repeating-linear-gradient(135deg,#f3e8cf_0_14px,#f8eed9_14px_28px)] p-4 ${className}`}
     >
-      <span className="bg-paper px-2 py-1 text-sm text-ink-soft">Photo à venir · {photo.subject}</span>
+      <span className="bg-paper px-2 py-1 text-sm text-ink-soft">{ui.pendingPhoto} · {photo.subject}</span>
     </div>
   )
 }
