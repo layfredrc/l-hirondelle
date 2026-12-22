@@ -1,12 +1,14 @@
 import type { Photo } from '../data/content'
 
+const keepClass = { top: 'object-top', bottom: 'object-[50%_92%]' }
+
 /**
  * Photo du shooting, recadrée en `object-cover`. Sans `src`, un emplacement marqué « Photo à venir »
  * (hachures neutres + sujet attendu) : le visiteur ne prend jamais un vide pour une vraie photo.
  */
 export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?: string }) {
   if (photo.src) {
-    const img = <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={`block size-full object-cover ${photo.keep === 'bottom' ? 'object-[50%_92%]' : ''} ${className}`} />
+    const img = <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={`block size-full object-cover ${photo.keep ? keepClass[photo.keep] : ''} ${className}`} />
     if (!photo.stock) return img
     // photo d'emprunt : jamais présentée comme la maison
     return (

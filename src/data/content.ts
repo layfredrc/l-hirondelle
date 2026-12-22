@@ -34,7 +34,7 @@ export const contact: { phone: Phone | null; mapsHref: string } = {
 }
 
 /** Photo du shooting : sans `src`, un emplacement « Photo à venir » marqué s'affiche (jamais une fausse photo). */
-export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean; /** Bord à garder au recadrage (centré par défaut). */ keep?: 'bottom' }
+export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean; /** Bord à garder au recadrage (centré par défaut). */ keep?: 'top' | 'bottom' }
 
 /** Bandeau bleu du premier écran (grammaire « carte de bistro » : court, sec, factuel). */
 export const heroBand = {
@@ -68,13 +68,14 @@ export const about = {
     'Derrière la devanture bleue du 43 Quai Richelieu, Jing et Chen perpétuent la cuisine vive et généreuse de leur province natale : le Hunan.',
     house.text,
   ],
-  portrait: { subject: 'Jing & Chen', alt: '' } as Photo,
+  // en attendant le portrait de Jing & Chen : la porte ouverte, recadrée dans la photo de la devanture (sans la plaque du voisin)
+  photo: { src: '/photos/porte-soir.webp', keep: 'top', subject: 'Jing & Chen', alt: 'La porte ouverte de L’Hirondelle le soir, sous l’enseigne, avec la salle éclairée au fond' } as Photo,
 }
 
 /** La journée en photos, en quinconce (légendes courtes, horaires réels). */
 // shortcut: photos provisoires sous Licence Unsplash (gros plans génériques, pas les plats de la maison), à remplacer après le shooting.
 // Provenance : porc-piment = Deepak Thapa (unsplash.com/photos/M1sW8G0aCa0) · wok-flammes = Ali Olfian (F8xZFOXw0m4)
-// · piments = Shane Kong (dDI3pSF-yK4) · poulet-piments = Ama Journey (ow6AHAKwlMU). terrasse-soir : la devanture, fournie par le client (pas une photo d'emprunt). Légendes volontairement sans nom de plat.
+// · piments = Shane Kong (dDI3pSF-yK4) · poulet-piments = Ama Journey (ow6AHAKwlMU). terrasse-soir et porte-soir (recadrage) : la devanture, fournie par le client (pas une photo d'emprunt). Légendes volontairement sans nom de plat.
 export const day: { caption: string; photo: Photo }[] = [
   { caption: '12 h · Le service du midi commence', photo: { src: '/photos/porc-piment.webp', stock: true, subject: 'un plat du midi sur la table', alt: 'Porc sauté aux piments rouges et à la ciboule' } },
   { caption: '13 h · Le wok, à feu vif', photo: { src: '/photos/wok-flammes.webp', stock: true, subject: 'le wok en action, flammes', alt: 'Flammes qui jaillissent d’un wok sur le feu' } },

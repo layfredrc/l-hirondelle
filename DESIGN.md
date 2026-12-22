@@ -259,7 +259,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Page « À propos » (`/a-propos/`), réplique de la page About de Fleur ; « À propos » depuis La maison, le menu burger et le footer.
 
 ### À faire
-- [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (emplacement marqué et photo d'illustration en attendant).
+- [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (la porte ouverte, `porte-soir.webp`, et une photo d'illustration en attendant).
 - [ ] **Menu burger :** valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration (« 21 h · La terrasse » a la sienne, fournie par le client), et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
 - [ ] **La carte :** prix des plats, composition des menus, entrées, accompagnements, desserts et thés, vraies photos de plats de `/carte/` (`section.photo`).
