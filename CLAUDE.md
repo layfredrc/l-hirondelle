@@ -78,7 +78,7 @@ src/
 ```
 
 - **Trois pages** (Vite multi-entrées, `build.rollupOptions.input`, aucun routeur) : `/`, `/carte/` et `/a-propos/`, chacune avec son `<head>`. Nav, footer et `SmoothScroll` (une instance de Lenis par page) sont partagés. Lien vers la carte : toujours `nav.menuHref` (`/carte/`, avec la barre finale) ; ancre de l'accueil dans un composant partagé : `sectionHref(page, '#…')`.
-- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photo `sticky top-0 h-svh` à gauche, carte à droite sur `mist` ; mobile sans photo, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
+- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photos collées à gauche (`section.photo` de `fullMenu` : chacune glisse sur la précédente, CSS seul, sous le header), carte à droite sur `mist` ; mobile : photo pleine largeur au-dessus du titre de sa section, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
 - Ordre de l'accueil : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → Ils en parlent (visuel pleine largeur en tête) → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 

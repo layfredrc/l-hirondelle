@@ -284,15 +284,14 @@ export const secretMenu: SecretMenuContent = {
 const secret = (pinyin: string) => secretMenu.dishes.find((d) => d.pinyin === pinyin)!
 
 export type MenuItem = { name: string; cn?: string; note?: string; spice?: SpiceLevel; price?: string }
-export type MenuSection = { id: string; label: string; items: MenuItem[] }
+export type MenuSection = { id: string; label: string; items: MenuItem[]; /** Photo d'ambiance de la section : colonne collée sur desktop, au-dessus du titre sur mobile. */ photo?: Photo }
 
 /** Carte complète (page /carte/). Un plat sans `price` affiche `priceTbc`, une section vide est masquée : à compléter avec Jing & Chen. */
-export const fullMenu: { title: string; lede: string; priceTbc: string; photo: Photo; sections: MenuSection[] } = {
+export const fullMenu: { title: string; lede: string; priceTbc: string; sections: MenuSection[] } = {
   title: 'La Carte',
   lede: dishes.onSite.points[1],
   // TODO(client) : prix de tous les plats (seul le menu en a un)
   priceTbc: 'Prix à venir',
-  photo: { subject: 'un plat de la maison, vu de dessus', alt: '' },
   sections: [
     {
       id: 'menus',
@@ -303,6 +302,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; photo: P
     {
       id: 'entrees',
       label: 'Entrées',
+      photo: day[0].photo,
       items: [
         { name: secret('Kou Shui Ji').name, cn: secret('Kou Shui Ji').cn, note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
         // TODO(client) : entrées de la carte (raviolis, brioches vapeur…)
@@ -311,6 +311,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; photo: P
     {
       id: 'plats',
       label: 'Plats',
+      photo: day[3].photo,
       items: [
         ...dishes.dishes.map((d) => ({ name: d.name, cn: d.cn, note: d.description, price: d.price })),
         ...['Shui Zhu Yu', 'Mei Cai Kou Rou', 'Suan Cai Rou Mo'].map((p) => {
