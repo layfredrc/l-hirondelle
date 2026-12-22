@@ -34,7 +34,7 @@ export const contact: { phone: Phone | null; mapsHref: string } = {
 }
 
 /** Photo du shooting : sans `src`, un emplacement « Photo à venir » marqué s'affiche (jamais une fausse photo). */
-export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean }
+export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean; /** Bord à garder au recadrage (centré par défaut). */ keep?: 'bottom' }
 
 /** Bandeau bleu du premier écran (grammaire « carte de bistro » : court, sec, factuel). */
 export const heroBand = {
@@ -74,13 +74,13 @@ export const about = {
 /** La journée en photos, en quinconce (légendes courtes, horaires réels). */
 // shortcut: photos provisoires sous Licence Unsplash (gros plans génériques, pas les plats de la maison), à remplacer après le shooting.
 // Provenance : porc-piment = Deepak Thapa (unsplash.com/photos/M1sW8G0aCa0) · wok-flammes = Ali Olfian (F8xZFOXw0m4)
-// · piments = Shane Kong (dDI3pSF-yK4) · poulet-piments = Ama Journey (ow6AHAKwlMU). Légendes volontairement sans nom de plat.
+// · piments = Shane Kong (dDI3pSF-yK4) · poulet-piments = Ama Journey (ow6AHAKwlMU). terrasse-soir : la devanture, fournie par le client (pas une photo d'emprunt). Légendes volontairement sans nom de plat.
 export const day: { caption: string; photo: Photo }[] = [
   { caption: '12 h · Le service du midi commence', photo: { src: '/photos/porc-piment.webp', stock: true, subject: 'un plat du midi sur la table', alt: 'Porc sauté aux piments rouges et à la ciboule' } },
   { caption: '13 h · Le wok, à feu vif', photo: { src: '/photos/wok-flammes.webp', stock: true, subject: 'le wok en action, flammes', alt: 'Flammes qui jaillissent d’un wok sur le feu' } },
   { caption: '19 h · Le piment, frais et entier', photo: { src: '/photos/piments.webp', stock: true, subject: 'piments frais', alt: 'Botte de piments rouges frais' } },
   { caption: '20 h · Un plat à partager, du riz blanc', photo: { src: '/photos/poulet-piments.webp', stock: true, subject: 'plat à partager', alt: 'Poulet sauté aux piments verts et à l’ail dans une assiette creuse' } },
-  { caption: '21 h · La terrasse, Quai Richelieu', photo: { subject: 'la terrasse le soir, côté Garonne', alt: '' } },
+  { caption: '21 h · La terrasse, Quai Richelieu', photo: { src: '/photos/terrasse-soir.webp', keep: 'bottom', subject: 'la terrasse le soir', alt: 'La devanture bleue de L’Hirondelle le soir : la salle éclairée derrière les vitres, deux tables en terrasse sur le trottoir' } },
 ]
 
 /** Photo plein cadre en tête des avis (la photo de table de Fleur) : la salle, quand le shooting existe. */

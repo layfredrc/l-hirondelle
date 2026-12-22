@@ -261,7 +261,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 ### À faire
 - [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (emplacement marqué et photo d'illustration en attendant).
 - [ ] **Menu burger :** valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
-- [ ] **Shooting photo :** remplacer les quatre photos d'illustration et l'emplacement « 21 h · La terrasse », et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
+- [ ] **Shooting photo :** remplacer les quatre photos d'illustration (« 21 h · La terrasse » a la sienne, fournie par le client), et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
 - [ ] **La carte :** prix des plats, composition des menus, entrées, accompagnements, desserts et thés, vraies photos de plats de `/carte/` (`section.photo`).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.

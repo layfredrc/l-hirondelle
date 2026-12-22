@@ -6,7 +6,7 @@ import type { Photo } from '../data/content'
  */
 export function PhotoFrame({ photo, className = '' }: { photo: Photo; className?: string }) {
   if (photo.src) {
-    const img = <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={`block size-full object-cover ${className}`} />
+    const img = <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={`block size-full object-cover ${photo.keep === 'bottom' ? 'object-[50%_92%]' : ''} ${className}`} />
     if (!photo.stock) return img
     // photo d'emprunt : jamais présentée comme la maison
     return (
