@@ -34,7 +34,7 @@ export const contact: { phone: Phone | null; mapsHref: string } = {
 }
 
 /** Photo du shooting : sans `src`, un emplacement « Photo à venir » marqué s'affiche (jamais une fausse photo). */
-export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean; /** Bord à garder au recadrage (centré par défaut). */ keep?: 'top' | 'bottom' }
+export type Photo = { src?: string; alt: string; subject: string; /** Photo d'emprunt (pas la maison) : marquée « Photo d'illustration ». */ stock?: boolean; /** Auteur et licence, affichés quand la licence l'exige (CC BY, CC BY-SA). */ credit?: { text: string; href: string }; /** Bord à garder au recadrage (centré par défaut). */ keep?: 'top' | 'bottom' }
 
 /** Bandeau bleu du premier écran (grammaire « carte de bistro » : court, sec, factuel). */
 export const heroBand = {
@@ -70,6 +70,18 @@ export const about = {
   ],
   // en attendant le portrait de Jing & Chen : la porte ouverte, recadrée dans la photo de la devanture (sans la plaque du voisin)
   photo: { src: '/photos/porte-soir.webp', keep: 'top', subject: 'Jing & Chen', alt: 'La porte ouverte de L’Hirondelle le soir, sous l’enseigne, avec la salle éclairée au fond' } as Photo,
+}
+
+/**
+ * Photo libre d'un plat de la carte (辣子鸡), pas celle de la maison : FotoosVanRobin, CC BY-SA 2.0, Wikimedia Commons, convertie en webp.
+ * À remplacer par le plat de Jing & Chen.
+ */
+const laziji: Photo = {
+  src: '/photos/poulet-piments-secs.webp',
+  stock: true,
+  credit: { text: 'FotoosVanRobin, CC BY-SA 2.0', href: 'https://commons.wikimedia.org/wiki/File:La_Zi_Ji_(Chicken_with_Chiles)_(2269517013).jpg' },
+  subject: 'poulet croustillant aux piments',
+  alt: 'Poulet sauté aux piments séchés, à l’ail et à la ciboule dans un wok',
 }
 
 /** La journée en photos, en quinconce (légendes courtes, horaires réels). */
@@ -348,7 +360,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
     {
       id: 'plats',
       label: 'Plats',
-      photo: day[3].photo,
+      photo: laziji,
       items: [
         ...dishes.dishes.map((d) => ({ name: d.name, cn: d.cn, note: d.description, price: d.price })),
         ...['Shui Zhu Yu', 'Mei Cai Kou Rou', 'Suan Cai Rou Mo'].map((p) => {
