@@ -264,10 +264,11 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [ ] **Portrait de Jing & Chen** et photo de cuisine ou d'ingrédients pour « À propos » (la porte ouverte, `porte-soir.webp`, et une photo d'illustration en attendant).
 - [ ] **Menu burger :** valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration (« 21 h · La terrasse » a la sienne, fournie par le client), et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
-- [ ] **La carte :** prix des plats, composition des menus, entrées, accompagnements, desserts et thés, vraies photos de plats de `/carte/` (`section.photo`).
+- [x] **La carte :** composition des deux menus et 18 plats au même prix sur les cartes française et chinoise.
+- [ ] **La carte, suite :** plats restants (réponses de la patronne attendues), desserts et thés, vraies photos de plats de `/carte/` (`section.photo` ; en attendant, quatre photos d’illustration).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.
-- [ ] **Téléphone :** sources contradictoires (+33 5 56 44 37 34 à confirmer avec le restaurant ; ce numéro porte déjà toutes les actions « Réserver »).
+- [x] **Téléphone et horaires :** confirmés par la carte française de la patronne (23/12/2026).
 
 ### Éléments de la version précédente à réintégrer (candidats, à valider un par un)
 

@@ -37,7 +37,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 - Titres et libellés en **capitales**, texte court et factuel (ton carte de bistro, pas de récit). Liens d'action en capitales suivis d'une flèche `→`.
 - **Dessins au trait** (`src/components/Doodles.tsx`) : un seul tracé, une seule épaisseur, `currentColor` (blanc sur le bleu, encre sur le papier).
 - **Photos** (`src/components/PhotoFrame.tsx`) : `object-cover`, cadrées serré, en quinconce avec une légende courte. Sans `src`, un emplacement marqué « Photo à venir · sujet » (jamais une photo d'un autre lieu présentée comme la nôtre).
-- Les photos de `public/photos/` sont **provisoires** (Licence Unsplash, provenance dans `content.ts`) ; à remplacer par le shooting. Sauf `terrasse-soir.webp` et `porte-soir.webp` (la même, recadrée sur la porte), la devanture, fournie par le client.
+- Les photos de `public/photos/` sont **provisoires** (Licence Unsplash, ou Creative Commons avec `credit` affiché ; provenance dans `content.ts`) ; à remplacer par le shooting. Sauf `terrasse-soir.webp` et `porte-soir.webp` (la même, recadrée sur la porte), la devanture, fournie par le client.
 
 ### Typographie (celle du template Fleur, sauf le chinois)
 - **Titres** (`h1`–`h3`, `font-display`) : `Helvetica Neue` Light (300), en capitales ; `Inter` Light (`public/fonts/InterVariable.woff2`) en repli hors Apple. La règle de base est dans `index.css` : pas de `font-medium` sur un titre.
