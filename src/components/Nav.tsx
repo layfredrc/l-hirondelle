@@ -84,7 +84,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
 
   // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
   const onNight = secretOpen && overSecret
-  const tone = !onHome ? 'bg-mist text-ink' : onNight ? 'bg-night text-paper' : overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
+  const tone = onNight ? 'bg-night text-paper' : onHome && overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
   const showBar = (!onHome || pastHero) && !overFooter
 
   return (

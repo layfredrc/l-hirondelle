@@ -29,6 +29,8 @@ Visitors arrive on a phone near the quay or while planning a night out. Orders h
 - Menu page at `/carte/` (split screen); secret menu unlock; show-dish modal.
 - Languages: **French and Chinese**. The site is French today; Chinese is a required language (scope of the Chinese version still to define).
 - All copy comes from `docs/copywriting_complet_l_hirondelle.md` via `src/data/content.ts`; no invented text.
+- From the call with the restaurant (2026-12-23): a big buzz followed the Guide Ultime video; no Uber Eats / Deliveroo delivery; no redesign of their menu; « omakase »-style menus exist for regulars (details unknown: do not publish yet).
+- To discuss with the chef: online booking and click & collect (`docs/fleur-audit.md` §10).
 - Open: phone number, most prices (`PRICE_TBC`), owners' photo.
 
 ## Brand Commitments

@@ -24,7 +24,8 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 **Direction « Bistro bleu » (refonte du 21/12/2026).** Référence structurelle : le template Wix Studio « Fleur » (fr.wix.com/website-template/view/html/3302), repris fidèlement pour la structure et la grammaire, jamais pour ses images, dessins ou textes. Le jaune de la référence devient le **bleu de la devanture**. Contrat de direction : `.impeccable/surfaces/src-app-tsx.md` ; système détaillé : `DESIGN.md` ; produit (public, objectif) : `PRODUCT.md`.
 
 ### Palette (`src/index.css`)
-- `--color-paper` `#FFF6E3` : fond de page, la crème de la citation de Fleur (complémentaire du bleu), à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y teinte, le texte sur le bleu est en crème.
+- `--color-paper` `#FFFFFF` : fond de page, header (toutes les pages) et footer, à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y fond, le texte sur le bleu est en blanc.
+- `--color-cream` `#FFF6E3` : la crème de Fleur, **uniquement** sous la citation épinglée et les photos qui défilent (`App.tsx`).
 - `--color-cobalt` `#2238A8` : le bleu de la devanture. **Aplats bord à bord** (bandeau du hero, section « La maison »), liens et actions sur fond clair, chinois.
 - `--color-mist` `#F8F8F8` : gris neutre de « Ce qu'on sert » et « Ils en parlent », le seul fond sans couleur (comme Fleur).
 - `--color-ink` / `--color-ink-soft` `#1B1E27` / `#3D4150` : texte, dessins au trait sur fond clair.
@@ -32,7 +33,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 - `--color-vermilion` `#B8352A` : piment, sceau 秘, mentions « Exemple » ; **jamais un bouton**.
 
 ### Grammaire
-- Sections en aplats pleins qui se suivent (papier → bleu → papier → gris…), sans cartes, ombres ni coins arrondis.
+- Sections en aplats pleins qui se suivent (papier → bleu → crème → gris → papier…), sans cartes, ombres ni coins arrondis.
 - Titres et libellés en **capitales**, texte court et factuel (ton carte de bistro, pas de récit). Liens d'action en capitales suivis d'une flèche `→`.
 - **Dessins au trait** (`src/components/Doodles.tsx`) : un seul tracé, une seule épaisseur, `currentColor` (blanc sur le bleu, encre sur le papier).
 - **Photos** (`src/components/PhotoFrame.tsx`) : `object-cover`, cadrées serré, en quinconce avec une légende courte. Sans `src`, un emplacement marqué « Photo à venir · sujet » (jamais une photo d'un autre lieu présentée comme la nôtre).
@@ -55,7 +56,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte → (/carte/), Réserver → (tel:, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : gris de la page, ancres vers /#section, barre d'action réduite à Réserver
+│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte → (/carte/), Réserver → (tel:, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : ancres vers /#section, barre d'action réduite à Réserver
 │   ├── NavOverlay.tsx          # Menu burger plein écran (Fleur) : <dialog> sur gris, liens géants centrés (nav.overlayLinks), section courante en cobalt, croix qui pivote au survol
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »

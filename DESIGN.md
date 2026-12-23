@@ -2,7 +2,8 @@
 name: L'Hirondelle · « Bistro bleu »
 description: Bistro du quai en bleu devanture. Structure du template Wix « Fleur » (aplats bord à bord, capitales, photos en quinconce, dessins au trait), typo de Fleur (Helvetica Neue Light + Courier Prime), chinois au pinceau.
 colors:
-  paper: '#FFF6E3'
+  paper: '#FFFFFF'
+  cream: '#FFF6E3'
   mist: '#F8F8F8'
   cobalt: '#2238A8'
   ink: '#1B1E27'
@@ -98,7 +99,7 @@ Le fichier produit par l'outil (`@designmdcc/cli`) **ne décrit pas Fleur** : il
 
 | Valeur générée | Ce que Fleur utilise réellement | Ce qu'on en fait |
 |---|---|---|
-| Accent `#3910ED` (violet) | Introuvable. L'accent est un **jaune `#F6C138`**, avec une crème `#FFF6E3`, un gris `#F8F8F8` et un brun `#524013`. | Le jaune devient **le bleu de la devanture**. La crème devient `paper`, le gris devient `mist`. |
+| Accent `#3910ED` (violet) | Introuvable. L'accent est un **jaune `#F6C138`**, avec une crème `#FFF6E3`, un gris `#F8F8F8` et un brun `#524013`. | Le jaune devient **le bleu de la devanture**. La crème devient `cream` (citation et photos qui défilent seulement), le gris devient `mist`. |
 | Police `Madefor` partout | Madefor est la police de l'interface Wix. Fleur met ses titres en **Helvetica Light (~62 px)** et son texte courant en **Courier New**. | **Repris tel quel** : Helvetica Neue Light + Courier Prime, le chinois restant au pinceau (§3). |
 | Focus `#116DFF` | C'est le bleu du bandeau Wix, pas celui du template. | Le focus utilise le cobalt (outline natif). |
 | Ombres multi-couches violettes, cartes à ombre | Aucune ombre dans le template. | **Aucune ombre.** |
@@ -123,7 +124,8 @@ Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro :
 
 | Token | Hex | Rôle |
 |---|---|---|
-| `paper` | `#FFF6E3` | Fond de page, à plat : la crème de la citation de Fleur, complémentaire du bleu. Le canvas du hero s'y fond en `multiply`, le texte sur le bleu est en crème. |
+| `paper` | `#FFFFFF` | Fond de page, header et footer, à plat. Le canvas du hero s'y fond en `multiply`, le texte sur le bleu est en blanc. |
+| `cream` | `#FFF6E3` | La crème de la citation de Fleur : uniquement sous la citation épinglée et les photos de la journée. |
 | `mist` | `#F8F8F8` | Gris neutre des sections « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme chez Fleur. |
 | `cobalt` | `#2238A8` | Le bleu de la devanture (mesuré sur la façade). Aplats bord à bord (bandeau du hero, La maison), liens et actions sur fond clair. |
 | `ink` / `ink-soft` | `#1B1E27` / `#3D4150` | Texte et dessins au trait sur fond clair. |
@@ -132,9 +134,9 @@ Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro :
 
 Sur le bleu, le texte et les dessins sont en `paper`. La sélection de texte est en cobalt sur papier.
 
-**Contrastes (WCAG) :** ink/paper 15,5 · paper/night 14,6 · cobalt/paper 8,9 · paper/cobalt 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,5 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
+**Contrastes (WCAG) :** ink/paper 16,6 · ink/cream 15,5 · paper/night 15,6 · cobalt/paper et paper/cobalt 9,5 · cobalt/cream 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,9 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
 
-**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → papier (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → papier, ou nuit une fois ouverte (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
+**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → crème (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → papier, ou nuit une fois ouverte (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
 
 ---
 
@@ -182,7 +184,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 
 | Élément | Règle |
 |---|---|
-| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : `mist`, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
+| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : papier, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
 | Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`, ou `"page"` sur `/carte/` et `/a-propos/`). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
 | Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
 | Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |

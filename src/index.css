@@ -2,9 +2,11 @@
 @import 'lenis/dist/lenis.css';
 
 @theme {
-  /* « Bistro bleu » : papier blanc cassé, aplats bleu devanture, texte encre, rouge réservé au piment */
-  /* Papier : crème, celle de la citation de Fleur (complémentaire du bleu : la devanture ressort) ; le canvas du hero (multiply) s'y fond */
-  --color-paper: #fff6e3;
+  /* « Bistro bleu » : papier blanc, aplats bleu devanture, texte encre, rouge réservé au piment */
+  /* Papier : blanc, fond de page, header, footer et texte sur le bleu ; le canvas du hero (multiply) s'y fond */
+  --color-paper: #ffffff;
+  /* Crème de la citation de Fleur : uniquement sous la citation épinglée et les photos qui défilent */
+  --color-cream: #fff6e3;
   /* Gris neutre de « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme #F8F8F8 chez Fleur */
   --color-mist: #f8f8f8;
   /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison), liens, chinois */
