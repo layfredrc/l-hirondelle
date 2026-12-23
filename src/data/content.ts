@@ -307,6 +307,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
     {
       id: 'menus',
       label: 'Menus',
+      photo: day[0].photo,
       // TODO(client) : menus servis midi et soir ?
       items: [
         {
@@ -337,7 +338,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
     {
       id: 'entrees',
       label: 'Entrées',
-      photo: day[0].photo,
+      photo: day[2].photo,
       items: [
         { name: secret('Kou Shui Ji').name, cn: secret('Kou Shui Ji').cn, note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
         { name: 'Vermicelles de patate douce épicés au vinaigre chinois', cn: '酸辣红薯粉', price: '11,50 €' },
@@ -368,6 +369,7 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
     {
       id: 'riz',
       label: 'Riz & Accompagnements',
+      photo: day[1].photo,
       items: [
         { name: 'Riz blanc', cn: '米饭', note: 'Le compagnon des plats pimentés.', price: '2,20 €' },
         { name: 'Riz cantonais', cn: '炒饭', price: '6,50 €' },

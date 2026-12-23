@@ -265,7 +265,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [ ] **Menu burger :** valider les deux libellés pour lecteurs d'écran (`nav.openLabel`, `nav.closeLabel`).
 - [ ] **Shooting photo :** remplacer les quatre photos d'illustration (« 21 h · La terrasse » a la sienne, fournie par le client), et ajouter la photo de salle (`roomPhoto` : elle remplace d'elle-même les montagnes en tête de « Ils en parlent »).
 - [x] **La carte :** composition des deux menus et 18 plats au même prix sur les cartes française et chinoise.
-- [ ] **La carte, suite :** plats restants (réponses de la patronne attendues), desserts et thés, vraies photos de plats de `/carte/` (`section.photo`).
+- [ ] **La carte, suite :** plats restants (réponses de la patronne attendues), desserts et thés, vraies photos de plats de `/carte/` (`section.photo` ; en attendant, quatre photos d’illustration).
 - [ ] **Avis Google réels :** note, nombre d'avis, trois extraits avec lien. Retirer ensuite `placeholderNote`.
 - [ ] **Embed des reels** (Instagram, TikTok, Shorts) à côté des citations, chargés au clic (façade statique, puis le lecteur au clic) pour ne pas embarquer les scripts tiers au chargement de la page.
 - [x] **Téléphone et horaires :** confirmés par la carte française de la patronne (23/12/2026).
