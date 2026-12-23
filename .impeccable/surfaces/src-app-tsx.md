@@ -16,7 +16,7 @@ Reference: Wix Studio template « Fleur » (fr.wix.com/website-template/view/htm
 
 THESIS: A neighbourhood bistro's printed card, in Hunan, in the devanture blue: food photos do the persuading, the text reads like a menu, not a story. Refuses the zen ink-wash restaurant page (our old porcelain site) and the dark gold « restaurant élégant » default.
 
-OWN-WORLD: Cream paper ground #FFF6E3 (user, 2026-12-21: the cream of Fleur's quote section, complementary to the blue) with neutral #F8F8F8 for « Ce qu'on sert » and « Ils en parlent », flat full-width devanture-blue #2238A8 fields with white text (Fleur's yellow role), black #111 single-stroke line drawings of Hunan objects (wok, chopsticks, chili, rice bowl, swallow), menu-like small caps labels, staggered real photos with one-line captions, vermilion #B8352A only for spice. No cards, no shadows, no rounded tiles.
+OWN-WORLD: White paper ground #FFFFFF, header and footer included; Fleur's cream #FFF6E3 only under the pinned quote and the day photos (user, 2026-12-23) with neutral #F8F8F8 for « Ce qu'on sert » and « Ils en parlent », flat full-width devanture-blue #2238A8 fields with white text (Fleur's yellow role), black #111 single-stroke line drawings of Hunan objects (wok, chopsticks, chili, rice bowl, swallow), menu-like small caps labels, staggered real photos with one-line captions, vermilion #B8352A only for spice. No cards, no shadows, no rounded tiles.
 
 STORY: Visitor sees a dish, knows the place is Hunan on the quay, scans the day in photos, reads the offers (carte, carte secrète, formules), sees what people say, then finds hours, address and the way in. Action: Venir ce soir / Réserver (tel when number exists).
 
