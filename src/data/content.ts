@@ -186,6 +186,7 @@ export const dishes: DishesContent = {
       cn: '辣子鸡',
       description:
         'Morceaux de poulet dorés et croquants, sautés à feu vif avec poivrons frais, oignons nouveaux et éclats de piments séchés.',
+      price: '15,50 €',
       spice: 2,
       tags: ['À partager'],
     },
@@ -248,6 +249,7 @@ export const secretMenu: SecretMenuContent = {
       spice: 3,
       word: "À commander avec un grand bol de riz blanc — et surtout, ne buvez pas d'eau.",
       description: 'Filets de poisson pochés dans un bouillon rouge vermillon infusé au poivre du Sichuan, ail frais et piments entiers.',
+      price: '19,90 €',
     },
     {
       cn: '梅菜扣肉',
@@ -257,6 +259,7 @@ export const secretMenu: SecretMenuContent = {
       spice: 0,
       word: 'Zéro piment, 100 % patience. Le plat des grands dimanches en famille.',
       description: 'Tranches de porc confites et fondantes, longuement cuites à la vapeur sur un lit de légumes moutarde séchés.',
+      price: '18,50 €',
     },
     {
       cn: '湘辣豆腐',
@@ -278,27 +281,58 @@ export const secretMenu: SecretMenuContent = {
       name: 'Marmite de porc haché aux légumes fermentés',
       spice: 2,
       word: "L'acidité des pickles maison coupe la chaleur du piment. Impossible de poser les baguettes.",
+      price: '14,90 €',
     },
   ],
 }
 
 const secret = (pinyin: string) => secretMenu.dishes.find((d) => d.pinyin === pinyin)!
 
-export type MenuItem = { name: string; cn?: string; note?: string; spice?: SpiceLevel; price?: string }
+export type MenuItem = { name: string; cn?: string; note?: string; spice?: SpiceLevel; price?: string; /** Formule : choix par étape. */ courses?: { label: string; choices: string[] }[] }
 export type MenuSection = { id: string; label: string; items: MenuItem[]; /** Photo d'ambiance de la section : colonne collée sur desktop, au-dessus du titre sur mobile. */ photo?: Photo }
 
-/** Carte complète (page /carte/). Un plat sans `price` affiche `priceTbc`, une section vide est masquée : à compléter avec Jing & Chen. */
+const MENU_RICE = 'Plat accompagné de riz parfumé ou cantonais.'
+
+/**
+ * Carte complète (page /carte/). Un plat sans `price` affiche `priceTbc`, une section vide est masquée.
+ * Noms et prix : cartes française et chinoise envoyées par la patronne le 23/12/2026 (orthographe corrigée). Seuls y figurent
+ * les plats au même prix sur les deux cartes, plus ceux que le site avait déjà ; les autres attendent ses réponses.
+ */
 export const fullMenu: { title: string; lede: string; priceTbc: string; sections: MenuSection[] } = {
   title: 'La Carte',
   lede: dishes.onSite.points[1],
-  // TODO(client) : prix de tous les plats (seul le menu en a un)
+  // TODO(client) : prix du Yi Wan Xiang, du bar en marmite, du tofu et du poulet « eau à la bouche » (absents des cartes ou prix différents)
   priceTbc: 'Prix à venir',
   sections: [
     {
       id: 'menus',
       label: 'Menus',
-      // TODO(client) : formules exactes (midi / soir, composition)
-      items: [{ name: 'Menu', price: 'dès 20,90 €' }],
+      // TODO(client) : menus servis midi et soir ?
+      items: [
+        {
+          name: 'Menu',
+          price: '20,90 €',
+          note: MENU_RICE,
+          courses: [
+            { label: 'Entrée au choix', choices: ['Nems au poulet', 'Potage à la pékinoise', 'Salade de poulet à la sauce sésame'] },
+            { label: 'Plat au choix', choices: ['Porc à la pékinoise', 'Poulet croustillant à la sauce gingembre', 'Bœuf sur plaque chauffante', 'Canard au curry rouge (+ 2 €)'] },
+            { label: 'Dessert au choix', choices: ['Lychees au sirop', 'Coupe de glace (deux parfums)', 'Mystère', 'Nougat chinois'] },
+          ],
+        },
+        {
+          name: 'Menu',
+          price: '25,90 €',
+          note: MENU_RICE,
+          courses: [
+            { label: 'Entrée au choix', choices: ['Nems au poulet', 'Raviolis farcis au porc ou aux crevettes', 'Salade de bœuf « Fuqi »', 'Crevettes croustillantes au sel et au poivre'] },
+            {
+              label: 'Plat au choix',
+              choices: ['Porc Yuxiang', 'Poulet croustillant aux poivrons (poivre du Sichuan)', 'Crevettes croustillantes aux poivrons (poivre du Sichuan)', 'Bœuf sauté à la sauce d’huître, au piment sauvage', 'Canard à la pékinoise (+ 2 €)', 'Bar vapeur, sauce gingembre (+ 4 €)'],
+            },
+            { label: 'Dessert au choix', choices: ['Perle coco', 'Ananas frais', 'Citron ou coco givré', 'Chocolat ou café liégeois'] },
+          ],
+        },
+      ],
     },
     {
       id: 'entrees',
@@ -306,7 +340,8 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
       photo: day[0].photo,
       items: [
         { name: secret('Kou Shui Ji').name, cn: secret('Kou Shui Ji').cn, note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
-        // TODO(client) : entrées de la carte (raviolis, brioches vapeur…)
+        { name: 'Vermicelles de patate douce épicés au vinaigre chinois', cn: '酸辣红薯粉', price: '11,50 €' },
+        // TODO(client) : autres entrées de la carte française (nems, raviolis, potage…)
       ],
     },
     {
@@ -319,15 +354,28 @@ export const fullMenu: { title: string; lede: string; priceTbc: string; sections
           const d = secret(p)
           return { name: d.name, cn: d.cn, note: d.description ?? d.word, spice: d.spice, price: d.price }
         }),
+        { name: 'Poulet Gong Bao', cn: '宫保鸡丁', price: '15,90 €' },
+        { name: 'Gésier pimenté', cn: '酸辣鸡杂', price: '14,50 €' },
+        { name: 'Porc à la pékinoise', cn: '京酱肉丝', note: 'Porc au caramel servi avec émincé de poireaux et fines crêpes de blé.', price: '14,90 €' },
+        { name: 'Porc sauté aux piments verts', cn: '农家小炒肉', price: '14,90 €' },
+        { name: 'Mapo Tofu', cn: '麻婆豆腐', note: 'Tofu mijoté avec haché de porc, pimenté.', price: '14,50 €' },
+        { name: 'Bœuf sauté à la sauce d’huître, au piment sauvage', cn: '野山椒牛肉', price: '16,90 €' },
+        { name: 'Calmar sur plaque chauffante', cn: '铁板鱿鱼', price: '18,00 €' },
+        { name: 'Bar entier vapeur, sauce gingembre', cn: '清蒸鱼', price: '25,90 €' },
+        { name: 'Bar entier vapeur, sauce piment fermenté', cn: '剁椒鱼', price: '26,90 €' },
       ],
     },
     {
       id: 'riz',
       label: 'Riz & Accompagnements',
-      // TODO(client) : accompagnements et prix
       items: [
-        { name: 'Riz blanc', cn: '米饭', note: 'Le compagnon des plats pimentés.' },
-        // TODO(client) : riz sauté, nouilles, légumes sautés…
+        { name: 'Riz blanc', cn: '米饭', note: 'Le compagnon des plats pimentés.', price: '2,20 €' },
+        { name: 'Riz cantonais', cn: '炒饭', price: '6,50 €' },
+        { name: 'Nouilles à la façon de Wuhan', cn: '热干面', note: 'Sauce sésame, pimentées.', price: '9,50 €' },
+        { name: 'Chou croquant sauté aux épices', cn: '手撕包菜', price: '12,50 €' },
+        { name: 'Chou sauté, vermicelles de patate douce, sur plaque chauffante', cn: '铁板粉丝包菜', price: '13,50 €' },
+        { name: 'Chou pak choï sauté à l’ail', cn: '清炒上海青', price: '12,00 €' },
+        { name: 'Haricots plats sautés aux épices', cn: '干煸四季豆', price: '13,50 €' },
       ],
     },
     {

@@ -31,7 +31,8 @@ Visitors arrive on a phone near the quay or while planning a night out. Orders h
 - All copy comes from `docs/copywriting_complet_l_hirondelle.md` via `src/data/content.ts`; no invented text.
 - From the call with the restaurant (2026-12-23): a big buzz followed the Guide Ultime video; no Uber Eats / Deliveroo delivery; no redesign of their menu; « omakase »-style menus exist for regulars (details unknown: do not publish yet).
 - To discuss with the chef: online booking and click & collect (`docs/fleur-audit.md` §10).
-- Open: phone number, most prices (`PRICE_TBC`), owners' photo.
+- Hours, Monday closing and phone number confirmed by the owners' French menu (2026-12-23).
+- Open: prices and names that differ between the two menus, dishes missing from both (Yi Wan Xiang, braised sea bass, Hunan tofu), allergens, owners' photo.
 
 ## Brand Commitments
 Name L'Hirondelle; Chinese sign name 湘辣诱惑 (Xiāng Là Yòu Huò). Voice: short, plain, factual, like a bistro menu card; no storytelling register. Binding art direction lives in `CLAUDE.md` and `DESIGN.md`: structure modelled on the Wix Studio « Fleur » template (own assets and copy only), the devanture blue #2238A8 as full-bleed fields, single-stroke line drawings, real photos, vermilion only for spice. Must keep: devanture blue, intro flight video, Carte Secrète + « Montrer en salle ». Typography (decided 2026-12-21): Helvetica Neue Light titles, Courier Prime body, Ma Shan Zheng for Chinese.

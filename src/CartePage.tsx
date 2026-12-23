@@ -26,6 +26,16 @@ function DishRow({ item }: { item: MenuItem }) {
           )}
         </h3>
         {item.note && <p className="mt-3 leading-[1.4]">{item.note}</p>}
+        {item.courses?.map((course) => (
+          <div key={course.label} className="mt-3 leading-[1.4]">
+            <p className="text-ink-soft">{course.label}</p>
+            <ul>
+              {course.choices.map((choice) => (
+                <li key={choice}>{choice}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
         {item.spice !== undefined && (
           <div className={item.spice > 0 ? 'mt-3' : undefined}>
             <SpiceGauge level={item.spice} className="h-5" />
@@ -76,7 +86,7 @@ export function CartePage() {
                 </h2>
                 <ul className="mt-5 max-md:space-y-[42px]">
                   {section.items.map((item) => (
-                    <DishRow key={item.name} item={item} />
+                    <DishRow key={`${item.name} ${item.price}`} item={item} />
                   ))}
                 </ul>
               </section>
