@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { hero, heroBand, invitation, nav, primaryAction } from '../../data/content'
+import { hero, heroBand, nav, primaryAction, ui } from '../../data/content'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
+import { invitation as frInvitation } from '../../data/content.fr'
+import { locale } from '../../lib/locale'
 import { openStatus } from '../../lib/openStatus'
 
 /** Le vol (5 s, générée par scripts/prepare-intro.mjs) et sa dernière image, visuel fixe du hero. */
@@ -38,7 +40,7 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
   const [introRunning, setIntroRunning] = useState(playIntro)
   const [looping, setLooping] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [status] = useState(() => openStatus(invitation.hours))
+  const [status] = useState(() => openStatus(frInvitation.hours, undefined, locale))
 
   useEffect(() => {
     const section = sectionRef.current
@@ -356,7 +358,7 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
         <div className="relative size-full">
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true" />
         </div>
-        <p className="sr-only">Aquarelle de la devanture bleue de L'Hirondelle au {invitation.address.street}, une hirondelle posée sur l'enseigne.</p>
+        <p className="sr-only">{ui.heroAlt}</p>
         {/* source du vol, dessinée dans le canvas ; dans le DOM (invisible) pour la lecture auto sur iOS */}
         <video ref={videoRef} muted playsInline preload="none" aria-hidden="true" className="pointer-events-none absolute size-px opacity-0" />
 
@@ -415,7 +417,7 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
               >
                 {primaryAction.label}
                 <span aria-hidden="true">→</span>
-                {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+                {primaryAction.external && <span className="sr-only"> {ui.directionsNewTab}</span>}
               </a>
               <a
                 href={nav.menuHref}

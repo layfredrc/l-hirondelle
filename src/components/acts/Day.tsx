@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
-import { day, reviews } from '../../data/content'
+import { day, reviews, ui } from '../../data/content'
 import { EASE, cover, useMotion } from '../../lib/motion'
 import { PhotoFrame } from '../PhotoFrame'
 
@@ -31,7 +31,7 @@ export function PressQuote() {
   return (
     <figure ref={ref} className="sticky top-0 flex h-svh flex-col items-center justify-center px-6 text-center text-ink">
       {/* espaces insécables : les guillemets ne restent jamais seuls sur une ligne */}
-      <blockquote className="max-w-[863px] font-display text-[30px] leading-[1.23] font-light text-balance uppercase md:text-[62px]">«{'\u00a0'}{mention.quote}{'\u00a0'}»</blockquote>
+      <blockquote className="max-w-[863px] font-display text-[30px] leading-[1.23] font-light text-balance uppercase md:text-[62px]">{ui.quotes[0]}{mention.quote}{ui.quotes[1]}</blockquote>
       <figcaption className="mt-5 md:mt-6">
         <a
           href={mention.href}
@@ -39,9 +39,9 @@ export function PressQuote() {
           rel="noopener noreferrer"
           className="inline-block py-3 text-[17px] text-balance underline-offset-4 hover:text-cobalt hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:text-lg"
         >
-          {mention.author}, {mention.context}
+          {mention.author}{ui.comma}{mention.context}
           <span aria-hidden="true">{'\u00a0'}↗</span>
-          <span className="sr-only"> ({mention.source}, nouvel onglet)</span>
+          <span className="sr-only"> ({mention.source}) {ui.newTab}</span>
         </a>
       </figcaption>
     </figure>
@@ -63,7 +63,7 @@ export function Day() {
   })
 
   return (
-    <section ref={ref} aria-label="La journée à L'Hirondelle" className="relative z-10 mx-auto max-w-[1440px] pb-20">
+    <section ref={ref} id="journee" aria-label={ui.dayLabel} className="relative z-10 mx-auto max-w-[1440px] pb-20">
       <ol className="flex flex-col gap-[165px] md:gap-[224px]">
         {day.map((item, i) => (
           <li key={item.caption} className={layout[i % layout.length].place}>

@@ -1,4 +1,5 @@
 import { secretMenu, type SecretDish } from '../data/content'
+import { locale } from '../lib/locale'
 import { useDialog } from '../lib/useDialog'
 import { SpiceGauge } from './SpiceGauge'
 
@@ -31,8 +32,8 @@ export function ShowDishModal({ dish, onClose }: { dish: SecretDish | null; onCl
             {dish.cn}
           </h2>
           <div>
-            <p className="text-2xl italic text-ink-soft md:text-3xl">{dish.pinyin}</p>
-            <p className="mt-2 font-display text-3xl leading-tight font-light uppercase text-ink md:text-4xl">{dish.name}</p>
+            {locale === 'fr' && <p className="text-2xl italic text-ink-soft md:text-3xl">{dish.pinyin}</p>}
+            <p lang="fr" className="mt-2 font-display text-3xl leading-tight font-light uppercase text-ink md:text-4xl">{dish.name}</p>
           </div>
           <div className="flex min-h-9 items-center">
             {dish.spice > 0 ? <SpiceGauge level={dish.spice} /> : <p className="text-lg font-bold text-ink-muted">{secretMenu.show.noSpice}</p>}

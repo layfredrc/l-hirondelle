@@ -1,6 +1,8 @@
-import { nav } from '../data/content'
+import { nav, ui } from '../data/content'
+import { locale } from '../lib/locale'
 import { type Page, sectionHref } from '../lib/page'
 import { useDialog } from '../lib/useDialog'
+import { LanguageSwitch } from './LanguageSwitch'
 
 /**
  * Menu plein écran de Fleur (docs/fleur-audit.md §2) : aplat gris opaque, liens centrés en capitales, sans
@@ -37,6 +39,21 @@ export function NavOverlay({ page, open, current, onClose }: { page: Page; open:
           ))}
         </ul>
       </nav>
+
+      {/* les deux langues, à la taille du texte : la langue lue est soulignée comme le nom dans le header, l'autre est un lien */}
+      <div role="group" aria-label={ui.languages} className="-mt-6 flex items-center justify-center gap-5 pb-10 md:-mt-4">
+        {locale === 'fr' ? (
+          <>
+            <span className="border-b border-current text-sm tracking-[0.08em] uppercase md:text-base">Français</span>
+            <LanguageSwitch page={page} className="text-cobalt" />
+          </>
+        ) : (
+          <>
+            <LanguageSwitch page={page} className="text-cobalt" />
+            <span className="border-b border-current font-cn text-xl leading-tight md:text-2xl md:leading-tight">中文</span>
+          </>
+        )}
+      </div>
 
       {/* même gabarit que le header : la croix prend la place du burger */}
       <div className="absolute inset-x-0 top-0 mx-auto flex h-14 max-w-[1440px] items-center justify-end px-4 md:h-16 md:justify-start md:px-10">

@@ -146,6 +146,16 @@ Sur le bleu, le texte et les dessins sont en `paper`. La sélection de texte est
 | Tout le reste (`font-sans`) : texte courant, navigation, liens d'action, boutons, légendes | **Courier Prime** (400, 700 pour les boutons des modales) | `'Courier Prime', 'Courier New', monospace` | OFL, `CourierPrime-Regular/Bold.ttf`. Pas de fichier italique : le navigateur penche le romain. |
 | Chinois (`font-cn`, `font-brush`) | **Ma Shan Zheng**, inchangée | `'Ma Shan Zheng', 'Noto Serif SC', serif` | Réduite aux caractères du site (`__CN_FONT_TEXT__`, `vite.config.ts`). |
 
+**Pages chinoises (`/zh/`, 22/12/2026) : chaque voix a son pendant.** Les piles sont remplacées par `html:lang(zh)` dans `index.css` ; tailles, graisses et couleurs ne changent pas. Le latin et les chiffres restent en Helvetica / Courier.
+
+| Rôle | Pendant chinois | Source |
+|---|---|---|
+| Titres (Helvetica Light) | **PingFang SC Light** sur Apple, sinon **Noto Sans SC** 300 | Google Fonts, réduite (`__ZH_FONT_TEXT__`) |
+| Texte (Courier Prime) | **Zhuque Fangsong** : le fangsong est le style du document tapé, fin et à empattements | OFL, `@fontpkg/zhuque-fangsong-technical-preview`, réduite au build (~130 Ko) et préchargée sur `/zh/` seulement |
+| Pinceau | Ma Shan Zheng, inchangé : enseigne, noms de plats, « 中文 » | id. |
+
+Interligne du texte 1,75 (1,5 pour les phrases en grand), pas de faux gras, guillemets 「」. Sur `/zh/carte/`, le nom chinois passe devant, au pinceau (24 px), et le nom français reste à côté en petit (dessous sur mobile). Dans la Carte Secrète, le pinyin disparaît.
+
 Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la voix de la carte, tapée à la machine. Les titres font le contrepoint, fins et larges.
 
 **Règles :**
@@ -183,6 +193,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 | Élément | Règle |
 |---|---|
 | Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : `mist`, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
+| Langue (`LanguageSwitch.tsx`) | Un lien vers la même page dans l'autre langue, nommé dans cette langue, sans drapeau ni menu : **中文** au pinceau (24 px, 20 sur mobile), **Français** en Courier capitales (« FR » sur mobile). Header : à droite du burger sur desktop, à sa gauche sur mobile, 44 px de cible, cobalt au survol. Menu plein écran : sous les liens, les deux langues, celle qu'on lit soulignée, l'autre en cobalt. Emporte la section en cours (`#…`). |
 | Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`, ou `"page"` sur `/carte/` et `/a-propos/`). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
 | Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
 | Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |

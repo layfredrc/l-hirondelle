@@ -6,6 +6,7 @@ import { Chili, RiceBowl } from './components/Doodles'
 import { Act5Footer } from './components/acts/Act5Footer'
 import { about, aboutKitchen, nav } from './data/content'
 import { loopDrawings, useMotion } from './lib/motion'
+import { sectionHref } from './lib/page'
 
 /** Colonnes de la page About de Fleur, mesurées à 1440 px (450 / 495 / 495), en proportions. */
 const gridClass = 'mx-auto grid max-w-[1440px] md:grid-cols-[450fr_495fr_495fr]'
@@ -44,7 +45,7 @@ export function AboutPage() {
                 </p>
               ))}
               <a
-                href="/#reserver"
+                href={sectionHref('a-propos', '#reserver')}
                 className="group mt-5 inline-flex h-11 items-center gap-3 text-lg uppercase tracking-[0.06em] text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
               >
                 {nav.reserveLabel}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F8F8F8" />
+    <title>关于我们 · L'Hirondelle 波尔多湖南菜</title>
+    <meta
+      name="description"
+      content="Jing 和 Chen 原本从事化学工作，放下一切，在加龙河边开了这家湖南菜餐厅。43 Quai Richelieu, Bordeaux。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="L'Hirondelle" />
+    <meta property="og:title" content="关于我们 · L'Hirondelle 波尔多湖南菜" />
+    <meta
+      property="og:description"
+      content="Jing 和 Chen 原本从事化学工作，放下一切，在加龙河边开了这家湖南菜餐厅。43 Quai Richelieu, Bordeaux。"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- TODO(client) : une fois le domaine connu, ajouter <link rel="canonical">, og:url et og:image (comme index.html) -->
+    <!-- TODO(client) : une fois le domaine connu, passer ces adresses en absolu (exigé par Google) -->
+    <link vite-ignore rel="alternate" hreflang="fr" href="/a-propos/" />
+    <link vite-ignore rel="alternate" hreflang="zh-Hans" href="/zh/a-propos/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="/fonts/CourierPrime-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <!-- Titres : Noto Sans SC Light, le pendant chinois de Helvetica Light, réduite aux caractères du site (vite.config.ts) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300&display=swap&text=__ZH_FONT_TEXT__"
+    />
+    <!-- Texte : Zhuque Fangsong, le pendant de Courier Prime ; @font-face ajouté par vite.config.ts -->
+    <!-- Pinceau de l'enseigne (湘辣诱惑), réduit à ses quatre caractères -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=__CN_FONT_TEXT__" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/a-propos.tsx"></script>
+  </body>
+</html>

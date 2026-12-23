@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { reviews, reviewsVisual, roomPhoto } from '../../data/content'
+import { reviews, reviewsVisual, roomPhoto, ui } from '../../data/content'
 import { PhotoFrame } from '../PhotoFrame'
 import { floatIn, useMotion } from '../../lib/motion'
 
@@ -35,13 +35,13 @@ export function Reviews() {
         {showGoogle &&
           reviews.reviews.map((review, i) => (
             <figure key={i} className="max-w-[34ch]">
-              <blockquote className="leading-relaxed">« {review.text} »</blockquote>
+              <blockquote className="leading-relaxed">{ui.quotes[0]}{review.text}{ui.quotes[1]}</blockquote>
               <figcaption className="mt-3 text-sm text-ink-soft">
                 —{' '}
                 {review.href ? (
                   <a href={review.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-cobalt">
                     {review.author}
-                    <span className="sr-only"> (nouvel onglet)</span>
+                    <span className="sr-only"> {ui.newTab}</span>
                   </a>
                 ) : (
                   review.author
@@ -59,7 +59,7 @@ export function Reviews() {
         >
           {reviews.cta.label}
           <span aria-hidden="true">↗</span>
-          <span className="sr-only"> (nouvel onglet)</span>
+          <span className="sr-only"> {ui.newTab}</span>
         </a>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { about, contact, hero, invitation, nav, secretMenu } from '../../data/content'
+import { about, contact, hero, invitation, nav, secretMenu, ui } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { type Page, sectionHref } from '../../lib/page'
 import { Swallow } from '../Doodles'
@@ -9,7 +9,7 @@ const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em]
 
 /** Une section de l'accueil, ou une page du site. */
 const links: ({ label: string; section: string } | { label: string; page: Page; href: string })[] = [
-  { label: 'La maison', section: '#maison' },
+  { label: nav.overlayLinks[0].label, section: nav.overlayLinks[0].href },
   { label: about.label, page: 'a-propos', href: about.href },
   { label: nav.menuLabel, page: 'carte', href: nav.menuHref },
   { label: secretMenu.title, section: '#carte-secrete' },
@@ -58,7 +58,7 @@ export function Act5Footer({ page }: { page: Page }) {
               {invitation.address.street}
               <br />
               {invitation.address.city}
-              <span className="sr-only"> (Google Maps, nouvel onglet)</span>
+              <span className="sr-only"> {ui.mapsNewTab}</span>
             </a>
           </address>
           <p className="mt-2 leading-relaxed text-ink-soft">{invitation.text}</p>

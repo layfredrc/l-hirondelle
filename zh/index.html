@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFF6E3" />
+    <title>L'Hirondelle 湘辣诱惑 · 波尔多湖南菜餐厅</title>
+    <meta
+      name="description"
+      content="波尔多湖南菜餐厅，地址 43 Quai Richelieu，面朝加龙河。Jing 和 Chen 掌勺，套餐 20.90 € 起，可选素食。"
+    />
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="L'Hirondelle" />
+    <meta property="og:title" content="L'Hirondelle 湘辣诱惑 · 波尔多湖南菜餐厅" />
+    <meta
+      property="og:description"
+      content="波尔多湖南菜餐厅，地址 43 Quai Richelieu，面朝加龙河。Jing 和 Chen 掌勺，套餐 20.90 € 起，可选素食。"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- TODO(client) : une fois le domaine connu, ajouter <link rel="canonical">, og:url et og:image (URL absolue,
+         1200×630, ex. la devanture), et "url" + "telephone" dans le JSON-LD ci-dessous. Horaires à confirmer. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "L'Hirondelle",
+        "description": "波尔多湖南菜餐厅。",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "43 Quai Richelieu",
+          "postalCode": "33000",
+          "addressLocality": "Bordeaux",
+          "addressCountry": "FR"
+        },
+        "servesCuisine": ["中餐", "湖南菜"],
+        "priceRange": "€€",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "12:00",
+            "closes": "14:30"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "19:00",
+            "closes": "22:30"
+          }
+        ]
+      }
+    </script>
+    <!-- TODO(client) : une fois le domaine connu, passer ces adresses en absolu (exigé par Google) -->
+    <link vite-ignore rel="alternate" hreflang="fr" href="/" />
+    <link vite-ignore rel="alternate" hreflang="zh-Hans" href="/zh/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="/fonts/CourierPrime-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <!-- Titres : Noto Sans SC Light, le pendant chinois de Helvetica Light, réduite aux caractères du site (vite.config.ts) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300&display=swap&text=__ZH_FONT_TEXT__"
+    />
+    <!-- Texte : Zhuque Fangsong, le pendant de Courier Prime ; @font-face ajouté par vite.config.ts -->
+    <!-- Pinceau de l'enseigne (湘辣诱惑), réduit à ses quatre caractères -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=__CN_FONT_TEXT__" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
