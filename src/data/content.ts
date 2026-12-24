@@ -458,9 +458,8 @@ export const invitation: InvitationContent = {
 export type ReviewsContent = {
   title: string
   rating: { score: string; count: string; source: string }
-  /** Avis, posts d'influenceurs food ou articles de presse : `href` = lien vers le post ou l'article d'origine. */
-  /** Posts d'influenceurs et articles de presse : citations verbatim, avec le lien vers la source. */
-  mentions: { quote: string; context: string; author: string; source: string; href: string }[]
+  /** Posts d'influenceurs et articles de presse : citations verbatim, avec le lien vers la source ; `embed` = afficher le reel dans « Ils en parlent » (code officiel Instagram). */
+  mentions: { quote?: string; context: string; author: string; source: string; href: string; embed?: string }[]
   reviews: { text: string; author: string; href?: string }[]
   /** Mention visible tant que les avis Google sont des exemples (bloc affiché en dev seulement). */
   placeholderNote: string
@@ -468,7 +467,6 @@ export type ReviewsContent = {
 }
 
 // mentions : citations verbatim, sources vérifiées. Ne citer que des sources postérieures à la reprise par Jing & Chen.
-// IDÉE (plus tard) : intégrer les reels eux-mêmes (embed Instagram / TikTok / Shorts) à côté des citations, chargés au clic pour ne pas alourdir la page.
 // TODO(client) : remplacer les avis Google d'exemple par de vrais avis, puis retirer placeholderNote.
 export const reviews: ReviewsContent = {
   title: 'Ils en parlent',
@@ -479,15 +477,22 @@ export const reviews: ReviewsContent = {
       author: 'Le Guide Ultime',
       source: 'Voir le reel Instagram',
       href: 'https://www.instagram.com/reel/Dgml_WHo1vj/',
+      embed: 'https://www.instagram.com/reel/Dgml_WHo1vj/embed/',
+    },
+    {
+      context: 'sur L’Hirondelle',
+      author: 'Chi Fan Paris',
+      source: 'Voir le reel Instagram',
+      href: 'https://www.instagram.com/reel/DdWk-sdsR0V/',
+      embed: 'https://www.instagram.com/reel/DdWk-sdsR0V/embed/',
     },
   ],
   rating: { score: '[4,x]', count: '[N] avis', source: 'Google' },
   reviews: [
-    { text: 'Le Yi Wan Xiang vaut le détour à lui seul : parfumé, relevé juste comme il faut.', author: '[Prénom · avis Google]' },
-    { text: 'Demandez la carte chinoise ! On sort des sentiers battus, et Jing guide volontiers.', author: '[Prénom · avis Google]' },
-    { text: 'Accueil adorable face à la Garonne. On est reparti avec l’envie de revenir.', author: '[Prénom · avis Google]' },
+    { text: '[Avis Google n° 1, copié mot pour mot depuis la fiche, une à trois phrases]', author: '[Prénom, initiale]' },
+    { text: '[Avis Google n° 2, copié mot pour mot]', author: '[Prénom, initiale]' },
   ],
-  placeholderNote: 'Exemple — à remplacer par un vrai avis',
+  placeholderNote: 'Emplacements : avis réels à coller (visibles en dev seulement)',
   cta: { label: 'Lire les avis sur Google', href: contact.mapsHref },
 }
 
