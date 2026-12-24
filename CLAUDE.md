@@ -72,7 +72,7 @@ src/
 │       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
-├── lib/scribble.ts             # Transition entre les pages (« Blue scribble ») : trait cobalt DrawSVG qui couvre puis s'efface ; clé sessionStorage lue aussi en tête des trois index.html ; rien sous mouvement réduit
+├── lib/scribble.ts             # Transition entre les pages (« Blue scribble ») : trait cobalt DrawSVG qui couvre puis s'efface (tracé `WIDE` en paysage, `TALL` en portrait, jamais étiré) ; clé sessionStorage lue aussi en tête des trois index.html ; rien sous mouvement réduit
 ├── lib/page.ts                 # Type Page + sectionHref (#section sur l'accueil, /#section ailleurs)
 ├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
 ├── App.tsx                     # Accueil (index.html → main.tsx)

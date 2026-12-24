@@ -11,27 +11,43 @@ gsap.registerPlugin(DrawSVGPlugin)
  * Mouvement réduit : navigation native, sans trait.
  */
 const KEY = 'hirondelle:scribble'
-// une boucle large puis une boucle intérieure ; épaisseur en unités du viewBox (pas en %, que Chrome résout plus petit) : à 340, le tracé couvre tout l'écran, avec de la marge (l'œil de la boucle intérieure s'ouvre sous ~300)
-const PATH = 'M60 220C320 0 980 20 930 480C880 960 300 1000 120 760C-40 540 180 250 480 270C780 290 800 520 660 660C520 800 300 740 280 640C260 520 330 440 500 450C700 460 880 640 940 940'
+// Épaisseurs en unités du viewBox (pas en %, que Chrome résout plus petit) : `full` couvre tout l'écran, avec de la marge.
+// Paysage : une boucle large puis une boucle intérieure, étirées à l'écran (l'œil de la boucle intérieure s'ouvre sous ~300).
+const WIDE = {
+  d: 'M60 220C320 0 980 20 930 480C880 960 300 1000 120 760C-40 540 180 250 480 270C780 290 800 520 660 660C520 800 300 740 280 640C260 520 330 440 500 450C700 460 880 640 940 940',
+  viewBox: '0 0 1000 1000',
+  fit: 'none',
+  thin: 50,
+  full: 340,
+}
+// Portrait (téléphone) : des boucles d'écriture qui descendent l'écran, jamais étirées (`slice`), pour que le trait garde une seule épaisseur
+const TALL = {
+  d: 'M62 262C130 80 400 0 460 190C520 400 170 600 135 430C100 260 440 230 470 470C500 720 160 880 130 700C100 520 440 480 470 740C485 850 460 930 420 1010',
+  viewBox: '0 0 600 1000',
+  fit: 'xMidYMid slice',
+  thin: 56,
+  full: 360,
+}
 
-let leaving: gsap.core.Timeline | null = null
+let leaving: { timeline: gsap.core.Timeline; layer: ReturnType<typeof overlay> } | null = null
 
 function overlay() {
+  const stroke = matchMedia('(max-aspect-ratio: 4/5)').matches ? TALL : WIDE
   const el = document.createElement('div')
   el.className = 'scribble'
   el.setAttribute('aria-hidden', 'true')
   el.setAttribute('popover', 'manual')
-  el.innerHTML = `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="${PATH}"/></svg>`
+  el.innerHTML = `<svg viewBox="${stroke.viewBox}" preserveAspectRatio="${stroke.fit}"><path d="${stroke.d}"/></svg>`
   document.body.append(el)
   el.showPopover?.() // couche supérieure : passe aussi au-dessus du menu burger (<dialog> ouvert)
-  return { el, path: el.querySelector('path')! }
+  return { el, path: el.querySelector('path')!, stroke }
 }
 
-function reveal(el: Element, path: SVGPathElement) {
+function reveal({ el, path, stroke }: ReturnType<typeof overlay>) {
   gsap.fromTo(
     path,
-    { drawSVG: '0% 100%', strokeWidth: 340 },
-    { drawSVG: '100% 100%', strokeWidth: 50, duration: 1.25, ease: 'power1.inOut', delay: 0.15, onComplete: () => el.remove() },
+    { drawSVG: '0% 100%', strokeWidth: stroke.full },
+    { drawSVG: '100% 100%', strokeWidth: stroke.thin, duration: 1.25, ease: 'power1.inOut', delay: 0.15, onComplete: () => el.remove() },
   )
 }
 
@@ -47,10 +63,10 @@ function consumeFlag() {
 
 // arrivée : l'écran est déjà bleu (index.html), le trait plein prend le relais puis s'efface
 if (consumeFlag()) {
-  const { el, path } = overlay()
-  gsap.set(path, { drawSVG: '0% 100%', strokeWidth: 340 })
+  const layer = overlay()
+  gsap.set(layer.path, { drawSVG: '0% 100%', strokeWidth: layer.stroke.full })
   delete document.documentElement.dataset.scribble
-  reveal(el, path)
+  reveal(layer)
 }
 
 document.addEventListener('click', (e) => {
@@ -63,8 +79,9 @@ document.addEventListener('click', (e) => {
   if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return
 
   e.preventDefault()
-  const { path } = overlay()
-  leaving = gsap
+  const layer = overlay()
+  const { path, stroke } = layer
+  const timeline = gsap
     .timeline({
       onComplete: () => {
         try {
@@ -75,15 +92,17 @@ document.addEventListener('click', (e) => {
         location.href = url.href
       },
     })
-    .fromTo(path, { drawSVG: '0% 0%', strokeWidth: 50 }, { drawSVG: '0% 100%', duration: 1, ease: 'power1.inOut' }, 0)
-    .to(path, { strokeWidth: 340, duration: 0.75, ease: 'power1.inOut' }, 0.25)
+    .fromTo(path, { drawSVG: '0% 0%', strokeWidth: stroke.thin }, { drawSVG: '0% 100%', duration: 1, ease: 'power1.inOut' }, 0)
+    .to(path, { strokeWidth: stroke.full, duration: 0.75, ease: 'power1.inOut' }, 0.25)
+  leaving = { timeline, layer }
 })
 
 // retour arrière (bfcache) : la page revient telle qu'on l'a quittée, couverte ; on l'efface
 addEventListener('pageshow', (e) => {
   if (!e.persisted || !leaving) return
-  leaving.kill()
+  const { timeline, layer } = leaving
+  timeline.kill()
   leaving = null
   consumeFlag()
-  document.querySelectorAll('.scribble').forEach((el) => reveal(el, el.querySelector('path')!))
+  reveal(layer)
 })
