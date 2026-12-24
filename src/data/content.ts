@@ -1,5 +1,7 @@
 // Textes issus de docs/copywriting_complet_l_hirondelle.md — ne rien inventer ici.
 
+import { hours } from './hours'
+
 export type HeroContent = {
   title: string
   /** Grand titre du hero : la promesse (le nom est déjà dans la nav et sur l'enseigne peinte) */
@@ -145,8 +147,23 @@ export const nav: NavContent = {
   ],
 }
 
-/** Action principale partout (hero, barre mobile, footer) : appeler dès qu'un numéro existe, sinon l'itinéraire. */
-export const primaryAction = contact.phone
+/**
+ * Réservation en ligne, selon VITE_BOOKING : 'demo' (dans le navigateur, `npm run demo`) ou 'api' (serveur de test).
+ * Vide sur le site publié, qui garde la réservation par téléphone.
+ */
+export const onlineBooking = import.meta.env.VITE_BOOKING !== ''
+const testServer = import.meta.env.VITE_BOOKING === 'api'
+export const bookingHref = '/reservation/'
+/** Commande à emporter : démo seulement (`npm run demo`), aucun serveur ne la reçoit encore. */
+export const onlineOrder = import.meta.env.VITE_BOOKING === 'demo'
+export const orderHref = '/commander/'
+if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
+if (onlineOrder) nav.overlayLinks.splice(-1, 0, { label: 'À emporter', href: orderHref })
+
+/** Action principale partout (hero, barre mobile, footer) : réserver en ligne (démo), sinon appeler dès qu'un numéro existe, sinon l'itinéraire. */
+export const primaryAction = onlineBooking
+  ? { label: nav.reserveLabel, href: bookingHref, external: false }
+  : contact.phone
   ? { label: nav.reserveLabel, href: `tel:${contact.phone.tel}`, external: false }
   : { label: nav.visitLabel, href: nav.visitHref, external: true }
 
@@ -442,10 +459,7 @@ export const invitation: InvitationContent = {
   addressLabel: 'Adresse',
   address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
   hoursLabel: 'Horaires',
-  hours: [
-    { days: 'Mardi – Dimanche', slots: ['12h00 – 14h30', '19h00 – 22h30'] },
-    { days: 'Lundi', slots: ['Fermé'] },
-  ],
+  hours,
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A
   access: ['Tram A & C — Porte de Bourgogne', 'Tram C — Place de la Bourse'],
@@ -520,3 +534,193 @@ export const offers = {
     { name: 'Formules', text: 'Menu dès 20,90 €. Options végé. Terrasse sur le Quai Richelieu.', action: 'Horaires & accès', target: '#acces' },
   ],
 } as const
+
+/**
+ * Démo de réservation en ligne (docs/reservation-poc.md).
+ * TODO(client) : textes provisoires, absents du copywriting d'origine ; à valider avant toute mise en ligne.
+ */
+export const booking = {
+  title: 'Réserver une table',
+  text: 'Choisissez le jour et l’heure.',
+  party: 'Couverts',
+  date: 'Date',
+  time: 'Heure',
+  guests: (n: number) => (n > 1 ? `${n} personnes` : '1 personne'),
+  find: 'Trouver une table',
+  slotsTitle: 'Choisissez une heure',
+  services: { midi: 'Midi', soir: 'Soir' },
+  full: 'complet',
+  noSlots: 'Plus de table en ligne ce jour-là.',
+  nextDay: 'Prochaine table',
+  bigParty: (max: number) => `Plus de ${max} personnes ? Appelez-nous.`,
+  next: 'Continuer',
+  back: 'Modifier',
+  detailsTitle: 'À quel nom ?',
+  name: 'Nom',
+  phone: 'Téléphone',
+  note: 'Un mot pour la maison (facultatif)',
+  privacy: 'Vos coordonnées servent uniquement à cette réservation.',
+  submit: 'Réserver',
+  unavailable: 'Cette table vient d’être prise. Choisissez une autre heure.',
+  invalid: 'Vérifiez le nom et le numéro de téléphone (10 chiffres).',
+  doneTitle: 'C’est réservé',
+  doneText: 'Un empêchement ? Appelez-nous.',
+  another: 'Autre réservation',
+  demo: testServer ? 'Version de test : cette réservation ne compte pas. Pour réserver vraiment :' : 'Démonstration : rien n’est envoyé au restaurant. Pour réserver vraiment :',
+  loading: 'Chargement…',
+  offline: 'La réservation en ligne ne répond pas. Appelez-nous :',
+  failed: 'La réservation n’a pas pu être envoyée. Réessayez, ou appelez-nous.',
+
+  toStaff: 'Voir côté restaurant',
+}
+
+/** Réservations fictives de la démo (`day` : 0 = premier jour ouvert). Numéros 06 39 98 : plage réservée à la fiction par l'Arcep. */
+export const bookingSamples: { day: number; time: number; party: number; name: string; phone: string; note: string; source: 'site' | 'telephone' }[] = [
+  { day: 0, time: 1200, party: 2, name: 'Exemple Martin', phone: '06 39 98 00 01', note: '', source: 'site' },
+  { day: 0, time: 1215, party: 4, name: 'Exemple Petit', phone: '06 39 98 00 02', note: 'En terrasse si possible', source: 'telephone' },
+  { day: 0, time: 1275, party: 3, name: 'Exemple Roux', phone: '06 39 98 00 03', note: '', source: 'site' },
+  { day: 1, time: 750, party: 2, name: 'Exemple Blanc', phone: '06 39 98 00 04', note: '', source: 'telephone' },
+  { day: 1, time: 765, party: 5, name: 'Exemple Garnier', phone: '06 39 98 00 05', note: '', source: 'site' },
+  { day: 1, time: 1170, party: 6, name: 'Exemple Faure', phone: '06 39 98 00 06', note: 'Anniversaire', source: 'telephone' },
+  { day: 1, time: 1200, party: 8, name: 'Exemple Mercier', phone: '06 39 98 00 07', note: '', source: 'site' },
+  { day: 1, time: 1200, party: 4, name: 'Exemple Dubois', phone: '06 39 98 00 08', note: '', source: 'site' },
+  { day: 1, time: 1215, party: 5, name: 'Exemple Lambert', phone: '06 39 98 00 09', note: 'Chaise haute', source: 'site' },
+  { day: 2, time: 1185, party: 2, name: 'Exemple Fontaine', phone: '06 39 98 00 10', note: '', source: 'site' },
+]
+
+/** Page de gestion (démo), pour la maison. */
+export const staff = {
+  title: 'Réservations',
+  today: "Aujourd'hui",
+  prevDay: 'Jour précédent',
+  nextDay: 'Jour suivant',
+  pickDay: 'Choisir un jour',
+  add: 'Ajouter',
+  addTitle: 'Nouvelle réservation',
+  edit: 'Modifier',
+  editTitle: 'Modifier la réservation',
+  save: 'Enregistrer',
+  cancel: 'Fermer',
+  overbook: 'À cette heure, la salle serait pleine. Vous pouvez enregistrer quand même.',
+  empty: 'Aucune réservation.',
+  dayOff: 'Fermé ce jour-là.',
+  open: 'Ouvert en ligne',
+  closed: 'Fermé en ligne',
+  peak: (covers: number, seats: number, time: string) => `Au plus fort : ${covers} sur ${seats} à ${time}`,
+  calendarHint: 'Sous chaque jour : couverts attendus',
+  sourceLabel: 'Origine',
+  statusLabel: 'Statut',
+  more: 'Autres actions',
+  undo: 'Défaire',
+  source: { site: 'Site', telephone: 'Téléphone' },
+  status: { confirmed: 'Attendus', seated: 'Arrivés', noshow: 'Pas venus', cancelled: 'Annulée' },
+  actions: { seated: 'Arrivés', noshow: 'Pas venus', cancelled: 'Annuler la réservation', confirmed: 'Rétablir' },
+  settings: 'Réglages',
+  settingsText: 'Ils décident des heures proposées aux clients sur le site.',
+  settingsLabels: {
+    seats: 'Couverts en même temps',
+    duration: 'Durée d’une table (min)',
+    lastArrival: 'Dernière arrivée avant la fin du service (min)',
+    maxParty: 'Couverts maximum en ligne',
+    notice: 'Délai minimum avant l’arrivée (min)',
+  },
+  saved: 'Réglages enregistrés.',
+  note: 'Note',
+  demo: testServer ? 'Version de test : réservations d’essai.' : 'Démonstration : réservations fictives, gardées dans ce navigateur. Pas de mot de passe.',
+  loginTitle: 'Gestion des réservations',
+  password: 'Mot de passe',
+  login: 'Se connecter',
+  logout: 'Se déconnecter',
+  wrongPassword: 'Mot de passe incorrect.',
+  busy: 'Trop d’essais. Attendez un quart d’heure.',
+  offline: 'Le serveur ne répond pas.',
+  retry: 'Réessayer',
+  stale: 'Connexion perdue : la liste n’est peut-être plus à jour.',
+  failed: 'Pas enregistré. Vérifiez la connexion et réessayez.',
+  reset: 'Remettre à zéro',
+  toSite: 'Voir côté client',
+}
+
+/**
+ * Démo de commande à emporter (docs/commande-poc.md).
+ * TODO(client) : textes provisoires, absents du copywriting d'origine ; à valider avant toute mise en ligne.
+ */
+export const order = {
+  title: 'À emporter',
+  text: 'Commandez ici, retirez au restaurant. Vous payez sur place.',
+  link: 'Commander à emporter',
+  open: 'Commandes ouvertes',
+  paused: 'Commandes en ligne suspendues.',
+  minimum: (euros: string) => `Minimum : ${euros}`,
+  pickup: 'Retrait',
+  address: 'Adresse',
+  change: 'Modifier',
+  sections: 'Rubriques de la carte',
+  soldOut: 'Épuisé',
+  illustration: 'Illustration',
+  illustrationLong: 'Photo d’illustration',
+  credits: 'Photos d’illustration, Wikimedia Commons :',
+  add: (name: string) => `Ajouter : ${name}`,
+  choose: (name: string) => `Choisir : ${name}`,
+  inCart: (n: number) => `${n} au panier`,
+  less: 'Un de moins',
+  more: 'Un de plus',
+  required: 'Choisissez une option.',
+  dishNote: 'Une précision pour la cuisine (facultatif)',
+  addToCart: 'Ajouter',
+  update: 'Mettre à jour',
+  close: 'Fermer',
+  cart: 'Panier',
+  viewCart: 'Voir le panier',
+  empty: 'Le panier est vide.',
+  edit: 'Modifier',
+  remove: 'Retirer',
+  total: 'Total',
+  payOnSite: 'À régler au restaurant, au retrait.',
+  missing: (euros: string) => `Encore ${euros} pour atteindre le minimum.`,
+  removeSoldOut: 'Un plat vient d’être épuisé. Retirez-le pour continuer.',
+  checkout: 'Commander',
+  pickupTitle: 'Quand venez-vous ?',
+  asap: 'Dès que possible',
+  later: 'Choisir une heure',
+  day: 'Jour',
+  time: 'Heure',
+  save: 'Valider',
+  timeGone: 'L’heure choisie n’est plus libre. Vérifiez le nouveau retrait avant de commander.',
+  noPickup: 'Plus de retrait possible en ligne pour le moment. Appelez-nous :',
+  detailsTitle: 'À quel nom ?',
+  privacy: 'Vos coordonnées servent uniquement à cette commande.',
+  submit: 'Envoyer la commande',
+  back: 'Revenir au panier',
+  doneTitle: 'C’est commandé',
+  number: (n: number) => `Commande n° ${n}`,
+  status: { new: 'Reçue', preparing: 'En préparation', ready: 'Prête, on vous attend', collected: 'Retirée. Bon appétit !', cancelled: 'Annulée par le restaurant. Appelez-nous.' },
+  problem: 'Un problème ? Appelez-nous.',
+  another: 'Nouvelle commande',
+}
+
+/** Commandes fictives de la démo (`slot` : rang du retrait dans le premier jour ouvert). Numéros réservés à la fiction par l'Arcep. */
+export const orderSamples: { slot: number; name: string; phone: string; status: 'new' | 'preparing' | 'ready'; items: { name: string; qty: number; note?: string }[] }[] = [
+  { slot: 0, name: 'Exemple Martin', phone: '06 39 98 00 01', status: 'ready', items: [{ name: 'Mapo Tofu', qty: 1 }, { name: 'Riz blanc', qty: 1 }] },
+  { slot: 0, name: 'Exemple Petit', phone: '06 39 98 00 02', status: 'preparing', items: [{ name: 'Poulet Gong Bao', qty: 2, note: 'Sans cacahuètes' }, { name: 'Riz cantonais', qty: 2 }] },
+  { slot: 1, name: 'Exemple Roux', phone: '06 39 98 00 03', status: 'new', items: [{ name: 'Porc sauté aux piments verts', qty: 1, note: 'Peu pimenté' }, { name: 'Nouilles à la façon de Wuhan', qty: 1 }, { name: 'Riz blanc', qty: 2 }] },
+]
+
+/** Écran des commandes, côté restaurant (démo). */
+export const staffOrders = {
+  views: 'Écrans',
+  title: 'Commandes',
+  accepting: 'Commandes ouvertes',
+  pausedLabel: 'Commandes suspendues',
+  dishes: 'Plats épuisés',
+  dishesText: 'Un plat épuisé reste affiché sur le site, sans pouvoir être commandé.',
+  settingsText: 'Ils décident des heures de retrait proposées aux clients.',
+  settingsLabels: { prep: 'Temps de préparation (min)', perSlot: 'Commandes par quart d’heure', minimum: 'Montant minimum (€), 0 = aucun' },
+  columns: { new: 'Nouvelles', preparing: 'En préparation', ready: 'Prêtes' },
+  next: { new: 'Préparer', preparing: 'Prête', ready: 'Remise au client' },
+  emptyColumn: 'Rien pour l’instant.',
+  done: 'Terminées',
+  status: { new: 'Nouvelle', preparing: 'En préparation', ready: 'Prête', collected: 'Remise', cancelled: 'Annulée' },
+  cancel: 'Annuler la commande',
+  toSite: 'Voir côté client',
+}

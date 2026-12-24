@@ -1,0 +1,12 @@
+{
+  // lu par Vercel pour compiler les fonctions : réécrit les imports « .ts » en « .js », sinon elles plantent au démarrage
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "module": "nodenext",
+    "strict": true,
+    "skipLibCheck": true,
+    "rewriteRelativeImportExtensions": true
+  }
+}
