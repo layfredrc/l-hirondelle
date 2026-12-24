@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, bookingHref, hero, nav, primaryAction } from '../data/content'
+import { about, bookingHref, hero, nav, orderHref, primaryAction } from '../data/content'
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
@@ -56,7 +56,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
   const [current, setCurrent] = useState<string | null>(null)
 
   const openNav = () => {
-    setCurrent(onHome ? currentSection() : { carte: nav.menuHref, 'a-propos': about.href, reservation: bookingHref }[page])
+    setCurrent(onHome ? currentSection() : { carte: nav.menuHref, 'a-propos': about.href, reservation: bookingHref, commander: orderHref }[page])
     setNavOpen(true)
   }
 
@@ -85,8 +85,8 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
   // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
   const onNight = secretOpen && overSecret
   const tone = onNight ? 'bg-night text-paper' : onHome && overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
-  // la page de réservation porte déjà l'action
-  const showBar = page !== 'reservation' && (!onHome || pastHero) && !overFooter
+  // la réservation et la commande portent déjà leur action
+  const showBar = page !== 'reservation' && page !== 'commander' && (!onHome || pastHero) && !overFooter
 
   return (
     <>

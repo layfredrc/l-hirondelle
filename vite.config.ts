@@ -37,10 +37,10 @@ export default defineConfig(({ mode }) => {
     define: { 'import.meta.env.VITE_BOOKING': JSON.stringify(booking) },
     // trois pages : l'accueil, la carte (/carte/) et « À propos » (/a-propos/) ;
     // la réservation en ligne ne sort qu'avec VITE_BOOKING ('demo' ou 'api'), jamais du site publié ;
-    // la gestion est une application à part (gestion/vite.config.ts), jointe ici pour la démo seulement
+    // la gestion est une application à part (gestion/vite.config.ts), jointe ici pour la démo seulement, comme la commande à emporter (/commander/)
     build: {
       rollupOptions: {
-        input: ['index.html', 'carte/index.html', 'a-propos/index.html', ...(booking ? ['reservation/index.html'] : []), ...(booking === 'demo' ? ['gestion/index.html'] : [])],
+        input: ['index.html', 'carte/index.html', 'a-propos/index.html', ...(booking ? ['reservation/index.html'] : []), ...(booking === 'demo' ? ['commander/index.html', 'gestion/index.html'] : [])],
       },
     },
   }

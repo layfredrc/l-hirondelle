@@ -154,7 +154,11 @@ export const nav: NavContent = {
 export const onlineBooking = import.meta.env.VITE_BOOKING !== ''
 const testServer = import.meta.env.VITE_BOOKING === 'api'
 export const bookingHref = '/reservation/'
+/** Commande à emporter : démo seulement (`npm run demo`), aucun serveur ne la reçoit encore. */
+export const onlineOrder = import.meta.env.VITE_BOOKING === 'demo'
+export const orderHref = '/commander/'
 if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
+if (onlineOrder) nav.overlayLinks.splice(-1, 0, { label: 'À emporter', href: orderHref })
 
 /** Action principale partout (hero, barre mobile, footer) : réserver en ligne (démo), sinon appeler dès qu'un numéro existe, sinon l'itinéraire. */
 export const primaryAction = onlineBooking
@@ -634,5 +638,89 @@ export const staff = {
   stale: 'Connexion perdue : la liste n’est peut-être plus à jour.',
   failed: 'Pas enregistré. Vérifiez la connexion et réessayez.',
   reset: 'Remettre à zéro',
+  toSite: 'Voir côté client',
+}
+
+/**
+ * Démo de commande à emporter (docs/commande-poc.md).
+ * TODO(client) : textes provisoires, absents du copywriting d'origine ; à valider avant toute mise en ligne.
+ */
+export const order = {
+  title: 'À emporter',
+  text: 'Commandez ici, retirez au restaurant. Vous payez sur place.',
+  link: 'Commander à emporter',
+  open: 'Commandes ouvertes',
+  paused: 'Commandes en ligne suspendues.',
+  minimum: (euros: string) => `Minimum : ${euros}`,
+  pickup: 'Retrait',
+  address: 'Adresse',
+  change: 'Modifier',
+  sections: 'Rubriques de la carte',
+  soldOut: 'Épuisé',
+  illustration: 'Illustration',
+  illustrationLong: 'Photo d’illustration',
+  credits: 'Photos d’illustration, Wikimedia Commons :',
+  add: (name: string) => `Ajouter : ${name}`,
+  choose: (name: string) => `Choisir : ${name}`,
+  inCart: (n: number) => `${n} au panier`,
+  less: 'Un de moins',
+  more: 'Un de plus',
+  required: 'Choisissez une option.',
+  dishNote: 'Une précision pour la cuisine (facultatif)',
+  addToCart: 'Ajouter',
+  update: 'Mettre à jour',
+  close: 'Fermer',
+  cart: 'Panier',
+  viewCart: 'Voir le panier',
+  empty: 'Le panier est vide.',
+  edit: 'Modifier',
+  remove: 'Retirer',
+  total: 'Total',
+  payOnSite: 'À régler au restaurant, au retrait.',
+  missing: (euros: string) => `Encore ${euros} pour atteindre le minimum.`,
+  removeSoldOut: 'Un plat vient d’être épuisé. Retirez-le pour continuer.',
+  checkout: 'Commander',
+  pickupTitle: 'Quand venez-vous ?',
+  asap: 'Dès que possible',
+  later: 'Choisir une heure',
+  day: 'Jour',
+  time: 'Heure',
+  save: 'Valider',
+  timeGone: 'L’heure choisie n’est plus libre. Vérifiez le nouveau retrait avant de commander.',
+  noPickup: 'Plus de retrait possible en ligne pour le moment. Appelez-nous :',
+  detailsTitle: 'À quel nom ?',
+  privacy: 'Vos coordonnées servent uniquement à cette commande.',
+  submit: 'Envoyer la commande',
+  back: 'Revenir au panier',
+  doneTitle: 'C’est commandé',
+  number: (n: number) => `Commande n° ${n}`,
+  status: { new: 'Reçue', preparing: 'En préparation', ready: 'Prête, on vous attend', collected: 'Retirée. Bon appétit !', cancelled: 'Annulée par le restaurant. Appelez-nous.' },
+  problem: 'Un problème ? Appelez-nous.',
+  another: 'Nouvelle commande',
+}
+
+/** Commandes fictives de la démo (`slot` : rang du retrait dans le premier jour ouvert). Numéros réservés à la fiction par l'Arcep. */
+export const orderSamples: { slot: number; name: string; phone: string; status: 'new' | 'preparing' | 'ready'; items: { name: string; qty: number; note?: string }[] }[] = [
+  { slot: 0, name: 'Exemple Martin', phone: '06 39 98 00 01', status: 'ready', items: [{ name: 'Mapo Tofu', qty: 1 }, { name: 'Riz blanc', qty: 1 }] },
+  { slot: 0, name: 'Exemple Petit', phone: '06 39 98 00 02', status: 'preparing', items: [{ name: 'Poulet Gong Bao', qty: 2, note: 'Sans cacahuètes' }, { name: 'Riz cantonais', qty: 2 }] },
+  { slot: 1, name: 'Exemple Roux', phone: '06 39 98 00 03', status: 'new', items: [{ name: 'Porc sauté aux piments verts', qty: 1, note: 'Peu pimenté' }, { name: 'Nouilles à la façon de Wuhan', qty: 1 }, { name: 'Riz blanc', qty: 2 }] },
+]
+
+/** Écran des commandes, côté restaurant (démo). */
+export const staffOrders = {
+  views: 'Écrans',
+  title: 'Commandes',
+  accepting: 'Commandes ouvertes',
+  pausedLabel: 'Commandes suspendues',
+  dishes: 'Plats épuisés',
+  dishesText: 'Un plat épuisé reste affiché sur le site, sans pouvoir être commandé.',
+  settingsText: 'Ils décident des heures de retrait proposées aux clients.',
+  settingsLabels: { prep: 'Temps de préparation (min)', perSlot: 'Commandes par quart d’heure', minimum: 'Montant minimum (€), 0 = aucun' },
+  columns: { new: 'Nouvelles', preparing: 'En préparation', ready: 'Prêtes' },
+  next: { new: 'Préparer', preparing: 'Prête', ready: 'Remise au client' },
+  emptyColumn: 'Rien pour l’instant.',
+  done: 'Terminées',
+  status: { new: 'Nouvelle', preparing: 'En préparation', ready: 'Prête', collected: 'Remise', cancelled: 'Annulée' },
+  cancel: 'Annuler la commande',
   toSite: 'Voir côté client',
 }

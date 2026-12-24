@@ -6,3 +6,6 @@ export const hours = [
 
 // Hypothèses de démo, modifiables dans la page de gestion. TODO(client) : capacité réelle, durée d'un repas, dernière arrivée.
 export const bookingDefaults = { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 }
+
+// Commande à emporter, hypothèses de démo. TODO(client) : temps de préparation, commandes par quart d'heure, montant minimum.
+export const orderDefaults = { prep: 30, perSlot: 4, minimum: 0 }

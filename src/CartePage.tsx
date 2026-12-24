@@ -3,7 +3,7 @@ import { Nav } from './components/Nav'
 import { PhotoFrame } from './components/PhotoFrame'
 import { SmoothScroll } from './components/SmoothScroll'
 import { SpiceGauge } from './components/SpiceGauge'
-import { fullMenu, type MenuItem } from './data/content'
+import { fullMenu, type MenuItem, onlineOrder, order, orderHref } from './data/content'
 
 // sections encore vides (en attente de Jing & Chen) : masquées
 const sections = fullMenu.sections.filter((section) => section.items.length > 0)
@@ -73,6 +73,11 @@ export function CartePage() {
         <div className="px-5 pt-5 pb-15 md:px-10 md:pb-[50px]">
           <h1 className="text-[28px] leading-[1.25] uppercase md:text-[33px]">{fullMenu.title}</h1>
           <p className="mt-1 text-sm leading-[1.4] md:text-base md:leading-[1.4]">{fullMenu.lede}</p>
+          {onlineOrder && (
+            <a href={orderHref} className="mt-3 inline-flex min-h-11 items-center uppercase tracking-[0.06em] text-cobalt underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt">
+              {order.link}&nbsp;<span aria-hidden="true">→</span>
+            </a>
+          )}
           <div className="mt-10 space-y-15 md:space-y-[30px]">
             {sections.map((section) => (
               <section key={section.id} id={section.id} aria-labelledby={`${section.id}-titre`}>
