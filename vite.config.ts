@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /** Caractères chinois présents dans src/ (contenu, composants). */
 function cjkChars(dir: string, found = new Set<string>()): Set<string> {
@@ -28,8 +28,18 @@ function cnFontSubset(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss(), cnFontSubset()],
-  // trois pages : l'accueil, la carte (/carte/) et « À propos » (/a-propos/)
-  build: { rollupOptions: { input: ['index.html', 'carte/index.html', 'a-propos/index.html'] } },
+export default defineConfig(({ mode }) => {
+  const booking = loadEnv(mode, process.cwd()).VITE_BOOKING ?? ''
+  return {
+    plugins: [react(), tailwindcss(), cnFontSubset()],
+    // toujours défini, même vide : le code de la démo disparaît du build publié
+    define: { 'import.meta.env.VITE_BOOKING': JSON.stringify(booking) },
+    // trois pages : l'accueil, la carte (/carte/) et « À propos » (/a-propos/) ;
+    // la réservation en ligne et sa gestion ne sortent que du build de démo (npm run build:demo), jamais du site publié
+    build: {
+      rollupOptions: {
+        input: ['index.html', 'carte/index.html', 'a-propos/index.html', ...(booking === 'demo' ? ['reservation/index.html', 'gestion/index.html'] : [])],
+      },
+    },
+  }
 })

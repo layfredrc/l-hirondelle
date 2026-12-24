@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, hero, nav, primaryAction } from '../data/content'
+import { about, bookingHref, hero, nav, primaryAction } from '../data/content'
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
@@ -56,7 +56,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
   const [current, setCurrent] = useState<string | null>(null)
 
   const openNav = () => {
-    setCurrent(onHome ? currentSection() : onMenuPage ? nav.menuHref : about.href)
+    setCurrent(onHome ? currentSection() : { carte: nav.menuHref, 'a-propos': about.href, reservation: bookingHref }[page])
     setNavOpen(true)
   }
 
@@ -85,7 +85,8 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
   // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
   const onNight = secretOpen && overSecret
   const tone = onNight ? 'bg-night text-paper' : onHome && overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
-  const showBar = (!onHome || pastHero) && !overFooter
+  // la page de réservation porte déjà l'action
+  const showBar = page !== 'reservation' && (!onHome || pastHero) && !overFooter
 
   return (
     <>
@@ -120,6 +121,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
             <a
               href={primaryAction.href}
               {...(primaryAction.external ? externalProps : {})}
+              aria-current={page === 'reservation' ? 'page' : undefined}
               className={linkClass}
             >
               {primaryAction.external ? 'Venir' : primaryAction.label}

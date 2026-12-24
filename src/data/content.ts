@@ -145,8 +145,18 @@ export const nav: NavContent = {
   ],
 }
 
-/** Action principale partout (hero, barre mobile, footer) : appeler dès qu'un numéro existe, sinon l'itinéraire. */
-export const primaryAction = contact.phone
+/**
+ * Réservation en ligne : démo seulement (`npm run demo`, fichier .env.demo). Sans ce mode, le site publié
+ * garde la réservation par téléphone : tant qu'aucun serveur ne reçoit les demandes, le formulaire mentirait.
+ */
+export const onlineBooking = import.meta.env.VITE_BOOKING === 'demo'
+export const bookingHref = '/reservation/'
+if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
+
+/** Action principale partout (hero, barre mobile, footer) : réserver en ligne (démo), sinon appeler dès qu'un numéro existe, sinon l'itinéraire. */
+export const primaryAction = onlineBooking
+  ? { label: nav.reserveLabel, href: bookingHref, external: false }
+  : contact.phone
   ? { label: nav.reserveLabel, href: `tel:${contact.phone.tel}`, external: false }
   : { label: nav.visitLabel, href: nav.visitHref, external: true }
 
@@ -520,3 +530,90 @@ export const offers = {
     { name: 'Formules', text: 'Menu dès 20,90 €. Options végé. Terrasse sur le Quai Richelieu.', action: 'Horaires & accès', target: '#acces' },
   ],
 } as const
+
+/**
+ * Démo de réservation en ligne (docs/reservation-poc.md).
+ * TODO(client) : textes provisoires, absents du copywriting d'origine ; à valider avant toute mise en ligne.
+ */
+export const booking = {
+  title: 'Réserver une table',
+  text: 'Choisissez le jour et l’heure.',
+  party: 'Couverts',
+  date: 'Date',
+  time: 'Heure',
+  guests: (n: number) => (n > 1 ? `${n} personnes` : '1 personne'),
+  find: 'Trouver une table',
+  slotsTitle: 'Choisissez une heure',
+  services: { midi: 'Midi', soir: 'Soir' },
+  full: 'complet',
+  noSlots: 'Plus de table en ligne ce jour-là.',
+  nextDay: 'Prochaine table',
+  bigParty: (max: number) => `Plus de ${max} personnes ? Appelez-nous.`,
+  next: 'Continuer',
+  back: 'Modifier',
+  detailsTitle: 'À quel nom ?',
+  name: 'Nom',
+  phone: 'Téléphone',
+  note: 'Un mot pour la maison (facultatif)',
+  privacy: 'Vos coordonnées servent uniquement à cette réservation.',
+  submit: 'Réserver',
+  unavailable: 'Cette table vient d’être prise. Choisissez une autre heure.',
+  invalid: 'Vérifiez le nom et le numéro de téléphone (10 chiffres).',
+  doneTitle: 'C’est réservé',
+  doneText: 'Un empêchement ? Appelez-nous.',
+  another: 'Autre réservation',
+  demo: 'Démonstration : rien n’est envoyé au restaurant. Pour réserver vraiment :',
+  toStaff: 'Voir côté restaurant',
+}
+
+// Hypothèses de démo, modifiables dans la page de gestion. TODO(client) : capacité réelle, durée d'un repas, dernière arrivée.
+export const bookingDefaults = { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 }
+
+/** Réservations fictives de la démo (`day` : 0 = premier jour ouvert). Numéros 06 39 98 : plage réservée à la fiction par l'Arcep. */
+export const bookingSamples: { day: number; time: number; party: number; name: string; phone: string; note: string; source: 'site' | 'telephone' }[] = [
+  { day: 0, time: 1200, party: 2, name: 'Exemple Martin', phone: '06 39 98 00 01', note: '', source: 'site' },
+  { day: 0, time: 1215, party: 4, name: 'Exemple Petit', phone: '06 39 98 00 02', note: 'En terrasse si possible', source: 'telephone' },
+  { day: 0, time: 1275, party: 3, name: 'Exemple Roux', phone: '06 39 98 00 03', note: '', source: 'site' },
+  { day: 1, time: 750, party: 2, name: 'Exemple Blanc', phone: '06 39 98 00 04', note: '', source: 'telephone' },
+  { day: 1, time: 765, party: 5, name: 'Exemple Garnier', phone: '06 39 98 00 05', note: '', source: 'site' },
+  { day: 1, time: 1170, party: 6, name: 'Exemple Faure', phone: '06 39 98 00 06', note: 'Anniversaire', source: 'telephone' },
+  { day: 1, time: 1200, party: 8, name: 'Exemple Mercier', phone: '06 39 98 00 07', note: '', source: 'site' },
+  { day: 1, time: 1200, party: 4, name: 'Exemple Dubois', phone: '06 39 98 00 08', note: '', source: 'site' },
+  { day: 1, time: 1215, party: 5, name: 'Exemple Lambert', phone: '06 39 98 00 09', note: 'Chaise haute', source: 'site' },
+  { day: 2, time: 1185, party: 2, name: 'Exemple Fontaine', phone: '06 39 98 00 10', note: '', source: 'site' },
+]
+
+/** Page de gestion (démo), pour la maison. */
+export const staff = {
+  title: 'Réservations',
+  today: "Aujourd'hui",
+  prevDay: 'Jour précédent',
+  nextDay: 'Jour suivant',
+  add: 'Ajouter',
+  addTitle: 'Nouvelle réservation',
+  edit: 'Modifier',
+  editTitle: 'Modifier la réservation',
+  save: 'Enregistrer',
+  close: 'Fermer',
+  empty: 'Aucune réservation.',
+  dayOff: 'Fermé ce jour-là.',
+  closed: 'fermé à la réservation en ligne',
+  closeService: 'Fermer ce service',
+  openService: 'Rouvrir ce service',
+  source: { site: 'site', telephone: 'téléphone' },
+  status: { confirmed: 'Attendus', seated: 'Arrivés', noshow: 'Pas venus', cancelled: 'Annulée' },
+  actions: { seated: 'Arrivés', noshow: 'Pas venus', cancelled: 'Annuler', confirmed: 'Rétablir' },
+  settings: 'Réglages',
+  settingsLabels: {
+    seats: 'Couverts en même temps',
+    duration: 'Durée d’une table (min)',
+    lastArrival: 'Dernière arrivée avant la fin du service (min)',
+    maxParty: 'Couverts maximum en ligne',
+    notice: 'Délai minimum avant l’arrivée (min)',
+  },
+  saved: 'Réglages enregistrés.',
+  note: 'Note',
+  demo: 'Démonstration : réservations fictives, gardées dans ce navigateur. Pas de mot de passe.',
+  reset: 'Remettre à zéro',
+  toSite: 'Voir côté client',
+}

@@ -360,6 +360,8 @@ export const withMotion = (fn: () => void) => {
 
 ## 10. À part : ce qui demande un service externe
 
+**Mise à jour (24/12/2026) :** une démo sur mesure existe pour comparer, hors du site publié (`docs/reservation-poc.md`).
+
 **Décision du propriétaire (21/12/2026).** Fleur s'appuie sur les solutions intégrées de Wix : Wix Table Reservations pour la réservation, observée ici, et, d'après le propriétaire, la solution de click & collect de Wix. Aucune page de commande n'est liée dans la démo, donc ce module n'a pas été audité. **Pour l'instant, L'Hirondelle reste un site custom** : la réservation passe par le téléphone, sans module en ligne ni click & collect. Si les gérants tiennent à la réservation en ligne ou au click & collect, le site passera sur Wix pour utiliser ces modules natifs. Les lignes « TheFork, Zenchef, Google » ci-dessous ne restent que comme alternatives, si l'on gardait le site custom.
 
 | Besoin | Options | Ce qu'il faut de notre côté | Ce qu'il faut du client |

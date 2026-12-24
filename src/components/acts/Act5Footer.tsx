@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { about, contact, hero, invitation, nav, secretMenu } from '../../data/content'
+import { about, bookingHref, contact, hero, invitation, nav, onlineBooking, secretMenu } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { type Page, sectionHref } from '../../lib/page'
 import { Swallow } from '../Doodles'
@@ -13,7 +13,7 @@ const links: ({ label: string; section: string } | { label: string; page: Page; 
   { label: about.label, page: 'a-propos', href: about.href },
   { label: nav.menuLabel, page: 'carte', href: nav.menuHref },
   { label: secretMenu.title, section: '#carte-secrete' },
-  { label: nav.reserveLabel, section: '#reserver' },
+  onlineBooking ? { label: nav.reserveLabel, page: 'reservation', href: bookingHref } : { label: nav.reserveLabel, section: '#reserver' },
 ]
 
 /**

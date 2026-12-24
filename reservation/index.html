@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>Réserver · L'Hirondelle, cuisine du Hunan à Bordeaux</title>
+    <!-- démo : à retirer le jour où la réservation en ligne est réelle -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="/fonts/CourierPrime-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <!-- Noto Serif SC réduite aux caractères du site : le paramètre text est rempli par vite.config.ts -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap&text=__CN_FONT_TEXT__"
+    />
+    <!-- Pinceau de l'enseigne (湘辣诱惑), réduit à ses quatre caractères -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=__CN_FONT_TEXT__" />
+    <!-- Transition (src/lib/scribble.ts) : arrivée par le trait bleu, la page naît recouverte. Secours : visible après 4 s. -->
+    <script>
+      try {
+        if (sessionStorage.getItem('hirondelle:scribble') !== null) {
+          document.documentElement.dataset.scribble = ''
+          setTimeout(() => delete document.documentElement.dataset.scribble, 4000)
+        }
+      } catch {}
+    </script>
+    <style>
+      html[data-scribble] { background: #2238a8; }
+      html[data-scribble] body { visibility: hidden; }
+      .scribble { visibility: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/reservation-main.tsx"></script>
+  </body>
+</html>
