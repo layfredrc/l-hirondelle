@@ -3,6 +3,7 @@ import { CalendarIcon } from 'lucide-react'
 import { booking, invitation, staff } from '../data/content'
 import { type Details, longDate, parisNow, type Reservation, servicesOn, slotsOn, STEP } from '../lib/booking'
 import { saveByStaff, useBooking } from '../lib/bookingStore'
+import { attempt } from './attempt'
 import { fmt } from '../lib/openStatus'
 import { fromDate, toDate } from './dates'
 import { Button } from './ui/button'
@@ -18,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
  */
 export function ReservationDialog({ date, reservation, onClose }: { date: string; reservation?: Reservation; onClose: (saved?: string) => void }) {
   const state = useBooking()
+  const [saving, setSaving] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [d, setD] = useState<Details>(() => {
     const now = parisNow()
@@ -34,8 +36,11 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!times.includes(d.time)) return
-    await saveByStaff({ ...d, name: d.name.trim(), phone: d.phone.trim(), note: d.note.trim() }, reservation?.id)
-    onClose(d.date)
+    if (saving) return
+    setSaving(true)
+    const ok = await attempt(() => saveByStaff({ ...d, name: d.name.trim(), phone: d.phone.trim(), note: d.note.trim() }, reservation?.id))
+    setSaving(false)
+    if (ok) onClose(d.date) // sinon la saisie reste à l'écran
   }
 
   return (
@@ -103,7 +108,7 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
           </div>
           <DialogFooter className="mt-2 sm:col-span-2">
             <Button variant="outline" onClick={() => onClose()}>{staff.cancel}</Button>
-            <Button type="submit">{staff.save}</Button>
+            <Button type="submit" disabled={saving}>{staff.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

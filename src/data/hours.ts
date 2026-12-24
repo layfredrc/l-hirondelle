@@ -1,0 +1,8 @@
+// Données partagées par le site et le serveur de réservation (api/) : aucun import, rien de propre au navigateur.
+export const hours = [
+  { days: 'Mardi – Dimanche', slots: ['12h00 – 14h30', '19h00 – 22h30'] },
+  { days: 'Lundi', slots: ['Fermé'] },
+]
+
+// Hypothèses de démo, modifiables dans la page de gestion. TODO(client) : capacité réelle, durée d'un repas, dernière arrivée.
+export const bookingDefaults = { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 }

@@ -3,11 +3,20 @@ import { booking, bookingHref, invitation } from '../../data/content'
 import { addDays, HORIZON, isBookableDay, nextFreeDay, parisNow, slotsOn } from '../../lib/booking'
 import { useBooking } from '../../lib/bookingStore'
 import { fmt } from '../../lib/openStatus'
+import { BookingGate } from './BookingGate'
 import { DateField } from './DateField'
 import { borderedInk, Field, Select } from './fields'
 
 /** Version compacte de l'accueil (section 7 de Fleur) : couverts, date, heure, puis la page de réservation, déjà remplie. */
 export default function BookingBar() {
+  return (
+    <BookingGate fallback={(message) => <div className="mt-14 grid h-80 place-items-center text-center md:h-20">{message}</div>}>
+      <Bar />
+    </BookingGate>
+  )
+}
+
+function Bar() {
   const state = useBooking()
   const [now] = useState(parisNow)
   const [party, setParty] = useState(2)

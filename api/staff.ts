@@ -1,0 +1,72 @@
+import { insertReservation, staffState, transaction } from '../server/db.ts'
+import { day, details, handler, json, oneOf, readBody, Refused, requireStaff, uuid, whole } from '../server/http.ts'
+import { addDays, parisNow } from '../src/lib/booking.ts'
+
+const HISTORY = 90
+const since = () => addDays(parisNow().date, -HISTORY)
+
+export const GET = handler(async (request) => {
+  requireStaff(request)
+  return json({ state: await transaction((db) => staffState(db, since())) })
+})
+
+/** Actions de la maison ; chacune renvoie l'état à jour. Pas de contrôle de capacité : c'est elle qui décide. */
+export const POST = handler(async (request) => {
+  requireStaff(request)
+  const body = await readBody(request)
+  switch (body.action) {
+    case 'add': {
+      const id = uuid(body.id)
+      const d = details(body.details)
+      return json({ state: await transaction(async (db) => (await insertReservation(db, id, d, 'telephone'), staffState(db, since())), d.date) })
+    }
+    case 'edit': {
+      const id = uuid(body.id)
+      const d = details(body.details)
+      return json({
+        state: await transaction(async (db) => {
+          const { rowCount } = await db.query('update reservations set date = $2, time = $3, party = $4, name = $5, phone = $6, note = $7 where id = $1', [id, d.date, d.time, d.party, d.name, d.phone, d.note])
+          if (!rowCount) throw new Refused(404, 'missing')
+          return staffState(db, since())
+        }, d.date),
+      })
+    }
+    case 'status': {
+      const id = uuid(body.id)
+      const status = oneOf(body.status, ['confirmed', 'seated', 'noshow', 'cancelled'])
+      return json({
+        state: await transaction(async (db) => {
+          const { rowCount } = await db.query('update reservations set status = $2 where id = $1', [id, status])
+          if (!rowCount) throw new Refused(404, 'missing')
+          return staffState(db, since())
+        }, day(body.date)),
+      })
+    }
+    case 'closed': {
+      const date = day(body.date)
+      const service = oneOf(body.service, ['midi', 'soir'])
+      return json({
+        state: await transaction(async (db) => {
+          await db.query(body.closed === true ? 'insert into closures (date, service) values ($1, $2) on conflict do nothing' : 'delete from closures where date = $1 and service = $2', [date, service])
+          return staffState(db, since())
+        }, date),
+      })
+    }
+    case 'settings': {
+      const s = (body.settings ?? {}) as Record<string, unknown>
+      const values = [whole(s.seats, 1, 300), whole(s.duration, 15, 300), whole(s.lastArrival, 0, 120), whole(s.maxParty, 1, 30), whole(s.notice, 0, 1440)]
+      return json({
+        state: await transaction(async (db) => {
+          await db.query(
+            `insert into settings (seats, duration, last_arrival, max_party, notice) values ($1, $2, $3, $4, $5)
+             on conflict (only_row) do update set seats = $1, duration = $2, last_arrival = $3, max_party = $4, notice = $5`,
+            values,
+          )
+          return staffState(db, since())
+        }),
+      })
+    }
+    default:
+      throw new Refused(400, 'invalid')
+  }
+})

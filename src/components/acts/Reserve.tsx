@@ -3,8 +3,8 @@ import { contact, invitation } from '../../data/content'
 import { openStatus } from '../../lib/openStatus'
 import { RiceBowl } from '../Doodles'
 
-// condition écrite en toutes lettres : le build publié la remplace par `false` et n'embarque rien de la démo
-const BookingBar = import.meta.env.VITE_BOOKING === 'demo' ? lazy(() => import('../booking/BookingBar')) : null
+// condition écrite en toutes lettres : le build publié la remplace par une chaîne vide et n'embarque rien de la démo
+const BookingBar = import.meta.env.VITE_BOOKING ? lazy(() => import('../booking/BookingBar')) : null
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink-soft'
 const valueClass = 'mt-1 text-lg'

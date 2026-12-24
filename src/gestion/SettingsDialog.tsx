@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { staff } from '../data/content'
 import type { Settings } from '../lib/booking'
 import { saveSettings, useBooking } from '../lib/bookingStore'
+import { attempt } from './attempt'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from './ui/dialog'
 import { Input, Label } from './ui/input'
@@ -18,7 +19,7 @@ export function SettingsDialog() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    await saveSettings(Object.fromEntries(KEYS.map((k) => [k, Number(data.get(k))])) as Settings)
+    if (!(await attempt(() => saveSettings(Object.fromEntries(KEYS.map((k) => [k, Number(data.get(k))])) as Settings)))) return
     setOpen(false)
     toast.success(staff.saved)
   }

@@ -24,6 +24,8 @@ export type BookingState = { reservations: Reservation[]; /** « date:service »
 export type Now = { date: string; min: number }
 export type Slot = { time: number; service: ServiceId; state: 'free' | 'full' | 'past' }
 export type Refusal = 'invalid' | 'unavailable'
+/** `network` : pas de réponse du serveur. */
+export type BookResult = { ok: true; reservation: Reservation } | { ok: false; reason: Refusal | 'network' }
 
 export const STEP = 15
 /** Jours ouverts à la réservation en ligne, à partir d'aujourd'hui. */

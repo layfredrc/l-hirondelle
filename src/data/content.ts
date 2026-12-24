@@ -1,5 +1,7 @@
 // Textes issus de docs/copywriting_complet_l_hirondelle.md — ne rien inventer ici.
 
+import { hours } from './hours'
+
 export type HeroContent = {
   title: string
   /** Grand titre du hero : la promesse (le nom est déjà dans la nav et sur l'enseigne peinte) */
@@ -146,10 +148,11 @@ export const nav: NavContent = {
 }
 
 /**
- * Réservation en ligne : démo seulement (`npm run demo`, fichier .env.demo). Sans ce mode, le site publié
- * garde la réservation par téléphone : tant qu'aucun serveur ne reçoit les demandes, le formulaire mentirait.
+ * Réservation en ligne, selon VITE_BOOKING : 'demo' (dans le navigateur, `npm run demo`) ou 'api' (serveur de test).
+ * Vide sur le site publié, qui garde la réservation par téléphone.
  */
-export const onlineBooking = import.meta.env.VITE_BOOKING === 'demo'
+export const onlineBooking = import.meta.env.VITE_BOOKING !== ''
+const testServer = import.meta.env.VITE_BOOKING === 'api'
 export const bookingHref = '/reservation/'
 if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
 
@@ -452,10 +455,7 @@ export const invitation: InvitationContent = {
   addressLabel: 'Adresse',
   address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
   hoursLabel: 'Horaires',
-  hours: [
-    { days: 'Mardi – Dimanche', slots: ['12h00 – 14h30', '19h00 – 22h30'] },
-    { days: 'Lundi', slots: ['Fermé'] },
-  ],
+  hours,
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A
   access: ['Tram A & C — Porte de Bourgogne', 'Tram C — Place de la Bourse'],
@@ -562,12 +562,13 @@ export const booking = {
   doneTitle: 'C’est réservé',
   doneText: 'Un empêchement ? Appelez-nous.',
   another: 'Autre réservation',
-  demo: 'Démonstration : rien n’est envoyé au restaurant. Pour réserver vraiment :',
+  demo: testServer ? 'Version de test : cette réservation ne compte pas. Pour réserver vraiment :' : 'Démonstration : rien n’est envoyé au restaurant. Pour réserver vraiment :',
+  loading: 'Chargement…',
+  offline: 'La réservation en ligne ne répond pas. Appelez-nous :',
+  failed: 'La réservation n’a pas pu être envoyée. Réessayez, ou appelez-nous.',
+
   toStaff: 'Voir côté restaurant',
 }
-
-// Hypothèses de démo, modifiables dans la page de gestion. TODO(client) : capacité réelle, durée d'un repas, dernière arrivée.
-export const bookingDefaults = { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 }
 
 /** Réservations fictives de la démo (`day` : 0 = premier jour ouvert). Numéros 06 39 98 : plage réservée à la fiction par l'Arcep. */
 export const bookingSamples: { day: number; time: number; party: number; name: string; phone: string; note: string; source: 'site' | 'telephone' }[] = [
@@ -621,7 +622,17 @@ export const staff = {
   },
   saved: 'Réglages enregistrés.',
   note: 'Note',
-  demo: 'Démonstration : réservations fictives, gardées dans ce navigateur. Pas de mot de passe.',
+  demo: testServer ? 'Version de test : réservations d’essai.' : 'Démonstration : réservations fictives, gardées dans ce navigateur. Pas de mot de passe.',
+  loginTitle: 'Gestion des réservations',
+  password: 'Mot de passe',
+  login: 'Se connecter',
+  logout: 'Se déconnecter',
+  wrongPassword: 'Mot de passe incorrect.',
+  busy: 'Trop d’essais. Attendez un quart d’heure.',
+  offline: 'Le serveur ne répond pas.',
+  retry: 'Réessayer',
+  stale: 'Connexion perdue : la liste n’est peut-être plus à jour.',
+  failed: 'Pas enregistré. Vérifiez la connexion et réessayez.',
   reset: 'Remettre à zéro',
   toSite: 'Voir côté client',
 }

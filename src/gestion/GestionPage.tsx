@@ -3,9 +3,11 @@ import { CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLin
 import { toast, Toaster } from 'sonner'
 import { booking, bookingHref, hero, invitation, staff } from '../data/content'
 import { addDays, closureKey, isActive, longDate, parisNow, peak, type Reservation, serviceOf, servicesOn, type Status } from '../lib/booking'
-import { resetDemo, setClosed, setStatus, useBooking } from '../lib/bookingStore'
+import { logout, resetDemo, setClosed, setStatus, useBooking, useConnection } from '../lib/bookingStore'
 import { fmt } from '../lib/openStatus'
+import { attempt } from './attempt'
 import { fromDate, toDate } from './dates'
+import { StaffGate } from './StaffGate'
 import { ReservationDialog } from './ReservationDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { Badge } from './ui/badge'
@@ -25,8 +27,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 
 /** Chaque changement se défait depuis le message : on clique vite pendant un service. */
 async function changeStatus(r: Reservation, status: Status) {
-  await setStatus(r.id, status)
-  if (status !== 'confirmed') toast(`${r.name} : ${staff.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => setStatus(r.id, r.status) } })
+  if (!(await attempt(() => setStatus(r, status)))) return
+  if (status !== 'confirmed') toast(`${r.name} : ${staff.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => attempt(() => setStatus(r, r.status)) } })
 }
 
 /** « 0612345678 » se lit « 06 12 34 56 78 » ; les autres formats restent tels que saisis. */
@@ -85,6 +87,18 @@ function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
 
 /** Côté restaurant (/gestion/, démo), en shadcn/ui : la journée service par service, l'ajout des appels, la fermeture d'un service, les réglages. */
 export function GestionPage() {
+  return (
+    <>
+      <StaffGate>
+        <Agenda />
+      </StaffGate>
+      <Toaster position="bottom-center" theme="light" />
+    </>
+  )
+}
+
+function Agenda() {
+  const connection = useConnection()
   const state = useBooking()
   const [today, setToday] = useState(() => parisNow().date)
   const [date, setDate] = useState(today)
@@ -124,12 +138,15 @@ export function GestionPage() {
       <div className="flex flex-wrap items-center justify-center gap-x-2 border-b border-amber-200 bg-amber-50 px-4 py-1 text-center text-sm text-amber-950">
         <span>{staff.demo}</span>
         <span>
-          <Button variant="link" size="sm" onClick={() => resetDemo()}>{staff.reset}</Button>
+          {resetDemo && <Button variant="link" size="sm" onClick={() => resetDemo?.()}>{staff.reset}</Button>}
+          {logout && <Button variant="link" size="sm" onClick={() => attempt(async () => logout?.())}>{staff.logout}</Button>}
           <Button variant="link" size="sm" asChild>
             <a href={bookingHref} target="_blank">{staff.toSite}<ExternalLinkIcon /><span className="sr-only"> (nouvel onglet)</span></a>
           </Button>
         </span>
       </div>
+
+      {connection === 'stale' && <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">{staff.stale}</p>}
 
       <header className="sticky top-0 z-20 border-b bg-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -177,7 +194,7 @@ export function GestionPage() {
                     </CardTitle>
                     <div className="flex items-center gap-2">
                       <Label htmlFor={`open-${s.id}`} className="font-normal">{closed ? staff.closed : staff.open}</Label>
-                      <Switch id={`open-${s.id}`} checked={!closed} onCheckedChange={(open) => setClosed(date, s.id, !open)} />
+                      <Switch id={`open-${s.id}`} checked={!closed} onCheckedChange={(open) => attempt(() => setClosed(date, s.id, !open))} />
                     </div>
                   </div>
                   {active.length > 0 && (
@@ -235,7 +252,6 @@ export function GestionPage() {
           }}
         />
       )}
-      <Toaster position="bottom-center" theme="light" />
     </div>
   )
 }

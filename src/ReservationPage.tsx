@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Nav } from './components/Nav'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Act5Footer } from './components/acts/Act5Footer'
+import { BookingGate } from './components/booking/BookingGate'
 import { DateField } from './components/booking/DateField'
 import { borderedPaper, Field, fieldClass, Select } from './components/booking/fields'
 import { booking, contact, invitation } from './data/content'
@@ -19,7 +20,23 @@ function PhoneLink() {
  * Réservation en ligne (/reservation/, démo) : la page Reservations de Fleur, son jaune devenu bleu.
  * 1. couverts, date, créneaux ; 2. coordonnées ; 3. confirmation. Une seule page, les choix sont gardés d'une étape à l'autre.
  */
-export function ReservationPage({ search = window.location.search }: { search?: string }) {
+export function ReservationPage(props: { search?: string }) {
+  return (
+    <BookingGate
+      fallback={(message) => (
+        <SmoothScroll>
+          <Nav page="reservation" />
+          <main className="grid min-h-[70svh] place-items-center bg-cobalt px-6 pt-16 text-center text-paper">{message}</main>
+          <Act5Footer page="reservation" />
+        </SmoothScroll>
+      )}
+    >
+      <Booking {...props} />
+    </BookingGate>
+  )
+}
+
+function Booking({ search = window.location.search }: { search?: string }) {
   const state = useBooking()
   const [now, setNow] = useState(parisNow)
   const [query] = useState(() => new URLSearchParams(search))
@@ -83,7 +100,7 @@ export function ReservationPage({ search = window.location.search }: { search?: 
       setTime(null)
       setError(booking.unavailable)
       setStep('slot')
-    } else setError(booking.invalid)
+    } else setError(result.reason === 'network' ? booking.failed : booking.invalid)
   }
 
   const restart = () => {

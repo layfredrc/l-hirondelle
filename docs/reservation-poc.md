@@ -2,6 +2,8 @@
 
 Statut (24/12/2026) : **démo**, à montrer aux gérants. Le site publié ne change pas : la réservation y reste par téléphone.
 
+Serveur de test : `docs/reservation-serveur.md`.
+
 ## Voir la démo
 
 - `npm run demo`, puis `/` (section Réserver), `/reservation/` et `/gestion/`. Ouvrir les deux dernières dans deux onglets : une réservation faite dans l'un apparaît dans l'autre.
