@@ -17,8 +17,14 @@ Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas
 
 1. **Base.** Sur **neon.com** directement, créer un projet, région **Francfort**. Ne pas passer par Vercel → Storage : l'intégration donnerait au site l'accès du propriétaire de la base (le serveur le refuse).
 2. **Tables et accès.** Neon → SQL Editor → coller tout `db/schema.sql` → Run.
-3. **Mots de passe des deux accès.** Neon → Roles → `hirondelle_site`, puis `hirondelle_gestion` → Reset password.
-4. **Adresses de connexion.** Neon → Connect → choisir le rôle, garder « Connection pooling » → copier. Une adresse par rôle.
+3. **Mots de passe des deux accès.** Les accès créés par SQL n'ont pas de mot de passe, et « Reset password » est refusé (« cannot update password for role without password »). Générer deux mots de passe différents (`openssl rand -hex 24`), puis dans SQL Editor :
+
+   ```sql
+   alter role hirondelle_site with login password 'PREMIER_MOT_DE_PASSE';
+   alter role hirondelle_gestion with login password 'SECOND_MOT_DE_PASSE';
+   ```
+
+4. **Adresses de connexion.** Neon → Connect → choisir le rôle, garder « Connection pooling » → copier. Une adresse par rôle. Si le mot de passe y est masqué ou absent, le mettre soi-même : `postgresql://ROLE:MOT_DE_PASSE@…`.
 5. **Site.** Vercel → `l-hirondelle` → Settings → Environment Variables, environnement **Preview seulement** :
 
    | Nom | Valeur |
