@@ -114,7 +114,7 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 * **Texte :** `À deux pas du Pont de Pierre, face à la Garonne. Le thé est déjà chaud.`
 * **Adresse :** `43 Quai Richelieu, 33000 Bordeaux`
 * **Téléphone :** `05 56 44 37 34`
-* **Horaires :** `Du mardi au dimanche · 12h00 – 14h30 / 19h00 – 22h30` *(à confirmer avec Jing & Chen)*
+* **Horaires :** `Du mardi au dimanche · 12h00 – 14h30 / 19h00 – 22h30` *(confirmés par la carte de la maison, 23/12/2026)*
 * **CTA Principal :** `Réserver une table`
 * **CTA Secondaire :** `Voir l'itinéraire`
 * **Mention de fin :** `L'Hirondelle · Cuisine du Hunan à Bordeaux`
