@@ -40,8 +40,10 @@ Avec une adresse Gmail comme expéditeur, les messages risquent les indésirable
 - Le site envoie juste après avoir répondu au client. Brevo en panne : la réservation passe quand même, et l'e-mail attend.
 - **Reprise** : le back-office renvoie ce qui attend, toutes les 20 s quand il est ouvert, et la tâche du matin le fait sinon. Cinq essais, de plus en plus espacés.
 - **« Défaire »** : après une action de la maison, l'e-mail attend 20 s. Au moment d'envoyer, on vérifie qu'il dit encore vrai ; sinon il est abandonné.
+- **Adresse corrigée** : si la réponse s'est perdue et que le client renvoie sa demande avec une autre adresse, elle remplace la première. Pas de doublon.
+- **Rétablie pendant l'envoi de l'annulation** : l'e-mail est marqué « en route », donc le client reçoit aussi la correction.
 - **Échec définitif** : « E-mail non parti : appelez le client » s'affiche sur la réservation ou le ticket. Une adresse bien formée mais inexistante n'y apparaît pas : Brevo l'accepte, puis signale le rejet dans ses propres journaux.
-- **Abus** : les e-mails aux clients ne reprennent ni le nom ni les précisions saisis (n'importe qui peut donner l'adresse d'un autre). 10 demandes par jour au plus pour une même adresse.
+- **Abus** : les e-mails aux clients ne reprennent ni le nom ni les précisions saisis (n'importe qui peut donner l'adresse d'un autre). 10 confirmations par jour au plus vers une même adresse ; au-delà, la demande passe, sans e-mail.
 - L'accès du site à la base ne peut toujours lire aucune adresse.
 
 ## Avant une vraie mise en ligne

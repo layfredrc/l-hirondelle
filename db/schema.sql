@@ -102,7 +102,7 @@ create table if not exists emails (
   kind text not null check (kind in ('booked', 'changed', 'cancelled', 'reminder', 'ordered', 'ready', 'order-cancelled', 'house-booked', 'house-ordered')),
   reservation uuid references reservations on delete cascade,
   order_id uuid references orders on delete cascade,
-  status text not null default 'pending' check (status in ('pending', 'sent', 'failed', 'dropped')),
+  status text not null default 'pending' check (status in ('pending', 'sending', 'sent', 'failed', 'dropped')),
   attempts smallint not null default 0,
   next_at timestamptz not null default now(), -- pas avant : délai « Défaire », puis attente entre deux essais
   error text not null default '' check (length(error) <= 200),
@@ -110,14 +110,30 @@ create table if not exists emails (
   sent_at timestamptz,
   check (num_nonnulls(reservation, order_id) = 1)
 );
-create index if not exists emails_due on emails (next_at) where status = 'pending';
+alter table emails drop constraint if exists emails_status_check;
+alter table emails add constraint emails_status_check check (status in ('pending', 'sending', 'sent', 'failed', 'dropped'));
+drop index if exists emails_due;
+create index if not exists emails_waiting on emails (next_at) where status in ('pending', 'sending');
 create index if not exists emails_reservation on emails (reservation);
 create index if not exists emails_order on emails (order_id);
 
 -- Le site note qu'un e-mail qu'il vient d'inscrire est parti ; il ne peut rien lire de la file.
 create or replace function email_sent(p_id uuid) returns void
   language sql volatile security definer set search_path = pg_catalog, public, pg_temp as
-  $$ update public.emails set status = 'sent', sent_at = now() where id = p_id and status = 'pending' $$;
+  $$ update public.emails set status = 'sent', sent_at = now() where id = p_id and status in ('pending', 'sending') $$;
+
+-- Adresse corrigée par le client en renvoyant la même demande (réponse perdue) : vrai si elle a changé. Pendant une heure, avec l'identifiant que lui seul connaît.
+create or replace function correct_email(p_id uuid, p_email text) returns boolean
+  language plpgsql volatile security definer set search_path = pg_catalog, public, pg_temp as
+  $$ begin
+    update public.reservations set email = p_email where id = p_id and email <> p_email and status = 'confirmed' and created_at > now() - interval '1 hour';
+    if not found then
+      update public.orders set email = p_email where id = p_id and email <> p_email and status <> 'cancelled' and created_at > now() - interval '1 hour';
+    end if;
+    if not found then return false; end if;
+    delete from public.emails where (reservation = p_id or order_id = p_id) and status = 'pending' and kind in ('booked', 'ordered');
+    return true;
+  end $$;
 
 -- Deux accès séparés. Le mot de passe de chacun se choisit à part (docs/reservation-serveur.md), jamais dans ce fichier.
 do $$ begin
@@ -125,7 +141,7 @@ do $$ begin
   if not exists (select from pg_roles where rolname = 'hirondelle_gestion') then create role hirondelle_gestion login; end if;
 end $$;
 revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails from public, hirondelle_site, hirondelle_gestion;
-revoke all on function same_request, count_attempt, order_progress, same_order, email_sent from public;
+revoke all on function same_request, count_attempt, order_progress, same_order, email_sent, correct_email from public;
 grant usage on schema public to hirondelle_site, hirondelle_gestion;
 
 -- le site : places prises et ajout d'une réservation ; ni lecture des noms, ni modification, ni suppression
@@ -150,5 +166,5 @@ grant select, insert, delete on sold_out to hirondelle_gestion;
 
 -- e-mails : le site inscrit et note l'envoi, la gestion gère la file
 grant insert (id, kind, reservation, order_id, next_at) on emails to hirondelle_site;
-grant execute on function email_sent to hirondelle_site;
+grant execute on function email_sent, correct_email to hirondelle_site;
 grant select, insert, update, delete on emails to hirondelle_gestion;

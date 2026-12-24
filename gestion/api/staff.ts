@@ -3,14 +3,14 @@ import { loadClosures, loadSettings, transaction } from '../../server/db.ts'
 import { day, details, json, oneOf, readBody, Refused, uuid, whole } from '../../server/http.ts'
 import { addDays, type BookingState, parisNow, type Reservation } from '../../src/lib/booking.ts'
 import { requireStaff, staffHandler } from '../server/session.ts'
-import { notify, sweepSoon, wasSent } from '../server/sweep.ts'
+import { mailFailed, notify, sweepSoon, wasSent } from '../server/sweep.ts'
 
 const HISTORY = 90
 const since = () => addDays(parisNow().date, -HISTORY)
 
 /** État complet, noms et téléphones compris. */
 async function staffState(db: PoolClient, from: string): Promise<BookingState> {
-  const { rows } = await db.query<Reservation>(`select id, date::text, time, party, name, phone, email, note, status, source, exists (select from emails m where m.reservation = reservations.id and m.status = 'failed' and m.kind not like 'house-%') as "mailFailed" from reservations where date >= $1 order by date, time, created_at`, [from])
+  const { rows } = await db.query<Reservation>(`select id, date::text, time, party, name, phone, email, note, status, source, ${mailFailed('reservation', 'reservations')} from reservations where date >= $1 order by date, time, created_at`, [from])
   return { reservations: rows, closures: await loadClosures(db, from), settings: await loadSettings(db) }
 }
 

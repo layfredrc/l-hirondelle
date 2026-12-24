@@ -41,8 +41,9 @@ const REFUSALS: OrderRefusal[] = ['invalid', 'unavailable', 'soldout', 'paused',
 export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   const name = d.name.trim()
   const phone = d.phone.trim()
+  // sans l'adresse : corrigée après une coupure, elle remplace la première au lieu de créer une seconde commande ;
   // sans l'heure : après une coupure, le premier créneau libre a pu changer, mais c'est toujours la même commande
-  const id = ids.of({ name, phone, email: d.email, lines: d.lines })
+  const id = ids.of({ name, phone, lines: d.lines })
   try {
     let placed: Progress | null = null
     let email = ''

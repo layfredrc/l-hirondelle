@@ -92,6 +92,8 @@ export async function send(id: string, m: Message): Promise<Outcome> {
     })
     if (response.ok) return { ok: true }
     const { code } = (await response.json().catch(() => ({}))) as { code?: unknown }
+    // déjà accepté lors d'un essai dont la réponse s'est perdue (IdempotencyKey) : c'est parti
+    if (code === 'duplicate_parameter') return { ok: true }
     // clé refusée, quota atteint, panne : ça peut revenir. Une demande invalide, non.
     return { ok: false, final: response.status === 400, error: `${response.status} ${typeof code === 'string' ? code.slice(0, 60) : ''}`.trim() }
   } catch (e) {

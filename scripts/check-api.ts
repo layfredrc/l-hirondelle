@@ -226,12 +226,15 @@ assert.equal((await db.query('select 1 from emails')).rowCount, 0) // sans clé 
 type Sent = { sender: { email: string }; to: { email: string }[]; replyTo?: { email: string }; subject: string; htmlContent: string; textContent: string; headers: { IdempotencyKey: string } }
 let sent: Sent[] = []
 let brevo = 201
+let refusal = 'invalid_parameter'
+let slow: Promise<void> | null = null // Brevo met du temps à répondre
 globalThis.fetch = async (url, init) => {
   assert.equal(String(url), 'https://api.brevo.com/v3/smtp/email')
   assert.equal(new Headers(init?.headers).get('api-key'), 'cle-de-test')
+  await slow
   if (brevo === 0) throw new TypeError('fetch failed')
   if (brevo === 201) sent.push(JSON.parse(String(init?.body)) as Sent)
-  return Response.json(brevo === 201 ? { messageId: 'x' } : { code: 'invalid_parameter', message: 'x' }, { status: brevo })
+  return Response.json(brevo === 201 ? { messageId: 'x' } : { code: refusal, message: 'x' }, { status: brevo })
 }
 Object.assign(process.env, { BREVO_API_KEY: 'cle-de-test', MAIL_FROM: 'envoi@exemple.fr', MAIL_HOUSE: 'maison@exemple.fr', CRON_SECRET: 'c'.repeat(32) })
 await db.query('delete from orders; delete from reservations; delete from attempts; delete from settings; delete from order_settings')
@@ -244,7 +247,7 @@ const until = async (ok: () => Promise<boolean> | boolean) => {
   }
   assert.fail(`e-mails : ${JSON.stringify(await queue())}`)
 }
-const settled = () => until(async () => (await queue()).every((m) => m.status !== 'pending'))
+const settled = () => until(async () => (await queue()).every((m) => !['pending', 'sending'].includes(m.status)))
 /** Le délai est passé, puis l'écran du restaurant se met à jour. L'erreur est effacée : la voir revenir dit que l'essai est fini. */
 const due = async () => {
   await db.query(`update emails set next_at = now(), error = ''`)
@@ -372,10 +375,97 @@ assert.deepEqual(sent.map((m) => m.to[0].email), ['veille@exemple.fr'])
 delete process.env.CRON_SECRET
 assert.equal(await remind('Bearer undefined'), 401)
 
-// une même adresse ne reçoit pas plus de 10 confirmations par jour, d'où qu'elles viennent
-const bombed = []
-for (let i = 0; i < 11; i++) bombed.push((await book(d({ party: 1, email: i % 2 ? 'Cible@exemple.fr' : 'cible@exemple.fr' }))).status)
-assert.equal(bombed.at(-1), 429)
+// rappel resté en attente jusqu'au lendemain : « À demain » serait faux, il est abandonné
+await clear()
+await db.query(`update reservations set date = $2, time = 1439 where id = $1`, [old[0], now.date])
+await db.query(`insert into emails (id, kind, reservation) values (gen_random_uuid(), 'reminder', $1)`, [old[0]])
+await due()
+await settled()
+assert.deepEqual([sent.length, (await queue())[0].status], [0, 'dropped'])
+
+// réponse perdue, adresse corrigée, demande renvoyée : une seule réservation, une seule commande, la bonne adresse est écrite
+for (const kind of ['reservation', 'commande']) {
+  await clear()
+  await db.query('delete from orders; delete from reservations; delete from attempts')
+  brevo = kind === 'commande' ? 0 : 201 // à la commande, le premier e-mail n'a même pas pu partir
+  const rid = randomUUID()
+  const wrong = { email: 'fotue@exemple.fr' }
+  const right = { email: 'juste@exemple.fr' }
+  const again = kind === 'reservation' ? (x: object) => book({ ...ask, ...x }, rid) : (x: object) => buy(cart(x), rid)
+  assert.equal((await again(wrong)).status, 200)
+  await new Promise((r) => setTimeout(r, 100))
+  brevo = 201
+  assert.equal((await again(right)).status, 200)
+  assert.equal((await again(right)).status, 200)
+  await due()
+  await settled()
+  const table = kind === 'reservation' ? 'reservations' : 'orders'
+  assert.deepEqual((await db.query(`select email from ${table}`)).rows, [right])
+  assert.equal(sent.filter((m) => m.to[0].email === right.email).length, 1)
+  assert.equal(sent.filter((m) => m.to[0].email === 'maison@exemple.fr').length, 1)
+}
+
+// rétablie PENDANT que l'annulation part : le client reçoit aussi la correction
+await clear()
+await db.query('delete from orders; delete from reservations; delete from attempts')
+const race = randomUUID()
+await book(ask, race)
+await settled()
+sent = []
+await act({ action: 'status', id: race, date, status: 'cancelled' })
+let release = () => {}
+slow = new Promise((r) => (release = r))
+await due()
+await until(async () => (await queue()).some((m) => m.status === 'sending'))
+await act({ action: 'status', id: race, date, status: 'confirmed' })
+release()
+slow = null
+await until(() => sent.length === 1)
+await due()
+await settled()
+assert.deepEqual(sent.map((m) => /annulée|mise à jour/.exec(m.subject)?.[0]), ['annulée', 'mise à jour'])
+
+// adresse refusée puis corrigée par la maison : l'alerte s'efface
+await clear()
+brevo = 400
+await act({ action: 'edit', id: race, details: { ...ask, email: 'fausse@exemple.fr' } })
+await due()
+await settled()
+const alerted = async () => {
+  on('gestion')
+  return (await read(await staff.GET(req('GET', undefined, cookie)))).body.state.reservations.find((r) => r.id === race)?.mailFailed
+}
+assert.equal(await alerted(), true)
+brevo = 201
+await act({ action: 'edit', id: race, details: ask })
+await due()
+await settled()
+assert.equal(await alerted(), false)
+
+// déjà accepté par Brevo, réponse perdue : le second essai répond « doublon », c'est parti, pas un échec
+await clear()
+brevo = 400
+refusal = 'duplicate_parameter'
+await act({ action: 'edit', id: race, details: { ...ask, time: 1215 } })
+await due()
+await settled()
+assert.equal((await queue())[0].status, 'sent')
+brevo = 201
+
+// vers une même adresse, 10 confirmations par jour au plus ; la demande passe quand même, la page n'annonce rien, et un refus ne compte pas
+await clear()
+await db.query('delete from reservations; delete from attempts')
+const target = (i: number) => (i % 2 ? 'Cible@exemple.fr' : 'cible@exemple.fr')
+for (let i = 0; i < 12; i++) assert.equal((await book(d({ time: 1207, email: target(i) }))).status, 409)
+const told = []
+for (let i = 0; i < 11; i++) {
+  const r = await book(d({ party: 1, email: target(i) }))
+  assert.equal(r.status, 200)
+  told.push(!!(r.body.reservation as { email?: string }).email)
+}
+await settled()
+assert.deepEqual([told.filter(Boolean).length, told.at(-1)], [10, false])
+assert.equal(sent.filter((m) => /cible/i.test(m.to[0].email)).length, 10)
 assert.equal((await db.query(`select 1 from attempts where key ilike '%cible%'`)).rowCount, 0)
 // chaque e-mail se compose, avec son sujet et sa version texte
 for (const kind of ['booked', 'changed', 'cancelled', 'reminder', 'house-booked'] as const) assert.ok(compose(kind, d()).text.length > 80)

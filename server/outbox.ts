@@ -3,6 +3,7 @@ import { waitUntil } from '@vercel/functions'
 import type { PoolClient } from 'pg'
 import type { Kind } from '../src/data/emails.ts'
 import { transaction } from './db.ts'
+import { recipient } from './http.ts'
 import { compose, houseAddress, mailReady, send, type Subject } from './mail.ts'
 
 /**
@@ -24,9 +25,22 @@ export async function enqueue(db: PoolClient, kinds: Kind[], ref: Ref, delay: nu
   return queued
 }
 
-/** Les deux e-mails d'une demande faite sur le site : au client, et à la maison si elle a donné son adresse. Deux minutes d'avance sur la reprise. */
-export const enqueueFromSite = (db: PoolClient, kinds: { client: Kind; house: Kind }, ref: Ref) =>
-  mailReady() ? enqueue(db, [kinds.client, ...(houseAddress() ? [kinds.house] : [])], ref, 120) : Promise.resolve([])
+/**
+ * E-mails d'une demande faite sur le site : au client, et à la maison si elle a donné son adresse. Deux minutes d'avance sur la reprise.
+ * Au-delà de 10 par jour vers une même adresse, la demande passe mais le client n'est plus écrit : le site ne sert pas à inonder une boîte.
+ * Compté ici seulement : une demande refusée ou répétée ne bloque personne.
+ */
+export async function enqueueFromSite(db: PoolClient, client: Kind, house: Kind | null, ref: Ref, address: string): Promise<Queued[]> {
+  if (!mailReady()) return []
+  const { rows } = await db.query<{ n: number }>('select count_attempt($1, 1440) as n', [recipient(address)])
+  return enqueue(db, [...(rows[0].n <= 10 ? [client] : []), ...(house && houseAddress() ? [house] : [])], ref, 120)
+}
+
+/** La même demande renvoyée avec une autre adresse : elle remplace la première, et reçoit la confirmation. */
+export async function correctAddress(db: PoolClient, id: string, client: Kind, ref: Ref, address: string): Promise<Queued[]> {
+  const { rows } = await db.query<{ changed: boolean }>('select correct_email($1, $2) as changed', [id, address])
+  return rows[0].changed ? enqueueFromSite(db, client, null, ref, address) : []
+}
 
 export async function sendFromSite(queued: Queued[], s: Subject) {
   await Promise.all(
