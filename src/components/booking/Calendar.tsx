@@ -14,12 +14,10 @@ type Props = {
   tone: 'cobalt' | 'paper'
   /** Prend le focus à l'ouverture (calendrier en popover). */
   autoFocus?: boolean
-  /** Petit chiffre sous le jour (couverts du jour, côté restaurant). */
-  badge?: (date: string) => number
 }
 
 /** Calendrier mensuel de Fleur. Clavier : flèches (jour, semaine), Page haut / bas (mois), Début / Fin (semaine). */
-export function Calendar({ value, onChange, today, isDisabled = () => false, min, max, tone, autoFocus = false, badge }: Props) {
+export function Calendar({ value, onChange, today, isDisabled = () => false, min, max, tone, autoFocus = false }: Props) {
   const [cursor, setCursor] = useState(value)
   const [shown, setShown] = useState(value)
   const moveFocus = useRef(autoFocus)
@@ -90,7 +88,6 @@ export function Calendar({ value, onChange, today, isDisabled = () => false, min
               {week.map((date, i) => {
                 if (!date) return <td key={i} />
                 const disabled = (!!min && date < min) || (!!max && date > max) || isDisabled(date)
-                const count = badge?.(date) ?? 0
                 return (
                   <td key={i}>
                     <button
@@ -99,18 +96,17 @@ export function Calendar({ value, onChange, today, isDisabled = () => false, min
                       aria-disabled={disabled}
                       aria-pressed={date === value}
                       aria-current={date === today ? 'date' : undefined}
-                      aria-label={`${longDate(date)}${count ? `, ${count} couverts` : ''}`}
+                      aria-label={longDate(date)}
                       onClick={() => {
                         if (disabled) return
                         setCursor(date)
                         onChange(date)
                       }}
-                      className={`flex h-11 w-full flex-col items-center justify-center leading-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current ${
+                      className={`flex h-11 w-full items-center justify-center leading-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current ${
                         date === value ? selectedClass : disabled ? 'cursor-default line-through opacity-45' : 'cursor-pointer hover:bg-current/10'
                       }`}
                     >
                       <span className={date === today ? 'border-b border-current pb-px' : ''}>{Number(date.slice(8))}</span>
-                      {badge && <span aria-hidden="true" className="mt-1 h-3 text-xs">{count || ''}</span>}
                     </button>
                   </td>
                 )

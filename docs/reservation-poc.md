@@ -15,7 +15,7 @@ Statut (24/12/2026) : **démo**, à montrer aux gérants. Le site publié ne cha
 - `/reservation/` : l'aplat jaune de Fleur devient bleu. Couverts et date, grille de créneaux, coordonnées, confirmation ;
 - écart avec Fleur : pas de champ « Heure » sur la page, la grille montre déjà toutes les heures du jour, midi et soir.
 
-**Restaurant** (`/gestion/`) : journée par service, couverts attendus et pic de remplissage ; arrivés, pas venus, annuler, modifier ; ajout des réservations prises au téléphone ; fermeture d'un service ; réglages.
+**Restaurant** (`/gestion/`, shadcn/ui, thème neutre : la lisibilité pendant le service passe avant la DA du site) : journée par service, couverts attendus et pic de remplissage ; arrivés, pas venus, annuler, modifier ; ajout des réservations prises au téléphone ; fermeture d'un service ; réglages.
 
 **Règle de disponibilité** (`src/lib/booking.ts`) : une heure est proposée si, pendant toute la durée du repas, les couverts déjà présents plus les nouveaux tiennent dans la capacité. Pas de plan de table. Vérification : `node --experimental-strip-types scripts/check-booking.ts`.
 
@@ -27,9 +27,10 @@ Statut (24/12/2026) : **démo**, à montrer aux gérants. Le site publié ne cha
 
 ## Proposition pour la vraie version
 
-1. **Serveur et base de données.** Seul `src/lib/bookingStore.ts` est à remplacer. Le serveur applique les règles de `booking.ts` et enregistre dans une transaction, pour que deux clients ne prennent pas la dernière table. Piste : Supabase (base Postgres, comptes et temps réel réunis) ; à confirmer selon l'hébergement du site.
+1. **Serveur et base de données : fonctions Vercel + Neon (Postgres).** Le site est déjà sur Vercel. Les fonctions réutilisent `booking.ts` tel quel et enregistrent dans une transaction qui verrouille le service visé, pour que deux clients ne prennent pas la dernière table. Seul `src/lib/bookingStore.ts` est à remplacer. La page de gestion se rafraîchit toutes les 15 à 30 s tant qu'elle est ouverte.
+   Neon plutôt que Supabase : base seule, facturée à l'usage, qui s'endort et se réveille seule. Supabase apporte en plus la connexion et le temps réel, mais met les projets gratuits en pause après une semaine calme.
 2. **Connexion des gérants**, et protection du formulaire contre les robots.
-3. **Confirmation au client**, avec un lien pour annuler. L'e-mail est le plus simple ; le SMS est plus lu mais payant à l'envoi. Le formulaire demandera alors l'adresse e-mail.
+3. **E-mails** (Resend ou Brevo) : confirmation avec lien pour annuler, rappel la veille par une tâche planifiée Vercel. Le formulaire demandera alors l'adresse e-mail. SMS payant à l'envoi : plus tard, si les absences posent problème.
 4. **Alerte au restaurant** à chaque réservation.
 5. **Données personnelles** : durée de conservation, suppression automatique, mention d'information.
 

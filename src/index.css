@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
+/* la page de gestion a son propre thème (src/gestion/gestion.css) */
+@source not './gestion';
 
 @theme {
   /* « Bistro bleu » : papier blanc, aplats bleu devanture, texte encre, rouge réservé au piment */

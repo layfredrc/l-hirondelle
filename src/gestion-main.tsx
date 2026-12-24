@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import { GestionPage } from './GestionPage'
+import './gestion/gestion.css'
+import { GestionPage } from './gestion/GestionPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
