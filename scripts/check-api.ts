@@ -245,9 +245,9 @@ const until = async (ok: () => Promise<boolean> | boolean) => {
   assert.fail(`e-mails : ${JSON.stringify(await queue())}`)
 }
 const settled = () => until(async () => (await queue()).every((m) => m.status !== 'pending'))
-/** Le délai est passé, puis l'écran du restaurant se met à jour. */
+/** Le délai est passé, puis l'écran du restaurant se met à jour. L'erreur est effacée : la voir revenir dit que l'essai est fini. */
 const due = async () => {
-  await db.query('update emails set next_at = now()')
+  await db.query(`update emails set next_at = now(), error = ''`)
   on('gestion')
   await orders.GET(req('GET', undefined, cookie))
 }
