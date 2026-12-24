@@ -62,6 +62,20 @@
     />
     <!-- Pinceau de l'enseigne (湘辣诱惑), réduit à ses quatre caractères -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=__CN_FONT_TEXT__" />
+    <!-- Transition (src/lib/scribble.ts) : arrivée par le trait bleu, la page naît recouverte. Secours : visible après 4 s. -->
+    <script>
+      try {
+        if (sessionStorage.getItem('hirondelle:scribble') !== null) {
+          document.documentElement.dataset.scribble = ''
+          setTimeout(() => delete document.documentElement.dataset.scribble, 4000)
+        }
+      } catch {}
+    </script>
+    <style>
+      html[data-scribble] { background: #2238a8; }
+      html[data-scribble] body { visibility: hidden; }
+      .scribble { visibility: visible; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
