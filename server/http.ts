@@ -20,7 +20,7 @@ export const handler = (role: string, missing: () => boolean, run: (request: Req
   try {
     const url = process.env.DATABASE_URL
     if (!url || missing() || !URL.canParse(url) || new URL(url).username !== role) {
-      console.error(`Réservation : variables à vérifier (docs/reservation-serveur.md) ; DATABASE_URL doit utiliser l'accès « ${role} »`)
+      console.error(`Serveur : variables à vérifier (docs/reservation-serveur.md) ; DATABASE_URL doit utiliser l'accès « ${role} »`)
       throw new Refused(503, 'config')
     }
     if (request.method !== 'GET') {
@@ -30,15 +30,15 @@ export const handler = (role: string, missing: () => boolean, run: (request: Req
     return await run(request)
   } catch (e) {
     if (e instanceof Refused) return json({ error: e.message }, e.status)
-    console.error('Réservation :', e instanceof Error ? e.message : e)
+    console.error('Serveur :', e instanceof Error ? e.message : e)
     return json({ error: 'server' }, 500)
   }
 }
 
-export async function readBody(request: Request): Promise<Record<string, unknown>> {
+export async function readBody(request: Request, max = 5000): Promise<Record<string, unknown>> {
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new Refused(415, 'invalid')
   const text = await request.text()
-  if (text.length > 5000) throw new Refused(413, 'invalid')
+  if (text.length > max) throw new Refused(413, 'invalid')
   try {
     const body: unknown = JSON.parse(text)
     if (body && typeof body === 'object' && !Array.isArray(body)) return body as Record<string, unknown>
@@ -65,7 +65,7 @@ export const uuid = (v: unknown) => {
   if (typeof v !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v)) throw new Refused(400, 'invalid')
   return v
 }
-const text = (v: unknown, max: number) => {
+export const text = (v: unknown, max: number) => {
   // eslint-disable-next-line no-control-regex -- Postgres refuse le caractère nul, et les autres n'ont rien à faire dans un nom
   const s = typeof v === 'string' ? v.replace(/[\u0000-\u001f]+/g, ' ').trim() : null
   if (s === null || s.length > max) throw new Refused(400, 'invalid')

@@ -1,12 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { ExternalLinkIcon, MoreHorizontalIcon, SettingsIcon, UtensilsIcon, XIcon } from 'lucide-react'
+import { BellIcon, BellOffIcon, MoreHorizontalIcon, SettingsIcon, UtensilsIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { orderHref, staff, staffOrders } from '../../src/data/content'
 import { takeaway } from '../../src/data/takeaway'
 import { longDate, parisNow } from '../../src/lib/booking'
 import { fmt } from '../../src/lib/openStatus'
 import { euros, type Order, type OrderSettings, type OrderStatus } from '../../src/lib/order'
-import { resetOrders, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useOrders } from '../../src/lib/orderStore'
+import { resetOrders, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useBoard, useBoardConnection } from '../../src/lib/orderStore'
+import { attempt } from './attempt'
+import { setSound, useSound } from './chime'
+import { Phone } from './Phone'
+import { Strip } from './Strip'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
@@ -22,8 +26,8 @@ const KEYS = Object.keys(LIMITS) as (keyof OrderSettings)[]
 
 /** Chaque changement se défait depuis le message, comme pour les réservations. */
 async function move(o: Order, status: OrderStatus) {
-  await setOrderStatus(o.id, status)
-  toast(`N° ${o.number}, ${o.name} : ${staffOrders.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => void setOrderStatus(o.id, o.status) } })
+  if (!(await attempt(() => setOrderStatus(o.id, status)))) return
+  toast(`N° ${o.number}, ${o.name} : ${staffOrders.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => void attempt(() => setOrderStatus(o.id, o.status)) } })
 }
 
 /** Un ticket de cuisine : quantité, nom chinois en premier (la cuisine lit le chinois), précisions bien visibles. */
@@ -38,7 +42,7 @@ function Ticket({ o, today }: { o: Order; today: string }) {
             <span className="font-medium">N° {o.number}, {o.name}</span>
             {o.date !== today && <span className="block text-muted-foreground first-letter:uppercase">{longDate(o.date)}</span>}
           </p>
-          <a href={`tel:${o.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-8 items-center text-sm text-muted-foreground tabular-nums underline-offset-4 hover:underline">{o.phone}</a>
+          <Phone phone={o.phone} className="inline-flex min-h-8 items-center text-sm text-muted-foreground" />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : n° ${o.number}`}><MoreHorizontalIcon /></Button></DropdownMenuTrigger>
@@ -85,7 +89,7 @@ function SoldOutDialog({ soldOut }: { soldOut: string[] }) {
             {s.items.map((i) => (
               <div key={i.id} className="flex min-h-11 items-center justify-between gap-4 border-b last:border-0">
                 <Label htmlFor={`d-${i.id}`} className="block py-2 leading-snug font-normal">{i.cn && <span lang="zh-Hans" className="font-semibold">{i.cn} </span>}{i.name}{i.courses.length > 0 && ` ${euros(i.price)}`}</Label>
-                <Switch id={`d-${i.id}`} checked={soldOut.includes(i.id)} onCheckedChange={(on) => void setSoldOut(i.id, on)} className="data-[state=checked]:bg-destructive" />
+                <Switch id={`d-${i.id}`} checked={soldOut.includes(i.id)} onCheckedChange={(on) => void attempt(() => setSoldOut(i.id, on))} className="data-[state=checked]:bg-destructive" />
               </div>
             ))}
           </section>
@@ -100,7 +104,8 @@ function OrderSettingsDialog({ settings }: { settings: OrderSettings }) {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    await saveOrderSettings(Object.fromEntries(KEYS.map((k) => [k, Number(data.get(k))])) as OrderSettings)
+    const next = Object.fromEntries(KEYS.map((k) => [k, Number(data.get(k))])) as OrderSettings
+    if (!(await attempt(() => saveOrderSettings(next)))) return
     setOpen(false)
     toast.success(staff.saved)
   }
@@ -126,30 +131,31 @@ function OrderSettingsDialog({ settings }: { settings: OrderSettings }) {
   )
 }
 
-/** Commandes à emporter (démo) : trois colonnes qu'un ticket traverse, la pause, les plats épuisés, les réglages. */
+/** Commandes à emporter : trois colonnes qu'un ticket traverse, la pause, les plats épuisés, les réglages. */
 export default function Orders({ views }: { views: ReactNode }) {
-  const state = useOrders()
+  const state = useBoard()
+  const connection = useBoardConnection()
+  const sound = useSound()
   const today = parisNow().date
+  if (connection === 'loading' || connection === 'offline')
+    return <div className="grid min-h-svh place-content-center justify-items-center gap-4 p-4">{views}<p role="status">{connection === 'loading' ? '…' : staff.offline}</p></div>
   const sorted = [...state.orders].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time || a.number - b.number)
   const done = sorted.filter((o) => o.status === 'collected' || o.status === 'cancelled').reverse()
   return (
     <div className="min-h-svh">
-      <div className="flex flex-wrap items-center justify-center gap-x-2 border-b border-amber-200 bg-amber-50 px-4 py-1 text-center text-sm text-amber-950">
-        <span>{staff.demo.replace('réservations', 'commandes')}</span>
-        <span>
-          <Button variant="link" size="sm" onClick={() => void resetOrders()}>{staff.reset}</Button>
-          <Button variant="link" size="sm" asChild><a href={orderHref} target="_blank">{staffOrders.toSite}<ExternalLinkIcon /><span className="sr-only"> (nouvel onglet)</span></a></Button>
-        </span>
-      </div>
+      <Strip text={staffOrders.demo} onReset={resetOrders} site={orderHref} />
+      {connection === 'stale' && <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">{staff.stale}</p>}
+      {sound === 'blocked' && <p role="status" className="bg-foreground px-4 py-2 text-center text-sm font-medium text-background">{staffOrders.soundBlocked}</p>}
       <header className="sticky top-0 z-20 border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
           {views}
           <h1 className="sr-only">{staffOrders.title}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <div className="mr-2 flex items-center gap-2">
-              <Switch id="accept" checked={!state.paused} onCheckedChange={(on) => void setPaused(!on)} />
+              <Switch id="accept" checked={!state.paused} onCheckedChange={(on) => void attempt(() => setPaused(!on))} />
               <Label htmlFor="accept" className={state.paused ? 'text-destructive' : ''}>{state.paused ? staffOrders.pausedLabel : staffOrders.accepting}</Label>
             </div>
+            <Button variant="outline" size="icon" aria-label={sound === 'off' ? staffOrders.soundOff : staffOrders.soundOn} onClick={() => setSound(sound === 'off')}>{sound === 'off' ? <BellOffIcon /> : <BellIcon />}</Button>
             <SoldOutDialog soldOut={state.soldOut} />
             <OrderSettingsDialog settings={state.settings} />
           </div>

@@ -7,7 +7,7 @@ export function localApi(env: Record<string, string>): Plugin {
     configureServer(server) {
       for (const key of ['VITE_BOOKING', 'DATABASE_URL', 'STAFF_PASSWORD', 'SESSION_SECRET']) if (env[key]) process.env[key] ??= env[key]
       server.middlewares.use((req, res, next) => {
-        const name = /^\/api\/([a-z]+)$/.exec(req.url ?? '')?.[1]
+        const name = /^\/api\/([a-z]+)(?:\?|$)/.exec(req.url ?? '')?.[1]
         if (!name) return next()
         void (async () => {
           const chunks: Buffer[] = []

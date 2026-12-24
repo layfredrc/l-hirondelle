@@ -1,10 +1,12 @@
-# Commande à emporter : démo
+# Commande à emporter : démo et serveur de test
 
 Référence étudiée le 24/12/2026 : la page de commande de Baan Thaï 2 (`www.baanthai2.fr/online-ordering`, Wix Restaurants), sur ordinateur et mobile, jusqu'au panier. Aucune commande passée ; la page de paiement n'a pas été ouverte. Structure et parcours repris ; ni leurs photos ni leurs textes.
 
 ## Voir la démo
 
-`npm run demo`, puis `/commander/` (client) et `/gestion/#commandes` (restaurant), dans deux onglets : une commande passée dans l'un apparaît dans l'autre, et le client voit son statut changer. Tout reste dans le navigateur. Absente du site publié et du serveur de test.
+`npm run demo`, puis `/commander/` (client) et `/gestion/#commandes` (restaurant), dans deux onglets : une commande passée dans l'un apparaît dans l'autre, et le client voit son statut changer. Tout reste dans le navigateur.
+
+En vrai (Neon) : `/commander/` sur l'aperçu Vercel du site, et l'onglet Commandes du projet `l-hirondelle-gestion`. **Jamais sur le site publié**, qui n'a pas `VITE_BOOKING`. Mise en route : rejouer `db/schema.sql` dans Neon (`docs/reservation-serveur.md`).
 
 ## Ce qu'on a repris de Wix
 
@@ -31,11 +33,20 @@ Référence étudiée le 24/12/2026 : la page de commande de Baan Thaï 2 (`www.
 
 ## Côté restaurant
 
-Trois colonnes (Nouvelles, En préparation, Prêtes), nom chinois en premier, précisions du client surlignées, pause des commandes, plats épuisés, réglages (préparation, commandes par quart d'heure, minimum).
+Trois colonnes (Nouvelles, En préparation, Prêtes), nom chinois en premier, précisions du client surlignées, pause des commandes, plats épuisés, réglages (préparation, commandes par quart d'heure, minimum). Une nouvelle commande sonne et s'annonce aussi sur l'écran des réservations ; le son se coupe par appareil. Relecture toutes les 20 s, onglet caché compris pendant les services.
 
 ## Règles (`src/lib/order.ts`)
 
 Retrait pendant les services, tous les quarts d'heure, après le temps de préparation, jusqu'à 7 jours. Contrôle refait à l'envoi : plat épuisé, heure prise, commandes suspendues. Prix figés à la commande. Vérification : `node --experimental-strip-types scripts/check-order.ts`.
+
+## Côté serveur (`api/order.ts`, `gestion/api/orders.ts`)
+
+- Le serveur reprend les prix dans `src/data/menu.ts`. Total différent de celui affiché (carte changée entre-temps) : commande refusée, le client recharge.
+- Contrôle et enregistrement sous un verrou par jour : le dernier créneau ne part qu'une fois.
+- Une commande renvoyée après une coupure garde son identifiant : pas de doublon, même si l'heure proposée a changé.
+- L'accès du site ne lit que les heures prises, la pause, les plats épuisés et, par identifiant, le numéro et le statut d'une commande.
+- 10 commandes par heure et par visiteur.
+- La gestion montre les commandes d'aujourd'hui, des jours suivants, et celles restées ouvertes.
 
 ## À demander à la maison
 
@@ -47,4 +58,4 @@ Retrait pendant les services, tous les quarts d'heure, après le temps de prépa
 
 ## Avant une vraie mise en ligne
 
-Serveur (mêmes bases que la réservation : `docs/reservation-serveur.md`), alerte sonore, confirmation par e-mail ou SMS, protection contre les fausses commandes, vraies photos des plats.
+Réponses de la maison, confirmation par e-mail ou SMS, protection plus forte contre les fausses commandes (numéro vérifié ou paiement en ligne), suppression automatique des données clients, vraies photos des plats.

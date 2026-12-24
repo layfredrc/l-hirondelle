@@ -1,4 +1,4 @@
--- Base de la réservation en ligne (Neon, Postgres). À coller dans l'éditeur SQL de Neon ; sans danger si on le rejoue.
+-- Base de la réservation et de la commande à emporter (Neon, Postgres). À coller dans l'éditeur SQL de Neon ; sans danger si on le rejoue.
 create table if not exists reservations (
   id uuid primary key,
   date date not null,
@@ -56,13 +56,51 @@ create or replace function count_attempt(p_key text, p_minutes int) returns int
     return (select count(*) from public.attempts where key = p_key and at > now() - make_interval(mins => p_minutes));
   end $$;
 
+-- Commandes à emporter. Lignes et prix figés à la commande (src/lib/order.ts, PlacedLine) ; montants en centimes.
+create table if not exists orders (
+  id uuid primary key, -- connu du seul client : il lui sert à suivre sa commande
+  number int generated always as identity,
+  date date not null,
+  time smallint not null check (time between 0 and 1439), -- heure de retrait, minutes depuis minuit
+  name text not null check (length(name) between 1 and 80),
+  phone text not null check (length(phone) <= 24),
+  lines jsonb not null check (jsonb_typeof(lines) = 'array' and jsonb_array_length(lines) between 1 and 40 and length(lines::text) <= 40000),
+  total int not null check (total between 0 and 10000000),
+  status text not null default 'new' check (status in ('new', 'preparing', 'ready', 'collected', 'cancelled')),
+  created_at timestamptz not null default now()
+);
+create index if not exists orders_date on orders (date);
+
+-- une seule ligne ; tant qu'elle manque, le serveur prend les valeurs de src/data/hours.ts
+create table if not exists order_settings (
+  only_row boolean primary key default true check (only_row),
+  paused boolean not null default false,
+  prep smallint not null check (prep between 5 and 180),
+  per_slot smallint not null check (per_slot between 1 and 50),
+  minimum smallint not null check (minimum between 0 and 100)
+);
+create table if not exists sold_out (item text primary key check (length(item) <= 200));
+
+-- Retraits déjà pris : tout ce que le site public a le droit de savoir des commandes.
+create or replace view pickups as select date, time from orders where status <> 'cancelled';
+
+-- Suivi d'une commande par son identifiant : ni nom, ni téléphone, ni contenu.
+create or replace function order_progress(p_id uuid) returns table (number int, status text, date date, "time" smallint)
+  language sql stable security definer set search_path = pg_catalog, public, pg_temp as
+  $$ select o.number, o.status, o.date, o.time from public.orders o where o.id = p_id $$;
+
+-- Une commande déjà enregistrée sous cet identifiant ? null = non, true = la même, false = une autre. L'heure n'est pas comparée.
+create or replace function same_order(p_id uuid, p_name text, p_phone text, p_lines jsonb) returns boolean
+  language sql stable security definer set search_path = pg_catalog, public, pg_temp as
+  $$ select name = p_name and phone = p_phone and lines = p_lines from public.orders where id = p_id $$;
+
 -- Deux accès séparés. Le mot de passe de chacun se choisit à part (docs/reservation-serveur.md), jamais dans ce fichier.
 do $$ begin
   if not exists (select from pg_roles where rolname = 'hirondelle_site') then create role hirondelle_site login; end if;
   if not exists (select from pg_roles where rolname = 'hirondelle_gestion') then create role hirondelle_gestion login; end if;
 end $$;
-revoke all on reservations, closures, settings, attempts, occupancy from public, hirondelle_site, hirondelle_gestion;
-revoke all on function same_request, count_attempt from public;
+revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups from public, hirondelle_site, hirondelle_gestion;
+revoke all on function same_request, count_attempt, order_progress, same_order from public;
 grant usage on schema public to hirondelle_site, hirondelle_gestion;
 
 -- le site : places prises et ajout d'une réservation ; ni lecture des noms, ni modification, ni suppression
@@ -75,3 +113,12 @@ grant select, insert, update on reservations to hirondelle_gestion;
 grant select, insert, delete on closures to hirondelle_gestion;
 grant select, insert, update on settings to hirondelle_gestion;
 grant execute on function count_attempt to hirondelle_gestion;
+
+-- commandes, mêmes principes : le site ajoute et suit par identifiant, la gestion voit tout et n'efface rien
+grant select on pickups, order_settings, sold_out to hirondelle_site;
+grant insert (id, date, time, name, phone, lines, total) on orders to hirondelle_site;
+grant execute on function order_progress, same_order to hirondelle_site;
+grant select on orders to hirondelle_gestion;
+grant update (status) on orders to hirondelle_gestion;
+grant select, insert, update on order_settings to hirondelle_gestion;
+grant select, insert, delete on sold_out to hirondelle_gestion;

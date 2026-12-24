@@ -57,6 +57,7 @@ const subscribe = (l: () => void) => {
 /** Toujours prête : rien à charger, pas de mot de passe. */
 export const useConnection = (): Connection => 'ready'
 export const connect = () => () => {}
+export const refresh = async () => {}
 export const login = async (): Promise<LoginResult> => 'ok'
 export const logout: (() => Promise<void>) | null = null
 export const useBooking = () => useSyncExternalStore(subscribe, () => state)

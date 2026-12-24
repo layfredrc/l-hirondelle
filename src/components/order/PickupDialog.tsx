@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { invitation, order } from '../../data/content'
 import { longDate, type Now } from '../../lib/booking'
 import { fmt } from '../../lib/openStatus'
-import { type OrderState, pickupDays, pickupTimes } from '../../lib/order'
+import { pickupDays, pickupTimes, type ShopState } from '../../lib/order'
 import { type Pickup, pickupLabel } from '../../lib/pickup'
 import { useDialog } from '../../lib/useDialog'
 import { Field, Select } from '../booking/fields'
@@ -10,7 +10,7 @@ import { CloseButton, solid } from './parts'
 
 
 /** Heure de retrait : dès que possible, ou un jour et une heure encore libres. */
-export function PickupDialog({ state, now, first, chosen, onSave, onClose }: { state: OrderState; now: Now; first: Pickup; chosen: Pickup | null; onSave: (p: Pickup | null) => void; onClose: () => void }) {
+export function PickupDialog({ state, now, first, chosen, onSave, onClose }: { state: ShopState; now: Now; first: Pickup; chosen: Pickup | null; onSave: (p: Pickup | null) => void; onClose: () => void }) {
   const { ref, onBackdrop } = useDialog(true, onClose)
   const [later, setLater] = useState(chosen !== null)
   const [date, setDate] = useState((chosen ?? first).date)

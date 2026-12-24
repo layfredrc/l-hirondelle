@@ -1,6 +1,6 @@
-import { fullMenu } from './content'
-import { dishPhotos } from './dishPhotos'
-import { cents, choice, type OrderSection } from '../lib/order'
+import { menu } from './menu.ts'
+import { dishPhotos } from './dishPhotos.ts'
+import { cents, choice, type OrderSection } from '../lib/order.ts'
 
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -8,7 +8,7 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
  * Carte à emporter : celle de /carte/, plats au prix confirmé seulement.
  * TODO(client) : quels plats partent à emporter (plaque chauffante, bar entier vapeur ?), et au même prix ?
  */
-export const takeaway: OrderSection[] = fullMenu.sections
+export const takeaway: OrderSection[] = menu.sections
   .map((s) => ({
     id: s.id,
     label: s.label,

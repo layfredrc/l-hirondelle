@@ -1,4 +1,4 @@
-# Serveur de la réservation
+# Serveur de la réservation et de la commande à emporter
 
 Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accès par projet.
 
@@ -6,8 +6,8 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 |---|---|---|
 | Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
 | Root Directory | vide | `gestion` |
-| Fonctions | `api/booking.ts` | `gestion/api/staff.ts`, `gestion/api/session.ts` |
-| Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible | `hirondelle_gestion` : l'agenda complet |
+| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/session.ts` |
+| Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
 Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
 
@@ -46,6 +46,10 @@ Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas
 Les aperçus Vercel demandent en principe une connexion : pour les gérants, créer un lien de partage.
 
 « Le serveur ne répond pas » à l'écran : regarder les Logs du projet Vercel, le message dit quelle variable vérifier.
+
+## Mettre à jour la base
+
+Quand `db/schema.sql` change : le recoller en entier dans Neon → SQL Editor → Run, **avant** de fusionner. Les données et les mots de passe restent. Sans cela, l'onglet Commandes affiche « Le serveur ne répond pas » ; les réservations, elles, continuent.
 
 ## Comment ça marche
 
