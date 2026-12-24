@@ -53,7 +53,7 @@ function Booking({ search = window.location.search }: { search?: string }) {
     return t ? toMin(t) : null
   })
   const [step, setStep] = useState<'slot' | 'details' | 'done'>('slot')
-  const [who, setWho] = useState({ name: '', phone: '', note: '' })
+  const [who, setWho] = useState({ name: '', phone: '', email: '', note: '' })
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState<Reservation | null>(null)
@@ -89,7 +89,7 @@ function Booking({ search = window.location.search }: { search?: string }) {
     e.preventDefault()
     if (sending || time === null) return
     setSending(true)
-    const result = await book({ ...who, date, party, time })
+    const result = await book({ ...who, email: who.email.trim(), date, party, time })
     setSending(false)
     if (result.ok) {
       setDone(result.reservation)
@@ -218,6 +218,9 @@ function Booking({ search = window.location.search }: { search?: string }) {
                 <Field label={booking.phone}>
                   <input type="tel" value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} required maxLength={24} autoComplete="tel" className={fieldClass} />
                 </Field>
+                <Field label={booking.email}>
+                  <input type="email" value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} required maxLength={254} autoComplete="email" className={fieldClass} />
+                </Field>
                 <Field label={booking.note}>
                   <textarea value={who.note} onChange={(e) => setWho({ ...who, note: e.target.value })} rows={3} maxLength={300} className={`${fieldClass} h-auto resize-y py-3`} />
                 </Field>
@@ -240,7 +243,8 @@ function Booking({ search = window.location.search }: { search?: string }) {
               <p className="mt-1">
                 {invitation.address.street}, {invitation.address.city}
               </p>
-              <p className="mt-8">
+              {done.email && <p className="mt-8 break-words">{booking.mailTo(done.email)}</p>}
+              <p className={done.email ? 'mt-2' : 'mt-8'}>
                 {booking.doneText} <PhoneLink />
               </p>
               <button type="button" onClick={restart} className={`${borderedPaper} mt-8`}>

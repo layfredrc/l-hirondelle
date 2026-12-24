@@ -43,6 +43,7 @@ function Ticket({ o, today }: { o: Order; today: string }) {
             {o.date !== today && <span className="block text-muted-foreground first-letter:uppercase">{longDate(o.date)}</span>}
           </p>
           <Phone phone={o.phone} className="inline-flex min-h-8 items-center text-sm text-muted-foreground" />
+          {o.mailFailed && <p className="text-sm font-medium text-destructive">{staff.mailFailed}</p>}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : n° ${o.number}`}><MoreHorizontalIcon /></Button></DropdownMenuTrigger>
@@ -180,7 +181,7 @@ export default function Orders({ views }: { views: ReactNode }) {
               {done.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <span className="font-semibold tabular-nums">{fmt(o.time)}</span>
-                  <span className="grow">N° {o.number}, {o.name}{o.date !== today && ` (${longDate(o.date)})`}</span>
+                  <span className="grow">N° {o.number}, {o.name}{o.date !== today && ` (${longDate(o.date)})`}{o.mailFailed && <span className="block text-sm font-medium text-destructive">{staff.mailFailed}, <Phone phone={o.phone} /></span>}</span>
                   <span className="tabular-nums">{euros(o.total)}</span>
                   <Badge variant={o.status === 'cancelled' ? 'muted' : 'success'}>{staffOrders.status[o.status]}</Badge>
                 </li>

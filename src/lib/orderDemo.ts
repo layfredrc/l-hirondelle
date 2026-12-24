@@ -22,7 +22,7 @@ function samples(): OrderState {
       const item = items.find((x) => x.name === l.name)
       return item ? [{ item: item.id, choices: [], note: l.note ?? '', qty: l.qty }] : []
     }))
-    return [{ id: crypto.randomUUID(), number: i + 1, date, time, name: o.name, phone: o.phone, status: o.status, lines, total: placedTotal(lines) }]
+    return [{ id: crypto.randomUUID(), number: i + 1, date, time, name: o.name, phone: o.phone, email: '', status: o.status, lines, total: placedTotal(lines) }]
   })
   return { ...empty, orders }
 }
@@ -78,9 +78,9 @@ export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
     return { ok: false, reason }
   }
   const lines = placeLines(takeaway, d.lines)
-  const order: Order = { id: crypto.randomUUID(), number: Math.max(0, ...s.orders.map((o) => o.number)) + 1, date: d.date, time: d.time, name: d.name.trim(), phone: d.phone.trim(), status: 'new', lines, total: placedTotal(lines) }
+  const order: Order = { id: crypto.randomUUID(), number: Math.max(0, ...s.orders.map((o) => o.number)) + 1, date: d.date, time: d.time, name: d.name.trim(), phone: d.phone.trim(), email: d.email, status: 'new', lines, total: placedTotal(lines) }
   commit({ ...s, orders: [...s.orders, order] })
-  return { ok: true, order }
+  return { ok: true, order: { ...order, email: '' } } // rien n'est envoyé : la page n'annonce pas d'e-mail
 }
 export async function setOrderStatus(id: string, status: OrderStatus) {
   const s = latest()

@@ -1,6 +1,8 @@
 import type { PoolClient } from 'pg'
 import { loadShop, tooMany, transaction } from '../server/db.ts'
-import { day, json, readBody, Refused, text, uuid, visitor, whole } from '../server/http.ts'
+import { mailReady } from '../server/mail.ts'
+import { enqueueFromSite, later, type Queued, sendFromSite } from '../server/outbox.ts'
+import { day, email, json, readBody, recipient, Refused, text, uuid, visitor, whole } from '../server/http.ts'
 import { siteHandler } from '../server/site.ts'
 import { hours } from '../src/data/hours.ts'
 import { takeaway } from '../src/data/takeaway.ts'
@@ -39,11 +41,14 @@ export const POST = siteHandler(async (request) => {
   const body = await readBody(request, 20_000)
   const id = uuid(body.id)
   const v = (body.details ?? {}) as Record<string, unknown>
-  const d = { date: day(v.date), time: whole(v.time, 0, 1439), name: text(v.name, 80), phone: text(v.phone, 24), lines: lines(v.lines) }
+  const d = { date: day(v.date), time: whole(v.time, 0, 1439), name: text(v.name, 80), phone: text(v.phone, 24), email: email(v.email), lines: lines(v.lines) }
   if (await tooMany(visitor(request, 'order'), 10, 60)) throw new Refused(429, 'busy')
+  if (await tooMany(recipient(d.email), 10, 1440)) throw new Refused(429, 'busy')
   // page ouverte avant un changement de carte : le client doit revoir son panier, jamais payer un autre prix que celui affiché
   if (!d.lines.every((l) => validLine(takeaway, l)) || cartTotal(takeaway, d.lines) !== body.total) throw new Refused(409, 'changed')
   const placed = placeLines(takeaway, d.lines)
+  const total = placedTotal(placed)
+  let mails: Queued[] = []
   const result = await transaction(async (db) => {
     const now = parisNow()
     // la même commande renvoyée après une coupure : même réponse, pas de doublon
@@ -52,9 +57,12 @@ export const POST = siteHandler(async (request) => {
     if (rows[0].same === null) {
       const reason = checkOrder(await shop(db, now.date), takeaway, hours, d, now)
       if (reason) throw new Refused(reason === 'invalid' ? 400 : 409, reason)
-      await db.query('insert into orders (id, date, time, name, phone, lines, total) values ($1, $2, $3, $4, $5, $6, $7)', [id, d.date, d.time, d.name, d.phone, JSON.stringify(placed), placedTotal(placed)])
+      await db.query('insert into orders (id, date, time, name, phone, email, lines, total) values ($1, $2, $3, $4, $5, $6, $7, $8)', [id, d.date, d.time, d.name, d.phone, d.email, JSON.stringify(placed), total])
+      mails = await enqueueFromSite(db, { client: 'ordered', house: 'house-ordered' }, { order: id })
     }
-    return { progress: await progress(db, id), state: await shop(db, now.date) }
+    // `mail` : un e-mail part, la page l'annonce
+    return { progress: await progress(db, id), state: await shop(db, now.date), mail: mailReady() }
   }, d.date, 'orders')
+  if (result.progress) later(sendFromSite(mails, { ...d, number: result.progress.number, lines: placed, total }))
   return json(result)
 })

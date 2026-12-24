@@ -6,8 +6,8 @@ import { type HoursRow, openingHours, WEEK } from './openStatus.ts'
  */
 export type ServiceId = 'midi' | 'soir'
 export type Status = 'confirmed' | 'seated' | 'noshow' | 'cancelled'
-export type Details = { date: string; time: number; party: number; name: string; phone: string; note: string }
-export type Reservation = Details & { id: string; status: Status; source: 'site' | 'telephone' }
+export type Details = { date: string; time: number; party: number; name: string; phone: string; /** Vide si pris par téléphone sans e-mail. */ email: string; note: string }
+export type Reservation = Details & { id: string; status: Status; source: 'site' | 'telephone'; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean }
 export type Settings = {
   /** Couverts réservables en même temps. */
   seats: number
@@ -114,9 +114,12 @@ export function nextFreeDay(state: BookingState, hours: HoursRow[], from: string
 
 export const isPhone = (s: string) => /^[+\d][\d\s.()-]+$/.test(s.trim()) && /^\d{10,15}$/.test(s.replace(/\D/g, ''))
 
+/** Forme seulement : c'est l'envoi qui dira si l'adresse existe. */
+export const isEmail = (s: string) => s.length <= 254 && /^[^\s@<>()[\],;:"\\]+@[^\s@<>()[\],;:"\\.]+(\.[^\s@<>()[\],;:"\\.]+)+$/.test(s)
+
 /** Contrôle d'une demande en ligne, refait au moment d'enregistrer : le créneau a pu partir entre-temps. */
 export function checkOnline(state: BookingState, hours: HoursRow[], d: Details, now: Now): Refusal | null {
-  if (!d.name.trim() || !isPhone(d.phone) || !isDate(d.date)) return 'invalid'
+  if (!d.name.trim() || !isPhone(d.phone) || !isEmail(d.email) || !isDate(d.date)) return 'invalid'
   if (!Number.isInteger(d.party) || d.party < 1 || d.party > state.settings.maxParty) return 'invalid'
   if (d.date > addDays(now.date, HORIZON)) return 'unavailable'
   return slotsOn(state, hours, d.date, d.party, now).some((s) => s.time === d.time && s.state === 'free') ? null : 'unavailable'

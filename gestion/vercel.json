@@ -4,6 +4,7 @@
   "installCommand": "cd .. && npm ci",
   "buildCommand": "cd .. && npm run build:gestion",
   "outputDirectory": "dist",
+  "crons": [{ "path": "/api/reminders", "schedule": "0 9 * * *" }],
   "headers": [
     {
       "source": "/(.*)",

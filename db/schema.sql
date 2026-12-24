@@ -12,6 +12,7 @@ create table if not exists reservations (
   created_at timestamptz not null default now()
 );
 alter table reservations alter column source set default 'site';
+alter table reservations add column if not exists email text not null default '' check (length(email) <= 254);
 create index if not exists reservations_date on reservations (date);
 
 -- services fermés à la réservation en ligne
@@ -69,6 +70,7 @@ create table if not exists orders (
   status text not null default 'new' check (status in ('new', 'preparing', 'ready', 'collected', 'cancelled')),
   created_at timestamptz not null default now()
 );
+alter table orders add column if not exists email text not null default '' check (length(email) <= 254);
 create index if not exists orders_date on orders (date);
 
 -- une seule ligne ; tant qu'elle manque, le serveur prend les valeurs de src/data/hours.ts
@@ -94,18 +96,41 @@ create or replace function same_order(p_id uuid, p_name text, p_phone text, p_li
   language sql stable security definer set search_path = pg_catalog, public, pg_temp as
   $$ select name = p_name and phone = p_phone and lines = p_lines from public.orders where id = p_id $$;
 
+-- File d'attente des e-mails (server/outbox.ts) : ni adresse ni contenu ici, seulement de quoi les retrouver.
+create table if not exists emails (
+  id uuid primary key,
+  kind text not null check (kind in ('booked', 'changed', 'cancelled', 'reminder', 'ordered', 'ready', 'order-cancelled', 'house-booked', 'house-ordered')),
+  reservation uuid references reservations on delete cascade,
+  order_id uuid references orders on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'sent', 'failed', 'dropped')),
+  attempts smallint not null default 0,
+  next_at timestamptz not null default now(), -- pas avant : délai « Défaire », puis attente entre deux essais
+  error text not null default '' check (length(error) <= 200),
+  created_at timestamptz not null default now(),
+  sent_at timestamptz,
+  check (num_nonnulls(reservation, order_id) = 1)
+);
+create index if not exists emails_due on emails (next_at) where status = 'pending';
+create index if not exists emails_reservation on emails (reservation);
+create index if not exists emails_order on emails (order_id);
+
+-- Le site note qu'un e-mail qu'il vient d'inscrire est parti ; il ne peut rien lire de la file.
+create or replace function email_sent(p_id uuid) returns void
+  language sql volatile security definer set search_path = pg_catalog, public, pg_temp as
+  $$ update public.emails set status = 'sent', sent_at = now() where id = p_id and status = 'pending' $$;
+
 -- Deux accès séparés. Le mot de passe de chacun se choisit à part (docs/reservation-serveur.md), jamais dans ce fichier.
 do $$ begin
   if not exists (select from pg_roles where rolname = 'hirondelle_site') then create role hirondelle_site login; end if;
   if not exists (select from pg_roles where rolname = 'hirondelle_gestion') then create role hirondelle_gestion login; end if;
 end $$;
-revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups from public, hirondelle_site, hirondelle_gestion;
-revoke all on function same_request, count_attempt, order_progress, same_order from public;
+revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails from public, hirondelle_site, hirondelle_gestion;
+revoke all on function same_request, count_attempt, order_progress, same_order, email_sent from public;
 grant usage on schema public to hirondelle_site, hirondelle_gestion;
 
 -- le site : places prises et ajout d'une réservation ; ni lecture des noms, ni modification, ni suppression
 grant select on occupancy, closures, settings to hirondelle_site;
-grant insert (id, date, time, party, name, phone, note) on reservations to hirondelle_site;
+grant insert (id, date, time, party, name, phone, email, note) on reservations to hirondelle_site;
 grant execute on function same_request, count_attempt to hirondelle_site;
 
 -- la gestion : l'agenda complet ; une réservation s'annule, elle ne s'efface pas
@@ -116,9 +141,14 @@ grant execute on function count_attempt to hirondelle_gestion;
 
 -- commandes, mêmes principes : le site ajoute et suit par identifiant, la gestion voit tout et n'efface rien
 grant select on pickups, order_settings, sold_out to hirondelle_site;
-grant insert (id, date, time, name, phone, lines, total) on orders to hirondelle_site;
+grant insert (id, date, time, name, phone, email, lines, total) on orders to hirondelle_site;
 grant execute on function order_progress, same_order to hirondelle_site;
 grant select on orders to hirondelle_gestion;
 grant update (status) on orders to hirondelle_gestion;
 grant select, insert, update on order_settings to hirondelle_gestion;
 grant select, insert, delete on sold_out to hirondelle_gestion;
+
+-- e-mails : le site inscrit et note l'envoi, la gestion gère la file
+grant insert (id, kind, reservation, order_id, next_at) on emails to hirondelle_site;
+grant execute on function email_sent to hirondelle_site;
+grant select, insert, update, delete on emails to hirondelle_gestion;

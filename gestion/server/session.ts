@@ -8,7 +8,8 @@ const COOKIE = '__Host-gestion'
 const DAYS = 30
 // le mot de passe entre dans la clé : le changer déconnecte tous les appareils
 const sign = (s: string) => createHmac('sha256', `${process.env.SESSION_SECRET}\n${process.env.STAFF_PASSWORD}`).update(s).digest('hex')
-const same = (a: string, b: string) => timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)))
+/** Comparaison à durée constante. */
+export const same = (a: string, b: string) => timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)))
 
 export const isPassword = (v: unknown) => typeof v === 'string' && same(v, process.env.STAFF_PASSWORD ?? '')
 export function openSession() {

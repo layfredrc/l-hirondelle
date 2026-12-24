@@ -9,3 +9,11 @@ export const bookingDefaults = { seats: 24, duration: 90, lastArrival: 45, maxPa
 
 // Commande à emporter, hypothèses de démo. TODO(client) : temps de préparation, commandes par quart d'heure, montant minimum.
 export const orderDefaults = { prep: 30, perSlot: 4, minimum: 0 }
+
+/** Coordonnées de la maison, pour le site et les e-mails. */
+export const restaurant = {
+  phone: { display: '05 56 44 37 34', tel: '+33556443734' },
+  street: '43 Quai Richelieu',
+  city: '33000 Bordeaux',
+  mapsHref: "https://www.google.com/maps/search/?api=1&query=L'Hirondelle%2C+43+Quai+Richelieu%2C+33000+Bordeaux",
+}

@@ -58,4 +58,4 @@ Retrait pendant les services, tous les quarts d'heure, après le temps de prépa
 
 ## Avant une vraie mise en ligne
 
-Réponses de la maison, confirmation par e-mail ou SMS, protection plus forte contre les fausses commandes (numéro vérifié ou paiement en ligne), suppression automatique des données clients, vraies photos des plats.
+Réponses de la maison, e-mails prêts pour l'ouverture (`docs/emails.md`), protection plus forte contre les fausses commandes (numéro vérifié ou paiement en ligne), suppression automatique des données clients, vraies photos des plats.

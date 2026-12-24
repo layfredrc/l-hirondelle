@@ -1,6 +1,8 @@
 import type { PoolClient } from 'pg'
 import { loadClosures, loadSettings, tooMany, transaction } from '../server/db.ts'
-import { details, json, readBody, Refused, uuid, visitor } from '../server/http.ts'
+import { mailReady } from '../server/mail.ts'
+import { enqueueFromSite, later, type Queued, sendFromSite } from '../server/outbox.ts'
+import { details, json, readBody, recipient, Refused, uuid, visitor } from '../server/http.ts'
 import { siteHandler } from '../server/site.ts'
 import { hours } from '../src/data/hours.ts'
 import { type BookingState, checkOnline, parisNow, type Reservation } from '../src/lib/booking.ts'
@@ -8,7 +10,7 @@ import { type BookingState, checkOnline, parisNow, type Reservation } from '../s
 /** Même forme que l'agenda, sans rien de personnel : seulement les couverts pris, par jour et par heure. */
 async function publicState(db: PoolClient, from: string): Promise<BookingState> {
   const { rows } = await db.query<{ date: string; time: number; party: number }>('select date::text, time, party from occupancy where date >= $1', [from])
-  const reservations = rows.map((r): Reservation => ({ ...r, id: `${r.date}-${r.time}`, name: '', phone: '', note: '', status: 'confirmed', source: 'site' }))
+  const reservations = rows.map((r): Reservation => ({ ...r, id: `${r.date}-${r.time}`, name: '', phone: '', email: '', note: '', status: 'confirmed', source: 'site' }))
   return { reservations, closures: await loadClosures(db, from), settings: await loadSettings(db) }
 }
 
@@ -21,6 +23,8 @@ export const POST = siteHandler(async (request) => {
   const id = uuid(body.id)
   const d = details(body.details)
   if (await tooMany(visitor(request, 'book'), 10, 60)) throw new Refused(429, 'busy')
+  if (await tooMany(recipient(d.email), 10, 1440)) throw new Refused(429, 'busy')
+  let mails: Queued[] = []
   const result = await transaction(async (db) => {
     const now = parisNow()
     // la même demande renvoyée après une coupure : même réponse, pas de doublon
@@ -29,9 +33,11 @@ export const POST = siteHandler(async (request) => {
     if (rows[0].same === null) {
       const reason = checkOnline(await publicState(db, now.date), hours, d, now)
       if (reason) throw new Refused(reason === 'invalid' ? 400 : 409, reason)
-      await db.query('insert into reservations (id, date, time, party, name, phone, note) values ($1, $2, $3, $4, $5, $6, $7)', [id, d.date, d.time, d.party, d.name, d.phone, d.note])
+      await db.query('insert into reservations (id, date, time, party, name, phone, email, note) values ($1, $2, $3, $4, $5, $6, $7, $8)', [id, d.date, d.time, d.party, d.name, d.phone, d.email, d.note])
+      mails = await enqueueFromSite(db, { client: 'booked', house: 'house-booked' }, { reservation: id })
     }
-    return { reservation: { ...d, id, status: 'confirmed', source: 'site' }, state: await publicState(db, now.date) }
+    return { reservation: { ...d, /** Rendue seulement si un e-mail part : la page l'annonce. */ email: mailReady() ? d.email : '', id, status: 'confirmed', source: 'site' }, state: await publicState(db, now.date) }
   }, d.date)
+  later(sendFromSite(mails, d))
   return json(result)
 })

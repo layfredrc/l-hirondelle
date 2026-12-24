@@ -24,9 +24,9 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
   const [d, setD] = useState<Details>(() => {
     const now = parisNow()
     const day = servicesOn(invitation.hours, date).length ? date : now.date
-    if (!reservation) return { date: day, time: 20 * 60, party: 2, name: '', phone: '', note: '' }
-    const { time, party, name, phone, note } = reservation
-    return { date, time, party, name, phone, note }
+    if (!reservation) return { date: day, time: 20 * 60, party: 2, name: '', phone: '', email: '', note: '' }
+    const { time, party, name, phone, email = '', note } = reservation
+    return { date, time, party, name, phone, email, note }
   })
 
   // now à 0 : aucune heure n'est « passée » côté restaurant
@@ -38,7 +38,7 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
     if (!times.includes(d.time)) return
     if (saving) return
     setSaving(true)
-    const ok = await attempt(() => saveByStaff({ ...d, name: d.name.trim(), phone: d.phone.trim(), note: d.note.trim() }, reservation?.id))
+    const ok = await attempt(() => saveByStaff({ ...d, name: d.name.trim(), phone: d.phone.trim(), email: d.email.trim(), note: d.note.trim() }, reservation?.id))
     setSaving(false)
     if (ok) onClose(d.date) // sinon la saisie reste à l'écran
   }
@@ -101,6 +101,10 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
           <div className="grid gap-2">
             <Label htmlFor="r-phone">{booking.phone}</Label>
             <Input id="r-phone" type="tel" maxLength={24} autoComplete="off" value={d.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} />
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="r-email">{staff.emailOptional}</Label>
+            <Input id="r-email" type="email" maxLength={254} autoComplete="off" value={d.email} onChange={(e) => setD({ ...d, email: e.target.value })} />
           </div>
           <div className="grid gap-2 sm:col-span-2">
             <Label htmlFor="r-note">{staff.note}</Label>
