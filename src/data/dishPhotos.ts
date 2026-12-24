@@ -1,4 +1,4 @@
-import type { DishPhoto } from '../lib/order'
+import type { DishPhoto } from '../lib/order.ts'
 
 /**
  * Photos d'illustration de la commande à emporter, par nom chinois du plat (Wikimedia Commons, licences libres).

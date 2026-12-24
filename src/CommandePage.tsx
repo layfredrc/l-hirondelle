@@ -6,15 +6,16 @@ import { CartPanel } from './components/order/CartPanel'
 import { DishDialog } from './components/order/DishDialog'
 import { Credit, DishMark, Icon, link, solid, square, Stepper } from './components/order/parts'
 import { PickupDialog } from './components/order/PickupDialog'
+import { ShopGate } from './components/order/ShopGate'
 import { SmoothScroll } from './components/SmoothScroll'
 import { SpiceGauge } from './components/SpiceGauge'
 import { booking, contact, invitation, order, type SpiceLevel } from './data/content'
 import { takeaway } from './data/takeaway'
 import { parisNow } from './lib/booking'
 import { fmt } from './lib/openStatus'
-import { addLine, cartCount, cartTotal, euros, findItem, firstPickup, type Line, MAX_QTY, NOTE_MAX, type OrderItem, pickupTimes } from './lib/order'
+import { addLine, cartCount, cartTotal, euros, findItem, firstPickup, type Line, MAX_QTY, NOTE_MAX, type Order, type OrderItem, pickupTimes } from './lib/order'
 import { type Pickup, pickupLabel } from './lib/pickup'
-import { placeOrder, useOrders } from './lib/orderStore'
+import { placeOrder, useProgress, useShop } from './lib/orderStore'
 
 const CART_KEY = 'hirondelle:panier-demo'
 /** Le panier survit à un rechargement ; une ligne que la carte ne connaît plus est oubliée. */
@@ -27,6 +28,17 @@ function savedCart(): Line[] {
     })
   } catch {
     return []
+  }
+}
+
+const DONE_KEY = 'hirondelle:commande'
+/** La commande passée reste suivie après un rechargement, jusqu'au jour du retrait compris. */
+function savedOrder(): Order | null {
+  try {
+    const o = JSON.parse(sessionStorage.getItem(DONE_KEY) ?? 'null') as Order | null
+    return o && o.date >= parisNow().date ? o : null
+  } catch {
+    return null
   }
 }
 
@@ -102,20 +114,31 @@ function Tabs({ action }: { action: ReactNode }) {
 }
 
 /**
- * Commande à emporter (/commander/, démo) : le parcours de Wix Restaurants (docs/commande-poc.md) dans la DA du site.
+ * Commande à emporter (/commander/, démo ou serveur de test) : le parcours de Wix Restaurants (docs/commande-poc.md) dans la DA du site.
  * 1. la carte et le panier ; 2. nom et téléphone ; 3. numéro de commande et suivi. Une seule page.
  */
 export function CommandePage() {
-  const state = useOrders()
+  return (
+    <SmoothScroll>
+      <Nav page="commander" />
+      <ShopGate><Commande /></ShopGate>
+      <Act5Footer page="commander" />
+    </SmoothScroll>
+  )
+}
+
+function Commande() {
+  const state = useShop()
   const [now, setNow] = useState(parisNow)
   const [lines, setLines] = useState(savedCart)
   const [chosen, setChosen] = useState<Pickup | null>(null)
   const [dialog, setDialog] = useState<'pickup' | 'cart' | { item: OrderItem; index?: number } | null>(null)
-  const [step, setStep] = useState<'menu' | 'details' | 'done'>('menu')
+  const [step, setStep] = useState<'menu' | 'details' | 'done'>(() => (savedOrder() ? 'done' : 'menu'))
   const [who, setWho] = useState({ name: '', phone: '' })
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
-  const [doneId, setDoneId] = useState<string | null>(null)
+  const [placed, setPlaced] = useState(savedOrder)
+  const progress = useProgress(placed?.id ?? null)
   const heading = useRef<HTMLHeadingElement>(null)
   const lastStep = useRef(step)
 
@@ -130,6 +153,14 @@ export function CommandePage() {
       // stockage bloqué : le panier vit le temps de la page
     }
   }, [lines])
+  useEffect(() => {
+    try {
+      if (placed) sessionStorage.setItem(DONE_KEY, JSON.stringify(placed))
+      else sessionStorage.removeItem(DONE_KEY)
+    } catch {
+      // stockage bloqué : le suivi vit le temps de la page
+    }
+  }, [placed])
   useEffect(() => {
     if (lastStep.current === step) return
     lastStep.current = step
@@ -146,7 +177,6 @@ export function CommandePage() {
   const total = cartTotal(takeaway, lines)
   const missing = state.settings.minimum * 100 - total
   const problem = closed ? order.paused : lines.some((l) => state.soldOut.includes(l.item)) ? order.removeSoldOut : missing > 0 ? order.missing(euros(missing)) : ''
-  const placed = state.orders.find((o) => o.id === doneId)
 
   const setQty = (index: number, qty: number) => setLines(qty < 1 ? lines.filter((_, i) => i !== index) : lines.map((l, i) => (i === index ? { ...l, qty } : l)))
   const plainIndex = (id: string) => lines.findIndex((l) => l.item === id && l.note === '' && l.choices.length === 0)
@@ -159,12 +189,12 @@ export function CommandePage() {
     setSending(false)
     setNow(parisNow())
     if (result.ok) {
-      setDoneId(result.order.id)
+      setPlaced(result.order)
       setLines([])
       setChosen(null)
       setError('')
       setStep('done')
-    } else setError({ invalid: booking.invalid, unavailable: order.timeGone, soldout: order.removeSoldOut, paused: order.paused, minimum: problem }[result.reason])
+    } else setError({ invalid: booking.invalid, unavailable: order.timeGone, soldout: order.removeSoldOut, paused: order.paused, minimum: problem, changed: order.changed, network: order.failed }[result.reason])
   }
 
   const pickupRow = pickup && (
@@ -182,12 +212,12 @@ export function CommandePage() {
   const title = 'text-[34px] leading-[1.1] uppercase outline-none md:text-[48px]'
 
   return (
-    <SmoothScroll>
-      <Nav page="commander" />
+    <>
       <main className="bg-paper pt-14 text-ink md:pt-16">
         <p className="flex flex-wrap items-center justify-center gap-x-4 bg-mist px-5 py-1 text-center text-sm">
-          <span>{booking.demo.replace('réserver', 'commander')} <PhoneLink /></span>
-          <a href="/gestion/#commandes" target="_blank" className={link}>{booking.toStaff}&nbsp;<span aria-hidden="true">↗</span><span className="sr-only"> (nouvel onglet)</span></a>
+          <span>{order.demo} <PhoneLink /></span>
+          {/* la gestion n'est liée que dans la démo, jamais depuis un site en ligne */}
+          {import.meta.env.VITE_BOOKING === 'demo' && <a href="/gestion/#commandes" target="_blank" className={link}>{booking.toStaff}&nbsp;<span aria-hidden="true">↗</span><span className="sr-only"> (nouvel onglet)</span></a>}
         </p>
 
         {step === 'menu' && (
@@ -267,7 +297,7 @@ export function CommandePage() {
               <p>{order.number(placed.number)}, {placed.name}</p>
               <p className="mt-4 font-display text-6xl font-light tabular-nums">{fmt(placed.time)}</p>
               <p className="mt-2 first-letter:uppercase">{pickupLabel(placed, now.date).split(',')[0]}, {invitation.address.street}</p>
-              <p role="status" className="mt-5 border-t border-paper/60 pt-4 text-xl">{order.status[placed.status]}</p>
+              <p role="status" className="mt-5 border-t border-paper/60 pt-4 text-xl">{order.status[progress ?? placed.status]}</p>
             </div>
             <ul className="mt-6">
               {placed.lines.map((l, i) => (
@@ -280,11 +310,10 @@ export function CommandePage() {
             <p className="mt-4 flex justify-between text-xl"><span>{order.total}</span><span className="tabular-nums">{euros(placed.total)}</span></p>
             <p className="mt-1 text-sm">{order.payOnSite}</p>
             <p className="mt-6">{order.problem} <PhoneLink /></p>
-            <button type="button" onClick={() => setStep('menu')} className={`${borderedInk} mt-6`}>{order.another}<span aria-hidden="true">→</span></button>
+            <button type="button" onClick={() => { setPlaced(null); setStep('menu') }} className={`${borderedInk} mt-6`}>{order.another}<span aria-hidden="true">→</span></button>
           </div>
         )}
       </main>
-      <Act5Footer page="commander" />
 
       {dialog === 'cart' && (
         <CartPanel
@@ -314,6 +343,6 @@ export function CommandePage() {
           onClose={() => setDialog((d) => (d && typeof d === 'object' ? (d.index === undefined ? null : 'cart') : d))}
         />
       )}
-    </SmoothScroll>
+    </>
   )
 }

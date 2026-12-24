@@ -1,7 +1,8 @@
 import { attachDatabasePool } from '@vercel/functions'
 import { Pool, type PoolClient } from 'pg'
-import { bookingDefaults } from '../src/data/hours.ts'
+import { bookingDefaults, orderDefaults } from '../src/data/hours.ts'
 import type { Settings } from '../src/lib/booking.ts'
+import type { OrderState } from '../src/lib/order.ts'
 
 // Commun au site et à la gestion ; chacun se connecte avec son propre accès (db/schema.sql).
 const pools = new Map<string, Pool>()
@@ -17,13 +18,13 @@ function getPool() {
   return pool
 }
 
-/** Transaction. `date` : verrouille ce jour jusqu'à la fin (site et gestion compris), pour que deux réservations n'y soient jamais contrôlées en même temps. */
-export async function transaction<T>(run: (db: PoolClient) => Promise<T>, date?: string): Promise<T> {
+/** Transaction. `date` : verrouille ce jour jusqu'à la fin (site et gestion compris), pour que deux réservations (ou deux commandes) n'y soient jamais contrôlées en même temps. */
+export async function transaction<T>(run: (db: PoolClient) => Promise<T>, date?: string, kind: 'reservations' | 'orders' = 'reservations'): Promise<T> {
   const db = await getPool().connect()
   let broken: Error | undefined
   try {
     await db.query('begin')
-    if (date) await db.query('select pg_advisory_xact_lock(hashtext($1))', [`reservations:${date}`])
+    if (date) await db.query('select pg_advisory_xact_lock(hashtext($1))', [`${kind}:${date}`])
     const result = await run(db)
     await db.query('commit')
     return result
@@ -41,6 +42,13 @@ export async function loadSettings(db: PoolClient): Promise<Settings> {
 }
 export const loadClosures = async (db: PoolClient, from: string) =>
   (await db.query<{ key: string }>(`select date::text || ':' || service as key from closures where date >= $1`, [from])).rows.map((r) => r.key)
+
+/** Pause, plats épuisés et réglages des commandes à emporter. */
+export async function loadShop(db: PoolClient): Promise<Omit<OrderState, 'orders'>> {
+  const { rows } = await db.query<{ paused: boolean; prep: number; perSlot: number; minimum: number }>('select paused, prep, per_slot as "perSlot", minimum from order_settings')
+  const { paused, ...settings } = rows[0] ?? { paused: false, ...orderDefaults }
+  return { paused, settings, soldOut: (await db.query<{ item: string }>('select item from sold_out order by item')).rows.map((r) => r.item) }
+}
 
 /** Vrai si ce visiteur a dépassé `max` essais en `minutes`. L'essai est compté d'abord : des requêtes simultanées ne passent pas à côté. */
 export const tooMany = (key: string, max: number, minutes: number) =>

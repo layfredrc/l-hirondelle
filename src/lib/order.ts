@@ -2,7 +2,7 @@ import { addDays, isPhone, type Now, parisNow, servicesOn, STEP } from './bookin
 import type { HoursRow } from './openStatus.ts'
 
 /**
- * Règles de la commande à emporter, sans React ni stockage (comme booking.ts) : un futur serveur les réappliquera.
+ * Règles de la commande à emporter, sans React ni stockage (comme booking.ts) : le serveur (api/order.ts) les réapplique.
  * Montants en centimes, heures en minutes à l'heure de Bordeaux.
  */
 export type Choice = { label: string; extra: number }
@@ -26,10 +26,15 @@ export type OrderSettings = {
   minimum: number
 }
 export type OrderState = { orders: Order[]; /** Commandes en ligne suspendues par la maison. */ paused: boolean; /** Plats épuisés. */ soldOut: string[]; settings: OrderSettings }
-export type OrderRefusal = 'invalid' | 'unavailable' | 'soldout' | 'paused' | 'minimum'
+/** Ce qu'un client a le droit de savoir des commandes des autres : les retraits déjà pris, rien de plus. */
+export type ShopState = Omit<OrderState, 'orders'> & { orders: Pick<Order, 'date' | 'time' | 'status'>[] }
+/** `changed` : la carte ou un prix a changé depuis l'ouverture de la page. */
+export type OrderRefusal = 'invalid' | 'unavailable' | 'soldout' | 'paused' | 'minimum' | 'changed'
+export type OrderResult = { ok: true; order: Order } | { ok: false; reason: OrderRefusal | 'network' }
 
 export const MAX_QTY = 20
 export const NOTE_MAX = 200
+export const MAX_LINES = 40
 /** Jours ouverts à la commande, aujourd'hui compris. */
 export const ORDER_DAYS = 7
 
@@ -61,7 +66,7 @@ export function addLine(lines: Line[], line: Line): Line[] {
 }
 
 /** Heures de retrait encore libres un jour donné. Dernier retrait : la fin du service. */
-export function pickupTimes(state: OrderState, hours: HoursRow[], date: string, now: Now): number[] {
+export function pickupTimes(state: ShopState, hours: HoursRow[], date: string, now: Now): number[] {
   if (state.paused || date < now.date || date >= addDays(now.date, ORDER_DAYS)) return []
   return servicesOn(hours, date).flatMap((s) => {
     const times: number[] = []
@@ -72,23 +77,23 @@ export function pickupTimes(state: OrderState, hours: HoursRow[], date: string, 
     return times
   })
 }
-export const pickupDays = (state: OrderState, hours: HoursRow[], now: Now) =>
+export const pickupDays = (state: ShopState, hours: HoursRow[], now: Now) =>
   Array.from({ length: ORDER_DAYS }, (_, i) => addDays(now.date, i)).filter((d) => pickupTimes(state, hours, d, now).length > 0)
 /** Premier retrait possible (« dès que possible »). */
-export function firstPickup(state: OrderState, hours: HoursRow[], now: Now) {
+export function firstPickup(state: ShopState, hours: HoursRow[], now: Now) {
   const date = pickupDays(state, hours, now)[0]
   return date ? { date, time: pickupTimes(state, hours, date, now)[0] } : null
 }
 
-const validLine = (menu: OrderSection[], l: Line) => {
+export const validLine = (menu: OrderSection[], l: Line) => {
   const item = findItem(menu, l.item)
   return !!item && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= MAX_QTY && l.note.length <= NOTE_MAX
     && l.choices.length === item.courses.length && item.courses.every((c, i) => c.choices[l.choices[i]] !== undefined)
 }
 /** Contrôle refait au moment d'enregistrer : plat épuisé ou heure prise entre-temps. */
-export function checkOrder(state: OrderState, menu: OrderSection[], hours: HoursRow[], d: OrderDetails, now: Now = parisNow()): OrderRefusal | null {
+export function checkOrder(state: ShopState, menu: OrderSection[], hours: HoursRow[], d: OrderDetails, now: Now = parisNow()): OrderRefusal | null {
   if (state.paused) return 'paused'
-  if (!d.name.trim() || !isPhone(d.phone) || d.lines.length === 0 || !d.lines.every((l) => validLine(menu, l))) return 'invalid'
+  if (!d.name.trim() || !isPhone(d.phone) || d.lines.length === 0 || d.lines.length > MAX_LINES || !d.lines.every((l) => validLine(menu, l))) return 'invalid'
   if (d.lines.some((l) => state.soldOut.includes(l.item))) return 'soldout'
   if (cartTotal(menu, d.lines) < state.settings.minimum * 100) return 'minimum'
   return pickupTimes(state, hours, d.date, now).includes(d.time) ? null : 'unavailable'

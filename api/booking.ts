@@ -1,17 +1,9 @@
 import type { PoolClient } from 'pg'
 import { loadClosures, loadSettings, tooMany, transaction } from '../server/db.ts'
-import { details, handler, json, readBody, Refused, uuid, visitor } from '../server/http.ts'
+import { details, json, readBody, Refused, uuid, visitor } from '../server/http.ts'
+import { siteHandler } from '../server/site.ts'
 import { hours } from '../src/data/hours.ts'
 import { type BookingState, checkOnline, parisNow, type Reservation } from '../src/lib/booking.ts'
-
-/**
- * La seule fonction du site public. Sans VITE_BOOKING=api (le site publié), elle n'existe pas.
- * Son accès à la base ne peut ni lire un nom ou un téléphone, ni modifier une réservation.
- */
-const siteHandler = (run: (request: Request) => Promise<Response>) => {
-  const ready = handler('hirondelle_site', () => false, run)
-  return async (request: Request) => (process.env.VITE_BOOKING === 'api' ? ready(request) : json({ error: 'off' }, 404))
-}
 
 /** Même forme que l'agenda, sans rien de personnel : seulement les couverts pris, par jour et par heure. */
 async function publicState(db: PoolClient, from: string): Promise<BookingState> {

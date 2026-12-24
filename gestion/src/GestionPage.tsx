@@ -1,13 +1,18 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, UndoIcon, UserXIcon, XIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, UndoIcon, UserXIcon, XIcon } from 'lucide-react'
 import { toast, Toaster } from 'sonner'
-import { booking, bookingHref, hero, invitation, staff, staffOrders } from '../../src/data/content'
+import { booking, bookingHref, invitation, staff, staffOrders } from '../../src/data/content'
 import { addDays, closureKey, isActive, longDate, parisNow, peak, type Reservation, serviceOf, servicesOn, type Status } from '../../src/lib/booking'
-import { logout, resetDemo, setClosed, setStatus, useBooking, useConnection } from '../../src/lib/bookingStore'
+import { refresh, resetDemo, setClosed, setStatus, useBooking, useConnection } from '../../src/lib/bookingStore'
 import { fmt } from '../../src/lib/openStatus'
+import { connectBoard, useBoardConnection } from '../../src/lib/orderStore'
 import { attempt } from './attempt'
+import { useArrivals } from './chime'
 import { fromDate, toDate } from './dates'
+import Orders from './Orders'
+import { Phone } from './Phone'
 import { StaffGate } from './StaffGate'
+import { Strip } from './Strip'
 import { ReservationDialog } from './ReservationDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { Badge } from './ui/badge'
@@ -29,13 +34,6 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 async function changeStatus(r: Reservation, status: Status) {
   if (!(await attempt(() => setStatus(r, status)))) return
   if (status !== 'confirmed') toast(`${r.name} : ${staff.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => attempt(() => setStatus(r, r.status)) } })
-}
-
-/** « 0612345678 » se lit « 06 12 34 56 78 » ; les autres formats restent tels que saisis. */
-const readable = (phone: string) => (/^0\d{9}$/.test(phone.replace(/[\s.-]/g, '')) ? phone.replace(/\D/g, '').replace(/(\d\d)(?=\d)/g, '$1 ') : phone)
-
-function Phone({ phone, className = '' }: { phone: string; className?: string }) {
-  return <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={`whitespace-nowrap tabular-nums underline-offset-4 hover:underline ${className}`}>{readable(phone)}</a>
 }
 
 function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
@@ -85,34 +83,44 @@ function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
   )
 }
 
-// commandes à emporter : démo seulement ; ailleurs, l'écran n'est même pas embarqué
-const Orders = import.meta.env.VITE_BOOKING === 'demo' ? lazy(() => import('./Orders')) : null
 const ORDERS_HASH = '#commandes'
 
-/** Côté restaurant (/gestion/, démo), en shadcn/ui : la journée service par service, l'ajout des appels, la fermeture d'un service, les réglages. */
+/** Côté restaurant, en shadcn/ui : les réservations (la journée service par service) et les commandes à emporter. */
 export function GestionPage() {
+  return (
+    <>
+      <StaffGate><Screens /></StaffGate>
+      <Toaster position="bottom-center" theme="light" />
+    </>
+  )
+}
+
+/** Les commandes sont suivies sur les deux écrans : une nouvelle sonne même quand on lit les réservations. */
+function Screens() {
   const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => {
     const read = () => setHash(window.location.hash)
     window.addEventListener('hashchange', read)
     return () => window.removeEventListener('hashchange', read)
   }, [])
-  const onOrders = Orders !== null && hash === ORDERS_HASH
-  const views = Orders && (
+  useEffect(() => connectBoard(), [])
+  const connection = useBoardConnection()
+  useEffect(() => {
+    if (connection === 'login') void refresh() // session finie : la réservation le constate aussi, et la connexion s'affiche
+  }, [connection])
+  const onOrders = hash === ORDERS_HASH
+  const waiting = useArrivals(onOrders)
+  const views = (
     <nav aria-label={staffOrders.views} className="flex rounded-lg bg-muted p-1 text-sm font-medium">
-      {[{ href: '#reservations', label: staff.title, on: !onOrders }, { href: ORDERS_HASH, label: staffOrders.title, on: onOrders }].map((v) => (
-        <a key={v.href} href={v.href} aria-current={v.on ? 'page' : undefined} className="inline-flex h-9 items-center rounded-md px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-xs">
+      {[{ href: '#reservations', label: staff.title, on: !onOrders, count: 0 }, { href: ORDERS_HASH, label: staffOrders.title, on: onOrders, count: waiting }].map((v) => (
+        <a key={v.href} href={v.href} aria-current={v.on ? 'page' : undefined} className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-xs">
           {v.label}
+          {v.count > 0 && <Badge variant="warning">{v.count}</Badge>}
         </a>
       ))}
     </nav>
   )
-  return (
-    <>
-      <StaffGate>{onOrders && Orders ? <Suspense><Orders views={views} /></Suspense> : <Agenda views={views} />}</StaffGate>
-      <Toaster position="bottom-center" theme="light" />
-    </>
-  )
+  return onOrders ? <Orders views={views} /> : <Agenda views={views} />
 }
 
 function Agenda({ views }: { views: ReactNode }) {
@@ -153,28 +161,14 @@ function Agenda({ views }: { views: ReactNode }) {
 
   return (
     <div className="min-h-svh">
-      <div className="flex flex-wrap items-center justify-center gap-x-2 border-b border-amber-200 bg-amber-50 px-4 py-1 text-center text-sm text-amber-950">
-        <span>{staff.demo}</span>
-        <span>
-          {resetDemo && <Button variant="link" size="sm" onClick={() => resetDemo?.()}>{staff.reset}</Button>}
-          {logout && <Button variant="link" size="sm" onClick={() => attempt(async () => logout?.())}>{staff.logout}</Button>}
-          {resetDemo && (
-            <Button variant="link" size="sm" asChild>
-              <a href={bookingHref} target="_blank">{staff.toSite}<ExternalLinkIcon /><span className="sr-only"> (nouvel onglet)</span></a>
-            </Button>
-          )}
-        </span>
-      </div>
+      <Strip text={staff.demo} onReset={resetDemo} site={bookingHref} />
 
       {connection === 'stale' && <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">{staff.stale}</p>}
 
       <header className="sticky top-0 z-20 border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
           {views}
-          <div className={views ? 'sr-only' : ''}>
-            <h1 className="text-lg leading-tight font-semibold">{staff.title}</h1>
-            <p className="text-sm text-muted-foreground">{hero.title}</p>
-          </div>
+          <h1 className="sr-only">{staff.title}</h1>
           <div className="flex gap-2">
             <SettingsDialog />
             <Button onClick={() => setDialog({})}><PlusIcon />{staff.add}</Button>

@@ -1,0 +1,123 @@
+import { useSyncExternalStore } from 'react'
+import type { Connection } from './bookingStore'
+
+export class ApiError extends Error {}
+export const codeOf = (e: unknown) => (e instanceof ApiError ? e.message : '')
+
+export async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const response = await fetch(`/api/${path}`, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  })
+  const data = (await response.json()) as T & { error?: string }
+  if (!response.ok) throw new ApiError(data.error ?? 'server')
+  return data
+}
+
+/**
+ * État tenu par le serveur, relu régulièrement tant que l'écran est visible.
+ * `cleared` : ce qu'il en reste quand la session de la maison est finie (les données quittent la page).
+ * `whenHidden` : relire aussi onglet caché (alerte des commandes).
+ */
+export function remoteStore<S>({ initial, load, every, cleared = (s) => s, whenHidden = () => false }: { initial: S; load: () => Promise<S>; every: () => number; cleared?: (s: S) => S; whenHidden?: () => boolean }) {
+  let state = initial
+  let connection: Connection = 'loading'
+  const listeners = new Set<() => void>()
+  const emit = () => listeners.forEach((l) => l())
+  const subscribe = (l: () => void) => {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  }
+
+  function show(next: S) {
+    state = next
+    connection = 'ready'
+    emit()
+  }
+
+  // Avance au début et à la fin de chaque action : une lecture qui en a croisé une peut être périmée, on ne l'affiche pas.
+  let epoch = 0
+
+  /** Session finie (ou mot de passe changé) : l'écran revient à la connexion. */
+  function expire() {
+    state = cleared(state)
+    epoch++
+    connection = 'login'
+    emit()
+  }
+  function expired(e: unknown) {
+    if (codeOf(e) !== 'login') return false
+    expire()
+    return true
+  }
+
+  async function refresh() {
+    const started = epoch
+    try {
+      const next = await load()
+      if (epoch === started) show(next)
+    } catch (e) {
+      if (epoch !== started || expired(e)) return
+      connection = connection === 'ready' || connection === 'stale' ? 'stale' : 'offline'
+      emit()
+    }
+  }
+
+  async function change(request: () => Promise<S>) {
+    const mine = ++epoch
+    try {
+      const next = await request()
+      if (epoch === mine) show(next)
+      else setTimeout(() => void refresh()) // deux actions se sont croisées : on relit
+    } catch (e) {
+      if (!expired(e)) setTimeout(() => void refresh()) // enregistré ou non ? le serveur le dira
+      throw e
+    } finally {
+      epoch++
+    }
+  }
+
+  /** Premier chargement puis mise à jour régulière. */
+  function connect() {
+    void refresh()
+    const tick = () => {
+      if (connection !== 'login' && (document.visibilityState === 'visible' || whenHidden())) void refresh()
+    }
+    const id = setInterval(tick, every())
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }
+
+  return {
+    use: () => useSyncExternalStore(subscribe, () => state),
+    useConnection: () => useSyncExternalStore(subscribe, () => connection),
+    refresh,
+    change,
+    connect,
+    expire,
+    loading: () => {
+      connection = 'loading'
+      emit()
+    },
+  }
+}
+
+/** La même demande renvoyée après une coupure garde son identifiant : le serveur ne l'enregistre qu'une fois. */
+export function requestIds() {
+  let pending: { key: string; id: string } | null = null
+  return {
+    of: (content: unknown) => {
+      const key = JSON.stringify(content)
+      if (pending?.key !== key) pending = { key, id: crypto.randomUUID() }
+      return pending.id
+    },
+    done: () => {
+      pending = null
+    },
+  }
+}
