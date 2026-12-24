@@ -63,92 +63,52 @@ export const dishes: DishesContent = {
   ],
 }
 
-export type SecretDish = {
-  cn: string
-  pinyin: string
-  name: string
-  spice: SpiceLevel
-  word: string
-  /** Description de la carte complète. */
-  description?: string
-  price?: string
-}
+export type SecretDish = { cn: string; pinyin: string; name: string; /** Confirmé par la maison ; absent = rien d'affiché. */ spice?: SpiceLevel }
 
 export type SecretMenuContent = {
+  title: string
   hook: string
   open: string
-  sealLabel: string
-  title: string
-  intro: string
-  /** Mode d'emploi en salle (brief client). */
+  /** Mode d'emploi en salle, une fois la carte lue. */
   howTo: string
-  /** Encart « Le réflexe du Hunan » : comment composer sa commande. */
+  prices: string
+  /** Le réflexe du Hunan (page « À propos ») : comment composer sa commande. */
   reflex: { label: string; text: string }
   /** Modale « Montrer en salle » : le nom du plat en très grand, téléphone tendu vers Jing ou Chen. */
-  show: { hint: string; aria: string; close: string; noSpice: string }
-  wordLabel: string
+  show: { aria: string; close: string; noSpice: string }
   dishes: SecretDish[]
 }
 
+/**
+ * Les onze plats qui ne figurent que sur la carte chinoise de la patronne (23/12/2026, docs/carte-concordance.md), et rien d'autre.
+ * TODO(client) : noms français (traductions proposées), piment et prix à valider avec Jing & Chen.
+ */
 export const secretMenu: SecretMenuContent = {
-  hook: 'La cuisine du Hunan sans filtre, celle que Jing et Chen cuisinent pour leurs proches.',
-  open: 'Ouvrir la carte',
-  sealLabel: 'Appuyer sur le sceau pour ouvrir la Carte Secrète',
   title: 'La Carte Secrète',
-  intro: 'Cinq plats de la carte chinoise, à commander en salle.',
-  howTo: 'Demandez la carte chinoise et montrez l’un de ces plats.',
+  hook: 'Onze plats de la carte chinoise, absents de la carte française.',
+  open: 'Lire la carte',
+  howTo: 'Demandez la carte chinoise. Touchez un plat ici : son nom s’affiche en grand, à montrer en salle.',
+  prices: 'Les prix sont sur la carte, en salle.',
   reflex: {
     label: 'Le réflexe du Hunan',
     text: 'Pour apprécier la carte chinoise, commandez un plat pimenté, un plat doux et du riz blanc à partager.',
   },
-  show: { hint: 'Montrer en salle', aria: 'Montrer en salle :', close: 'Fermer', noSpice: 'Sans piment' },
-  wordLabel: 'Le mot de la cuisine',
+  show: { aria: 'Montrer en salle :', close: 'Fermer', noSpice: 'Sans piment' },
   dishes: [
-    {
-      cn: '水煮鱼',
-      pinyin: 'Shui Zhu Yu',
-      name: 'Poisson au bouillon ardent',
-      spice: 3,
-      word: "À commander avec un grand bol de riz blanc — et surtout, ne buvez pas d'eau.",
-      description: 'Filets de poisson pochés dans un bouillon rouge vermillon infusé au poivre du Sichuan, ail frais et piments entiers.',
-      price: '19,90 €',
-    },
-    {
-      cn: '梅菜扣肉',
-      pinyin: 'Mei Cai Kou Rou',
-      name: 'Porc braisé aux légumes confits',
-      // 0 et non 1 : cohérent avec « Zéro piment » (décision client, le copywriting indiquait 1/3)
-      spice: 0,
-      word: 'Zéro piment, 100 % patience. Le plat des grands dimanches en famille.',
-      description: 'Tranches de porc confites et fondantes, longuement cuites à la vapeur sur un lit de légumes moutarde séchés.',
-      price: '18,50 €',
-    },
-    {
-      cn: '湘辣豆腐',
-      pinyin: 'Xiang La Dou Fu',
-      name: 'Tofu épicé du Hunan',
-      spice: 2,
-      word: "Fondant à cœur, relevé juste ce qu'il faut : le plat réconfort des soirs d'hiver.",
-    },
-    {
-      cn: '川香口水鸡',
-      pinyin: 'Kou Shui Ji',
-      name: 'Poulet « eau à la bouche »',
-      spice: 2,
-      word: "Servi froid dans une huile pimentée aux cacahuètes torréfiées. Parfait pour ouvrir l'appétit.",
-    },
-    {
-      cn: '酸菜肉末',
-      pinyin: 'Suan Cai Rou Mo',
-      name: 'Marmite de porc haché aux légumes fermentés',
-      spice: 2,
-      word: "L'acidité des pickles maison coupe la chaleur du piment. Impossible de poser les baguettes.",
-      price: '14,90 €',
-    },
+    { cn: '麻辣牛肚', pinyin: 'Ma La Niu Du', name: 'Tripes de bœuf au poivre du Sichuan, servies froides' },
+    // 0 : décision client
+    { cn: '梅菜扣肉', pinyin: 'Mei Cai Kou Rou', name: 'Porc braisé aux légumes confits', spice: 0 },
+    { cn: '湘西土匪牛肉', pinyin: 'Xiang Xi Tu Fei Niu Rou', name: 'Bœuf « des brigands » du Xiangxi' },
+    { cn: '农家口味鸡', pinyin: 'Nong Jia Kou Wei Ji', name: 'Poulet sauté à la paysanne du Hunan' },
+    { cn: '酸汤肥牛', pinyin: 'Suan Tang Fei Niu', name: 'Fines tranches de bœuf en bouillon acidulé et pimenté' },
+    { cn: '香辣脆肚', pinyin: 'Xiang La Cui Du', name: 'Tripes croquantes sautées aux piments' },
+    { cn: '农家一口香', pinyin: 'Nong Jia Yi Kou Xiang', name: 'Sauté paysan « Yi Kou Xiang »' },
+    { cn: '干笋炒肉', pinyin: 'Gan Sun Chao Rou', name: 'Porc sauté aux pousses de bambou séchées' },
+    { cn: '酸辣土豆丝', pinyin: 'Suan La Tu Dou Si', name: 'Pommes de terre en julienne, vinaigre et piment' },
+    { cn: '口味豆腐王', pinyin: 'Kou Wei Dou Fu Wang', name: 'Tofu braisé façon Hunan' },
+    { cn: '香菇豆腐煲', pinyin: 'Xiang Gu Dou Fu Bao', name: 'Marmite de tofu aux champignons parfumés' },
   ],
 }
-
-const secret = (pinyin: string) => secretMenu.dishes.find((d) => d.pinyin === pinyin)!
 
 export type MenuItem = { name: string; cn?: string; note?: string; spice?: SpiceLevel; price?: string; /** Formule : choix par étape. */ courses?: { label: string; choices: string[] }[] }
 export type MenuSection = { id: string; label: string; items: MenuItem[] }
@@ -200,7 +160,7 @@ export const menu: { title: string; lede: string; priceTbc: string; sections: Me
       id: 'entrees',
       label: 'Entrées',
       items: [
-        { name: secret('Kou Shui Ji').name, cn: secret('Kou Shui Ji').cn, note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
+        { name: 'Poulet « eau à la bouche »', cn: '川香口水鸡', note: 'Servi froid, huile pimentée aux cacahuètes torréfiées.', spice: 2 },
         { name: 'Vermicelles de patate douce épicés au vinaigre chinois', cn: '酸辣红薯粉', price: '11,50 €' },
         // TODO(client) : autres entrées de la carte française (nems, raviolis, potage…)
       ],
@@ -210,10 +170,9 @@ export const menu: { title: string; lede: string; priceTbc: string; sections: Me
       label: 'Plats',
       items: [
         ...dishes.dishes.map((d) => ({ name: d.name, cn: d.cn, note: d.description, price: d.price })),
-        ...['Shui Zhu Yu', 'Mei Cai Kou Rou', 'Suan Cai Rou Mo'].map((p) => {
-          const d = secret(p)
-          return { name: d.name, cn: d.cn, note: d.description ?? d.word, spice: d.spice, price: d.price }
-        }),
+        { name: 'Poisson au bouillon ardent', cn: '水煮鱼', note: 'Filets de poisson pochés dans un bouillon rouge vermillon infusé au poivre du Sichuan, ail frais et piments entiers.', spice: 3, price: '19,90 €' },
+        { name: 'Porc braisé aux légumes confits', cn: '梅菜扣肉', note: 'Tranches de porc confites et fondantes, longuement cuites à la vapeur sur un lit de légumes moutarde séchés.', spice: 0, price: '18,50 €' },
+        { name: 'Haché de porc sauté aux pousses de moutarde et piment', cn: '酸菜肉末', spice: 2, price: '14,90 €' },
         { name: 'Poulet Gong Bao', cn: '宫保鸡丁', price: '15,90 €' },
         { name: 'Gésier pimenté', cn: '酸辣鸡杂', price: '14,50 €' },
         { name: 'Porc à la pékinoise', cn: '京酱肉丝', note: 'Porc au caramel servi avec émincé de poireaux et fines crêpes de blé.', price: '14,90 €' },
@@ -243,7 +202,7 @@ export const menu: { title: string; lede: string; priceTbc: string; sections: Me
       label: 'Options Végé',
       items: [
         // TODO(client) : version végétarienne du tofu à confirmer, autres options végé
-        { name: secret('Xiang La Dou Fu').name, cn: secret('Xiang La Dou Fu').cn, spice: 2 },
+        { name: 'Tofu épicé du Hunan', cn: '湘辣豆腐', spice: 2 },
       ],
     },
     {

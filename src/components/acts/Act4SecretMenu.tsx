@@ -1,198 +1,101 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef, useState } from 'react'
 import { secretMenu, type SecretDish } from '../../data/content'
-import { SpiceGauge } from '../SpiceGauge'
+import { floatIn, loopDrawings, revealIn, useMotion } from '../../lib/motion'
+import { Chili, RiceBowl, Wok } from '../Doodles'
 import { ShowDishModal } from '../ShowDishModal'
 
-// Dans ink-blot.png (512px), la partie pleine de la tache fait ~20 % de la taille du masque :
-// pour couvrir une distance d depuis le clic, le masque doit mesurer d / 0.2.
-const BLOT_SOLID_RATIO = 0.2
+/** Les deux états du texte de gauche partagent la même case : l'un s'efface pendant que l'autre arrive, sans que la page bouge. */
+const swap = 'col-start-1 row-start-1 transition-[opacity,visibility] duration-500 ease-out motion-reduce:transition-none'
+const shownIf = (on: boolean) => (on ? 'visible opacity-100' : 'invisible opacity-0')
 
 /**
- * Acte 4 — la Carte Secrète : on appuie sur le sceau (tampon), le bleu encre nuit envahit la page
- * depuis le point d'appui avec un bord d'encre, puis la carte des initiés se révèle.
- * `onUnlock` prévient le header (qui bascule sur le même bleu nuit) au moment où l'encre se répand.
+ * La Carte Secrète, sur l'aplat bleu devanture : la carte chinoise telle qu'elle est tendue en salle, noms au pinceau, sans traduction.
+ * « Lire la carte » révèle les noms français de gauche à droite (volet E7), ligne après ligne, là où étaient les dessins.
+ * Tout est déjà en place : seuls clip-path et opacity changent, la hauteur ne bouge pas (aucun ScrollTrigger.refresh).
+ * Ensuite, chaque plat ouvre « Montrer en salle ».
  */
-export function Act4SecretMenu({ onUnlock }: { onUnlock?: () => void }) {
-  const sectionRef = useRef<HTMLElement>(null)
-  const floodRef = useRef<HTMLDivElement>(null)
-  const sealRef = useRef<HTMLImageElement>(null)
+export function Act4SecretMenu() {
+  const ref = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const tlRef = useRef<gsap.core.Timeline | null>(null)
   const [open, setOpen] = useState(false)
   const [shown, setShown] = useState<SecretDish | null>(null)
 
-  useEffect(() => () => void tlRef.current?.kill(), [])
+  useMotion(ref, (root) => {
+    revealIn(root.querySelector('h2')!)
+    floatIn(root.querySelectorAll('[data-cn]'), root.querySelector('ol')!, { stagger: 0.04, duration: 0.6, y: 24 })
+    loopDrawings(root)
+  })
 
-  const unlock = (e: MouseEvent<HTMLButtonElement>) => {
-    const section = sectionRef.current
-    const flood = floodRef.current
-    if (!section || !flood || tlRef.current) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onUnlock?.()
-      return setOpen(true)
-    }
-
-    const box = section.getBoundingClientRect()
-    // clavier : detail === 0, pas de coordonnées -> on part du centre du sceau
-    const seal = sealRef.current!.getBoundingClientRect()
-    const x = (e.detail ? e.clientX : seal.left + seal.width / 2) - box.left
-    const y = (e.detail ? e.clientY : seal.top + seal.height / 2) - box.top
-    const far = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y))
-
-    gsap.set(flood, { '--x': `${x}px`, '--y': `${y}px`, '--s': '0px' })
-    tlRef.current = gsap
-      .timeline({ onComplete: () => setOpen(true) })
-      // le tampon : on appuie, il rebondit
-      .to(sealRef.current, { scale: 0.86, rotate: -3, duration: 0.14, ease: 'power2.in' })
-      .to(sealRef.current, { scale: 1, rotate: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' })
-      // l'encre part du point d'appui
-      .to(flood, { '--s': `${far / BLOT_SOLID_RATIO}px`, duration: 1.5, ease: 'power2.inOut' }, 0.12)
-      .call(() => onUnlock?.(), undefined, 0.45) // le header vire au bleu nuit pendant que l'encre monte
-      .to('[data-locked-fade]', { autoAlpha: 0, duration: 0.5, ease: 'power1.out' }, 0.35)
+  const unlock = () => {
+    setOpen(true)
+    titleRef.current?.focus({ preventScroll: true }) // le bouton disparaît : le focus revient au titre
   }
 
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!open || !section) return
-    titleRef.current?.focus({ preventScroll: true })
-    ScrollTrigger.refresh() // la section a grandi : les déclencheurs suivants doivent se recaler
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const ctx = gsap.context(() => {
-      // opacity et non autoAlpha : visibility:hidden ferait perdre le focus au titre
-      // un seul fondu à l'ouverture : l'encre a déjà fait le spectacle
-      gsap.from('[data-open-reveal]', { opacity: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.1 })
-    }, section)
-    return () => ctx.revert()
-  }, [open])
-
   return (
-    <section
-      ref={sectionRef}
-      id="carte-secrete"
-      aria-labelledby={open ? 'carte-secrete-titre' : undefined}
-      aria-label={open ? undefined : secretMenu.title}
-      className={`overflow-hidden ${open ? 'relative bg-night text-paper' : 'relative bg-paper text-cobalt'}`}
-    >
-      {!open ? (
-        <div className="relative flex flex-col items-center gap-6 px-6 py-24 text-center md:py-28">
-          {/* l'encre passe sous le sceau : il reste posé, vermillon sur bleu nuit */}
-          <div
-            ref={floodRef}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-night [--s:0px] [mask-image:url(/assets/ink-blot.png)] [mask-position:calc(var(--x)_-_var(--s)/2)_calc(var(--y)_-_var(--s)/2)] [mask-repeat:no-repeat] [mask-size:var(--s)_var(--s)]"
-          />
-          {/* le sceau 秘, petit, au-dessus du titre (comme un tampon sur une carte) */}
-          <img
-            ref={sealRef}
-            src="/assets/sceau-secret.png"
-            alt=""
-            width={420}
-            height={480}
-            loading="lazy"
-            decoding="async"
-            className="relative w-16 md:w-20"
-          />
-          <h2 data-locked-fade className="relative text-[clamp(2.25rem,4.5vw,3.75rem)] leading-none uppercase text-ink">
+    // overflow-x-clip et non hidden : la colonne de gauche reste collée (sticky)
+    <section ref={ref} id="carte-secrete" aria-labelledby="carte-secrete-titre" className="relative overflow-x-clip bg-cobalt text-paper">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-20 md:grid-cols-12 md:gap-10 md:px-10 md:py-28">
+        <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
+          <h2 ref={titleRef} id="carte-secrete-titre" tabIndex={-1} className="text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] uppercase outline-none">
             {secretMenu.title}
           </h2>
-          <p data-locked-fade className="relative max-w-[44ch] text-ink-soft">
-            {secretMenu.hook}
-          </p>
-          <button
-            type="button"
-            onClick={unlock}
-            aria-label={secretMenu.sealLabel}
-            data-locked-fade
-            className="relative mt-4 inline-flex h-12 cursor-pointer items-center gap-3 border border-ink px-6 text-base uppercase tracking-[0.06em] text-ink transition-colors duration-300 hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-          >
-            {secretMenu.open}
-            <span aria-hidden="true">→</span>
-          </button>
+          <div className="mt-6 grid max-w-[36ch] text-lg leading-relaxed">
+            <div className={`${swap} ${shownIf(!open)}`}>
+              <p>{secretMenu.hook}</p>
+              <button
+                type="button"
+                onClick={unlock}
+                className="mt-8 inline-flex h-12 cursor-pointer items-center gap-3 border border-paper px-6 text-base uppercase tracking-[0.06em] transition-colors duration-200 ease-in-out hover:bg-paper hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              >
+                {secretMenu.open}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div className={`${swap} ${shownIf(open)}`}>
+              <p>{secretMenu.howTo}</p>
+              <p className="mt-4">{secretMenu.prices}</p>
+            </div>
+          </div>
         </div>
-      ) : (
-        <div className="mx-auto max-w-[1440px] px-6 py-[12vh] md:px-12">
-          <header className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-7">
-              <h2
-                ref={titleRef}
-                id="carte-secrete-titre"
-                tabIndex={-1}
-                className="text-[clamp(2.25rem,4.5vw,3.75rem)] leading-none uppercase outline-none"
-              >
-                {secretMenu.title}
-              </h2>
-            </div>
-            <div data-open-reveal className="self-end md:col-span-4 md:col-start-9">
-              <p className="text-lg text-paper/80">{secretMenu.intro}</p>
-              {/* mode d'emploi en salle : la phrase à retenir, mise en avant */}
-              <p className="mt-5 text-2xl leading-snug md:text-3xl">
-                {secretMenu.howTo}
-              </p>
-            </div>
-          </header>
 
-          {/* Le réflexe du Hunan : composer sa commande */}
-          <aside data-open-reveal aria-label={secretMenu.reflex.label} className="mt-12 border-y border-paper/20 py-6 md:mt-16 md:grid md:grid-cols-12 md:items-baseline md:gap-8">
-            <p className="flex items-center gap-3 text-base uppercase tracking-[0.06em] text-paper/75 md:col-span-4 md:text-lg">
-              {secretMenu.reflex.label}
-            </p>
-            <p className="mt-3 max-w-[52ch] text-xl leading-snug md:col-span-8 md:mt-0 md:text-2xl">{secretMenu.reflex.text}</p>
-          </aside>
+        <div className="relative md:col-span-8">
+          {/* à la place de la traduction, tant qu'elle n'est pas là */}
+          <div aria-hidden="true" className={`pointer-events-none absolute inset-0 transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${shownIf(!open)}`}>
+            <Wok data-loop="swing" className="absolute top-[3%] right-0 w-28 md:right-[14%] md:w-48" />
+            <Chili data-loop="wiggle" className="absolute top-[43%] right-2 w-20 md:right-0 md:w-36" />
+            <RiceBowl data-loop="breathe-x" className="absolute right-0 bottom-[4%] w-24 md:right-[22%] md:w-44" />
+          </div>
 
-          <ol className="mt-4 md:mt-6">
-            {secretMenu.dishes.map((dish) => (
-              <li
-                key={dish.cn}
-                data-secret-dish
-                className="group relative grid gap-5 border-t border-paper/25 py-8 first:border-t-0 md:grid-cols-12 md:items-start md:gap-8 md:py-10"
-              >
-                {/* tout le plat est cliquable : ouvre « Montrer en salle » (nom en grand pour la salle) */}
+          <ol>
+            {secretMenu.dishes.map((dish, i) => (
+              <li key={dish.cn}>
+                {/* avant la traduction, toucher un nom ouvre la carte ; après, il le montre en grand. Au clavier, seul le bouton ouvre */}
                 <button
                   type="button"
-                  onClick={() => setShown(dish)}
+                  onClick={() => (open ? setShown(dish) : unlock())}
+                  tabIndex={open ? undefined : -1}
+                  aria-hidden={!open}
                   aria-label={`${secretMenu.show.aria} ${dish.name}`}
-                  className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
-                />
-                <p
-                  lang="zh-Hans"
-                  aria-hidden
-                  className="font-cn text-5xl leading-none transition-colors duration-500 group-hover:text-paper/70 md:col-span-4 md:text-7xl"
+                  className="group grid w-full cursor-pointer gap-x-8 gap-y-2 py-3 text-left focus-visible:outline-2 focus-visible:outline-paper md:grid-cols-[21rem_1fr] md:items-center md:py-4"
                 >
-                  {dish.cn}
-                </p>
-                <div className="md:col-span-4">
-                  <h3 className="text-2xl leading-tight uppercase md:text-3xl">
-                    <span className="sr-only" lang="zh-Hans">
-                      {dish.cn},{' '}
-                    </span>
+                  <span data-cn lang="zh-Hans" className="font-cn text-[2.5rem] leading-none whitespace-nowrap md:text-[3.25rem]">
+                    {dish.cn}
+                  </span>
+                  <span
+                    style={{ transitionDelay: open ? `${120 + i * 45}ms` : undefined }}
+                    className={`flex items-baseline justify-between gap-4 leading-[1.4] uppercase transition-[clip-path] duration-900 ease-[cubic-bezier(0.645,0.045,0.355,1)] motion-reduce:transition-none ${
+                      open ? '[clip-path:inset(0_0_0_0)]' : '[clip-path:inset(0_100%_0_0)]'
+                    }`}
+                  >
                     {dish.name}
-                  </h3>
-                  <p className="mt-2 text-lg text-paper/75">{dish.pinyin}</p>
-                  <p aria-hidden="true" className="mt-4 inline-flex items-center gap-2 text-base uppercase tracking-[0.06em] text-paper/75 transition-colors duration-300 group-hover:text-paper">
-                    {secretMenu.show.hint}
-                    <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
-                  </p>
-                </div>
-                <div className="flex flex-col gap-4 md:col-span-4">
-                  <div className="flex min-h-9 items-center justify-between gap-6">
-                    <SpiceGauge level={dish.spice} />
-                    {dish.price && <p className="text-xl tabular-nums md:text-2xl">{dish.price}</p>}
-                  </div>
-                  <figure>
-                    <figcaption className="text-base uppercase tracking-[0.06em] text-paper/75">
-                      {secretMenu.wordLabel}
-                    </figcaption>
-                    <blockquote className="mt-2 leading-relaxed text-paper/90">« {dish.word} »</blockquote>
-                  </figure>
-                </div>
+                    <span className="shrink-0 transition-transform duration-300 group-hover:-translate-x-1">→</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
         </div>
-      )}
+      </div>
       <ShowDishModal dish={shown} onClose={() => setShown(null)} />
     </section>
   )

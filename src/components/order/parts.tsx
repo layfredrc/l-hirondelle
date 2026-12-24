@@ -5,8 +5,8 @@ import { RiceBowl } from '../Doodles'
 
 const base = 'inline-flex cursor-pointer items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt'
 /** Action principale de la commande : aplat cobalt, angles droits. */
-export const solid = `${base} h-12 gap-3 bg-cobalt px-6 uppercase tracking-[0.06em] text-paper hover:bg-night disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft`
-export const square = `${base} size-11 shrink-0 bg-cobalt text-paper hover:bg-night`
+export const solid = `${base} h-12 gap-3 bg-cobalt px-6 uppercase tracking-[0.06em] text-paper hover:bg-ink disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft`
+export const square = `${base} size-11 shrink-0 bg-cobalt text-paper hover:bg-ink`
 export const link = 'inline-flex min-h-11 cursor-pointer items-center text-cobalt underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt'
 
 const ICONS = { plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', close: 'M5 5l14 14M19 5L5 19', clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5h4', pin: 'M12 21c-4-5-6.5-8-6.5-11.5a6.5 6.5 0 0113 0C18.5 13 16 16 12 21zM12 7.5a2 2 0 100 4 2 2 0 000-4z' }

@@ -11,17 +11,13 @@
   --color-cream: #fff6e3;
   /* Gris neutre de « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme #F8F8F8 chez Fleur */
   --color-mist: #f8f8f8;
-  /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison), liens, chinois */
+  /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison, la Carte Secrète), liens, chinois */
   --color-cobalt: #2238a8;
-  /* Rouge sceau : épice / sceau 秘 uniquement, jamais un bouton */
+  /* Rouge sceau : épice uniquement, jamais un bouton */
   --color-vermilion: #b8352a;
-  /* 90 % du cobalt : métadonnées */
-  --color-ink-muted: rgb(34 56 168 / 0.92);
   /* Encre de lecture des paragraphes */
   --color-ink: #1b1e27;
   --color-ink-soft: #3d4150;
-  /* Nuit : la Carte Secrète ouverte (l'encre qui monte du sceau) */
-  --color-night: #111c5c;
 
   /* Typo du template Fleur. Titres (h1–h3 et font-display) : Helvetica Neue Light, installée sur Apple ;
      ailleurs Inter Light (OFL). Pas « Helvetica » seule : Windows la remplace par Arial, sans Light */
