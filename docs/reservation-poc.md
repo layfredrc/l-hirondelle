@@ -17,7 +17,7 @@ Serveur de test : `docs/reservation-serveur.md`.
 - `/reservation/` : l'aplat jaune de Fleur devient bleu. Couverts et date, grille de créneaux, coordonnées, confirmation ;
 - écart avec Fleur : pas de champ « Heure » sur la page, la grille montre déjà toutes les heures du jour, midi et soir.
 
-**Restaurant** (`/gestion/`, shadcn/ui, thème neutre : la lisibilité pendant le service passe avant la DA du site) : journée par service, couverts attendus et pic de remplissage ; arrivés, pas venus, annuler, modifier ; ajout des réservations prises au téléphone ; fermeture d'un service ; réglages.
+**Restaurant** (`/gestion/` dans la démo, application à part en vrai : dossier `gestion/`, shadcn/ui, thème neutre : la lisibilité pendant le service passe avant la DA du site) : journée par service, couverts attendus et pic de remplissage ; arrivés, pas venus, annuler, modifier ; ajout des réservations prises au téléphone ; fermeture d'un service ; réglages.
 
 **Règle de disponibilité** (`src/lib/booking.ts`) : une heure est proposée si, pendant toute la durée du repas, les couverts déjà présents plus les nouveaux tiennent dans la capacité. Pas de plan de table. Vérification : `node --experimental-strip-types scripts/check-booking.ts`.
 

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHmac } from 'node:crypto'
 import { type Details, isDate } from '../src/lib/booking.ts'
 
 /** Refus prévu, avec son code pour l'écran ; toute autre erreur devient un 500 sans détail. */
@@ -12,13 +12,15 @@ export class Refused extends Error {
 
 export const json = (data: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
 
-/** Enveloppe commune : serveur éteint hors de la version de test, requêtes d'un autre site refusées, erreurs sans détail. */
-export const handler = (run: (request: Request) => Promise<Response>) => async (request: Request) => {
+/**
+ * Enveloppe commune : réglages contrôlés, requêtes d'un autre site refusées, erreurs sans détail.
+ * `role` : l'accès à la base attendu. Le site branché par erreur avec l'accès du propriétaire refuse de démarrer.
+ */
+export const handler = (role: string, missing: () => boolean, run: (request: Request) => Promise<Response>) => async (request: Request) => {
   try {
-    // même interrupteur que l'écran : sans VITE_BOOKING=api (le site public), l'API n'existe pas
-    if (process.env.VITE_BOOKING !== 'api') throw new Refused(404, 'off')
-    if (!process.env.DATABASE_URL || !process.env.STAFF_PASSWORD || (process.env.SESSION_SECRET ?? '').length < 32) {
-      console.error('Réservation : DATABASE_URL, STAFF_PASSWORD ou SESSION_SECRET (32 caractères minimum) manquant')
+    const url = process.env.DATABASE_URL
+    if (!url || missing() || !URL.canParse(url) || new URL(url).username !== role) {
+      console.error(`Réservation : variables à vérifier (docs/reservation-serveur.md) ; DATABASE_URL doit utiliser l'accès « ${role} »`)
       throw new Refused(503, 'config')
     }
     if (request.method !== 'GET') {
@@ -77,24 +79,6 @@ export function details(v: unknown): Details {
   return { date: day(d.date), time: whole(d.time, 0, 1439), party: whole(d.party, 1, 99), name, phone: text(d.phone, 24), note: text(d.note, 300) }
 }
 
-// --- connexion de la maison ---
-const COOKIE = '__Host-gestion'
-const DAYS = 30
-// le mot de passe entre dans la clé : le changer déconnecte tous les appareils
-const sign = (s: string) => createHmac('sha256', `${process.env.SESSION_SECRET}\n${process.env.STAFF_PASSWORD}`).update(s).digest('hex')
-const same = (a: string, b: string) => timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)))
-
-export const isPassword = (v: unknown) => typeof v === 'string' && same(v, process.env.STAFF_PASSWORD ?? '')
-export function openSession() {
-  const until = String(Date.now() + DAYS * 86_400_000)
-  return { 'Set-Cookie': `${COOKIE}=${until}.${sign(until)}; Path=/; Max-Age=${DAYS * 86_400}; HttpOnly; Secure; SameSite=Strict` }
-}
-export const closeSession = () => ({ 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` })
-export function requireStaff(request: Request) {
-  const token = request.headers.get('cookie')?.split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? ''
-  const [until, mac] = token.split('.')
-  if (!until || !mac || !same(mac, sign(until)) || Number(until) < Date.now()) throw new Refused(401, 'login')
-}
-
 /** Clé d'essais par visiteur : l'IP y est hachée. x-real-ip est posée par Vercel, le visiteur ne peut pas la choisir. */
-export const visitor = (request: Request, kind: string) => `${kind}:${sign(request.headers.get('x-real-ip') ?? 'local').slice(0, 32)}`
+export const visitor = (request: Request, kind: string) => 
+  `${kind}:${createHmac('sha256', process.env.DATABASE_URL ?? '').update(request.headers.get('x-real-ip') ?? 'local').digest('hex').slice(0, 32)}`

@@ -1,38 +1,60 @@
-# Serveur de test de la réservation
+# Serveur de la réservation
 
-Fonctions Vercel (`api/`) + base Neon (Postgres). Il ne vit que sur l'aperçu Vercel de la branche `claude/determined-cerf-hpwrr2`. Le site public n'a ni les pages ni l'API : sans la variable `VITE_BOOKING=api`, l'API répond 404.
+Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accès par projet.
+
+| | Site public | Back-office |
+|---|---|---|
+| Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
+| Root Directory | vide | `gestion` |
+| Fonctions | `api/booking.ts` | `gestion/api/staff.ts`, `gestion/api/session.ts` |
+| Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible | `hirondelle_gestion` : l'agenda complet |
+
+Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
 
 ## Mise en route (une fois)
 
-1. **Base.** Vercel → projet `l-hirondelle` → Storage → créer une base Neon, région **Francfort**, et la relier au projet pour l'environnement **Preview seulement**. Cela ajoute `DATABASE_URL`. Ne pas activer la création d'une base par aperçu.
-2. **Tables.** Ouvrir la base dans Neon → SQL Editor → coller tout `db/schema.sql` → Run.
-3. **Variables.** Vercel → Settings → Environment Variables, environnement **Preview**, limité à la branche ci-dessus :
+Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas le dossier `gestion`. Le site publié ne change pas.
+
+1. **Base.** Sur **neon.com** directement, créer un projet, région **Francfort**. Ne pas passer par Vercel → Storage : l'intégration donnerait au site l'accès du propriétaire de la base (le serveur le refuse).
+2. **Tables et accès.** Neon → SQL Editor → coller tout `db/schema.sql` → Run.
+3. **Mots de passe des deux accès.** Neon → Roles → `hirondelle_site`, puis `hirondelle_gestion` → Reset password.
+4. **Adresses de connexion.** Neon → Connect → choisir le rôle, garder « Connection pooling » → copier. Une adresse par rôle.
+5. **Site.** Vercel → `l-hirondelle` → Settings → Environment Variables, environnement **Preview seulement** :
 
    | Nom | Valeur |
    |---|---|
    | `VITE_BOOKING` | `api` |
+   | `DATABASE_URL` | l'adresse de `hirondelle_site` |
+
+6. **Back-office.** Vercel → Add New → Project → le même dépôt. Nom `l-hirondelle-gestion`, **Root Directory `gestion`**, et ces variables :
+
+   | Nom | Valeur |
+   |---|---|
+   | `DATABASE_URL` | l'adresse de `hirondelle_gestion` |
    | `STAFF_PASSWORD` | le mot de passe du back-office, long et propre à cet usage |
    | `SESSION_SECRET` | 32 caractères aléatoires ou plus (`openssl rand -hex 32`) |
 
-4. **Redéployer** le dernier aperçu de la branche (Deployments → ⋯ → Redeploy). Les variables ne s'appliquent qu'aux nouveaux déploiements.
-5. **Essayer** `/reservation/` sur un téléphone et `/gestion/` sur un autre appareil.
+7. **Redéployer** l'aperçu du site : les variables ne valent que pour les nouveaux déploiements.
+8. **Essayer** : `/reservation/` sur l'aperçu du site, et l'adresse du projet `l-hirondelle-gestion` sur un autre appareil.
 
-Vercel protège par défaut les aperçus par une connexion : pour les gérants, créer un lien de partage depuis l'aperçu.
+Les aperçus Vercel demandent en principe une connexion : pour les gérants, créer un lien de partage.
+
+« Le serveur ne répond pas » à l'écran : regarder les Logs du projet Vercel, le message dit quelle variable vérifier.
 
 ## Comment ça marche
 
-- `api/booking.ts` : disponibilités (sans nom ni téléphone) et réservation. `api/staff.ts` : l'agenda, connexion obligatoire. `api/session.ts` : connexion.
-- Les règles sont celles de l'écran (`src/lib/booking.ts`), recontrôlées au moment d'enregistrer sous un verrou par jour : la dernière table ne part qu'une fois.
+- Les règles sont celles de l'écran (`src/lib/booking.ts`), recontrôlées au moment d'enregistrer sous un verrou par jour, commun aux deux projets : la dernière table ne part qu'une fois.
 - Une demande renvoyée après une coupure garde son identifiant : pas de doublon.
 - Limites par visiteur : 10 réservations par heure, 10 essais de mot de passe par quart d'heure. L'adresse IP est hachée, jamais gardée en clair.
+- Le back-office n'accepte aucun script extérieur ni affichage dans une autre page (`gestion/vercel.json`).
 - Changer `STAFF_PASSWORD` puis redéployer déconnecte tous les appareils.
 - Serveur muet : le client voit le numéro de téléphone ; la maison voit que la liste peut dater.
 
 ## Vérifier
 
 - `TEST_DATABASE_URL=postgres://…@localhost/… node --experimental-strip-types scripts/check-api.ts` : base **locale et jetable**, ses tables sont effacées.
-- `npm run dev:api` : le site avec le serveur en local, variables dans `.env.local` (jamais commité).
+- En local : `npm run dev:api` (site, variables dans `.env.local`) et `npm run dev:gestion` (back-office, variables dans `gestion/.env.local`) ; jamais commités.
 
 ## Avant une vraie mise en ligne
 
-E-mails (confirmation, rappel, alerte au restaurant), un compte par personne, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.
+E-mails (confirmation, rappel, alerte au restaurant), un compte par personne avec double vérification, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.

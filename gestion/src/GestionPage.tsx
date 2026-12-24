@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, UndoIcon, UserXIcon, XIcon } from 'lucide-react'
 import { toast, Toaster } from 'sonner'
-import { booking, bookingHref, hero, invitation, staff } from '../data/content'
-import { addDays, closureKey, isActive, longDate, parisNow, peak, type Reservation, serviceOf, servicesOn, type Status } from '../lib/booking'
-import { logout, resetDemo, setClosed, setStatus, useBooking, useConnection } from '../lib/bookingStore'
-import { fmt } from '../lib/openStatus'
+import { booking, bookingHref, hero, invitation, staff } from '../../src/data/content'
+import { addDays, closureKey, isActive, longDate, parisNow, peak, type Reservation, serviceOf, servicesOn, type Status } from '../../src/lib/booking'
+import { logout, resetDemo, setClosed, setStatus, useBooking, useConnection } from '../../src/lib/bookingStore'
+import { fmt } from '../../src/lib/openStatus'
 import { attempt } from './attempt'
 import { fromDate, toDate } from './dates'
 import { StaffGate } from './StaffGate'
@@ -140,9 +140,11 @@ function Agenda() {
         <span>
           {resetDemo && <Button variant="link" size="sm" onClick={() => resetDemo?.()}>{staff.reset}</Button>}
           {logout && <Button variant="link" size="sm" onClick={() => attempt(async () => logout?.())}>{staff.logout}</Button>}
-          <Button variant="link" size="sm" asChild>
-            <a href={bookingHref} target="_blank">{staff.toSite}<ExternalLinkIcon /><span className="sr-only"> (nouvel onglet)</span></a>
-          </Button>
+          {resetDemo && (
+            <Button variant="link" size="sm" asChild>
+              <a href={bookingHref} target="_blank">{staff.toSite}<ExternalLinkIcon /><span className="sr-only"> (nouvel onglet)</span></a>
+            </Button>
+          )}
         </span>
       </div>
 

@@ -5,21 +5,36 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { Pool } from 'pg'
 import * as booking from '../api/booking.ts'
-import * as session from '../api/session.ts'
-import * as staff from '../api/staff.ts'
+import * as session from '../gestion/api/session.ts'
+import * as staff from '../gestion/api/staff.ts'
 import { hours } from '../src/data/hours.ts'
 import { addDays, type BookingState, type Details, nextFreeDay, parisNow } from '../src/lib/booking.ts'
 
 const url = process.env.TEST_DATABASE_URL
 // jamais la base du restaurant : seulement une base locale
 assert.ok(url && ['localhost', '127.0.0.1'].includes(new URL(url).hostname), 'TEST_DATABASE_URL doit viser une base locale')
-Object.assign(process.env, { DATABASE_URL: url, STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40), VITE_BOOKING: 'api' })
+Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40), VITE_BOOKING: 'api' })
 
 const db = new Pool({ connectionString: url })
-await db.query('drop table if exists reservations, closures, settings, attempts')
+await db.query('drop view if exists occupancy; drop table if exists reservations, closures, settings, attempts')
 const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8')
 await db.query(schema)
 await db.query(schema) // rejouable
+
+await db.query(`alter role hirondelle_site password 'site-local'; alter role hirondelle_gestion password 'gestion-local'`)
+const as = (role: string, password: string) => Object.assign(new URL(url), { username: role, password }).href
+const urls = { site: as('hirondelle_site', 'site-local'), gestion: as('hirondelle_gestion', 'gestion-local') }
+/** Chaque projet n'a que son propre accès : on bascule comme si l'on changeait de serveur. */
+const on = (side: keyof typeof urls) => (process.env.DATABASE_URL = urls[side])
+
+// ce que chaque accès peut faire dans la base, même si son serveur était compromis
+const denied = async (side: keyof typeof urls, sql: string) => {
+  const pool = new Pool({ connectionString: urls[side] })
+  await assert.rejects(pool.query(sql), /permission denied|must be owner/, `${side} : ${sql}`)
+  await pool.end()
+}
+for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion']) await denied('site', sql)
+for (const sql of ['delete from reservations', 'select * from attempts', 'drop table reservations']) await denied('gestion', sql)
 
 const HOST = 'test.local'
 let ip = 0
@@ -32,7 +47,10 @@ const now = parisNow()
 const empty: BookingState = { reservations: [], closures: [], settings: { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 } }
 const date = nextFreeDay(empty, hours, addDays(now.date, 1), 2, now)!
 const d = (more: Partial<Details> = {}): Details => ({ date, time: 1200, party: 4, name: 'Exemple Test', phone: '06 39 98 00 01', note: 'secret', ...more })
-const book = async (details: unknown, id: unknown = randomUUID(), headers = {}) => read(await booking.POST(req('POST', { id, details }, headers)))
+const book = async (details: unknown, id: unknown = randomUUID(), headers = {}) => {
+  on('site')
+  return read(await booking.POST(req('POST', { id, details }, headers)))
+}
 
 // 40 clients demandent en même temps 4 couverts à 20h00 : 24 places, donc 6 tables, pas une de plus
 const rush = await Promise.all(Array.from({ length: 40 }, () => book(d())))
@@ -47,6 +65,7 @@ assert.deepEqual(twice.map((r) => r.status), [200, 200, 200])
 assert.equal((await db.query('select 1 from reservations where id = $1', [id])).rowCount, 1)
 assert.equal((await book(d({ time: 750, party: 2, name: 'Autre' }), id)).status, 400)
 
+on('site')
 // côté client : aucune donnée personnelle
 const open = await booking.GET(req('GET'))
 const seen = await open.text()
@@ -67,6 +86,7 @@ for (let i = 0; i < 12; i++) flood.push((await book(d(), randomUUID(), { 'x-real
 assert.deepEqual(flood.slice(-2), [429, 429])
 assert.equal((await db.query(`select 1 from attempts where key like '%9.9.9.9%'`)).rowCount, 0)
 
+on('gestion')
 // la maison : rien sans connexion, ni avec un jeton faux ou expiré
 assert.equal((await staff.GET(req('GET'))).status, 401)
 assert.equal((await staff.POST(req('POST', { action: 'status' }))).status, 401)
@@ -77,7 +97,10 @@ const setCookie = logged.headers.get('set-cookie')!
 assert.ok(logged.status === 200 && /HttpOnly; Secure; SameSite=Strict/.test(setCookie))
 const cookie = { cookie: setCookie.split(';')[0] }
 assert.equal((await staff.GET(req('GET', undefined, { cookie: cookie.cookie.replace(/=\d/, '=9') }))).status, 401)
-const act = async (body: unknown) => read(await staff.POST(req('POST', body, cookie)))
+const act = async (body: unknown) => {
+  on('gestion')
+  return read(await staff.POST(req('POST', body, cookie)))
+}
 const agenda = (await read(await staff.GET(req('GET', undefined, cookie)))).body.state
 assert.ok(agenda.reservations.some((r) => r.phone === '06 39 98 00 01' && r.date === date && r.time === 1200))
 for (let i = 0; i < 10; i++) await session.POST(req('POST', { password: 'faux' }, { 'x-real-ip': '8.8.8.8' }))
@@ -101,11 +124,20 @@ assert.equal((await book(d({ party: 6 }))).status, 400)
 assert.equal((await act({ action: 'settings', settings: { ...settings, seats: 0 } })).status, 400)
 assert.equal((await act({ action: 'supprimer' })).status, 400)
 
-// changer le mot de passe déconnecte ; sans l'interrupteur (site public), l'API n'existe pas
+// changer le mot de passe déconnecte
+on('gestion')
 process.env.STAFF_PASSWORD = 'nouveau'
 assert.equal((await staff.GET(req('GET', undefined, cookie))).status, 401)
+// mauvais branchement : un serveur refuse l'accès de l'autre, et celui du propriétaire
+assert.equal((await booking.GET(req('GET'))).status, 503)
+on('site')
+assert.equal((await staff.GET(req('GET'))).status, 503)
+process.env.DATABASE_URL = url
+assert.equal((await booking.GET(req('GET'))).status, 503)
+// sans l'interrupteur (site publié), la fonction du site n'existe pas
+on('site')
 delete process.env.VITE_BOOKING
-for (const r of [await booking.GET(req('GET')), await staff.GET(req('GET', undefined, cookie)), await session.POST(req('POST', {}))]) assert.equal(r.status, 404)
+assert.equal((await booking.GET(req('GET'))).status, 404)
 
 await db.end()
 console.log('api OK')

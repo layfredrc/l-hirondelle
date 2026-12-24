@@ -1,24 +1,38 @@
-import { insertReservation, staffState, transaction } from '../server/db.ts'
-import { day, details, handler, json, oneOf, readBody, Refused, requireStaff, uuid, whole } from '../server/http.ts'
-import { addDays, parisNow } from '../src/lib/booking.ts'
+import type { PoolClient } from 'pg'
+import { loadClosures, loadSettings, transaction } from '../../server/db.ts'
+import { day, details, json, oneOf, readBody, Refused, uuid, whole } from '../../server/http.ts'
+import { addDays, type BookingState, parisNow, type Reservation } from '../../src/lib/booking.ts'
+import { requireStaff, staffHandler } from '../server/session.ts'
 
 const HISTORY = 90
 const since = () => addDays(parisNow().date, -HISTORY)
 
-export const GET = handler(async (request) => {
+/** État complet, noms et téléphones compris. */
+async function staffState(db: PoolClient, from: string): Promise<BookingState> {
+  const { rows } = await db.query<Reservation>('select id, date::text, time, party, name, phone, note, status, source from reservations where date >= $1 order by date, time, created_at', [from])
+  return { reservations: rows, closures: await loadClosures(db, from), settings: await loadSettings(db) }
+}
+
+export const GET = staffHandler(async (request) => {
   requireStaff(request)
   return json({ state: await transaction((db) => staffState(db, since())) })
 })
 
 /** Actions de la maison ; chacune renvoie l'état à jour. Pas de contrôle de capacité : c'est elle qui décide. */
-export const POST = handler(async (request) => {
+export const POST = staffHandler(async (request) => {
   requireStaff(request)
   const body = await readBody(request)
   switch (body.action) {
     case 'add': {
       const id = uuid(body.id)
       const d = details(body.details)
-      return json({ state: await transaction(async (db) => (await insertReservation(db, id, d, 'telephone'), staffState(db, since())), d.date) })
+      return json({
+        state: await transaction(async (db) => {
+          // le même identifiant renvoyé (réseau coupé, double clic) ne crée pas de doublon
+          await db.query(`insert into reservations (id, date, time, party, name, phone, note, source) values ($1, $2, $3, $4, $5, $6, $7, 'telephone') on conflict (id) do nothing`, [id, d.date, d.time, d.party, d.name, d.phone, d.note])
+          return staffState(db, since())
+        }, d.date),
+      })
     }
     case 'edit': {
       const id = uuid(body.id)

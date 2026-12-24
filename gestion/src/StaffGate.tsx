@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { hero, staff } from '../data/content'
-import { connect, login, useConnection } from '../lib/bookingStore'
+import { hero, staff } from '../../src/data/content'
+import { connect, login, useConnection } from '../../src/lib/bookingStore'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input, Label } from './ui/input'

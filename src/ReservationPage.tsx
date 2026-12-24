@@ -7,7 +7,7 @@ import { DateField } from './components/booking/DateField'
 import { borderedPaper, Field, fieldClass, Select } from './components/booking/fields'
 import { booking, contact, invitation } from './data/content'
 import { addDays, HORIZON, isBookableDay, isDate, longDate, nextFreeDay, parisNow, type Reservation, slotsOn } from './lib/booking'
-import { book, useBooking } from './lib/bookingStore'
+import { book, resetDemo, useBooking } from './lib/bookingStore'
 import { fmt, toMin } from './lib/openStatus'
 
 const textLink = 'inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current'
@@ -119,10 +119,12 @@ function Booking({ search = window.location.search }: { search?: string }) {
           <span>
             {booking.demo} <PhoneLink />
           </span>
-          <a href="/gestion/" target="_blank" className={`${textLink} text-cobalt`}>
-            {booking.toStaff}&nbsp;<span aria-hidden="true">↗</span>
-            <span className="sr-only"> (nouvel onglet)</span>
-          </a>
+          {resetDemo && (
+            <a href="/gestion/" target="_blank" className={`${textLink} text-cobalt`}>
+              {booking.toStaff}&nbsp;<span aria-hidden="true">↗</span>
+              <span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          )}
         </p>
 
         <div className="mx-auto min-h-[46rem] max-w-[1168px] px-6 pt-14 pb-20 md:pt-20 md:pb-28">

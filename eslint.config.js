@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-demo']),
+  globalIgnores(['**/dist', 'dist-demo']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -20,5 +20,5 @@ export default defineConfig([
     },
   },
   // composants shadcn/ui : ils exportent leurs variantes à côté du composant
-  { files: ['src/gestion/ui/**'], rules: { 'react-refresh/only-export-components': 'off' } },
+  { files: ['gestion/src/ui/**'], rules: { 'react-refresh/only-export-components': 'off' } },
 ])
