@@ -3,7 +3,6 @@
 Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'**Architecture Technique** pour le site vitrine du restaurant **L'Hirondelle** (43 Quai Richelieu, Bordeaux).
 
 > **Contexte pour toute session (locale ou cloud) :** `PRODUCT.md` (pour qui, pourquoi), `DESIGN.md` (système visuel), `.impeccable/surfaces/src-app-tsx.md` (contrat de direction), `docs/fleur-audit.md` (relevé du template Fleur : mesures, animations, captures).
-> **Dépôt public :** ne jamais y écrire de prix de prestation, de négociation ni de confidence du restaurant. Ces notes vont dans `CLAUDE.local.md` (ignoré par git, à la racine, s'il existe).
 > **Noms des plats (français ↔ chinois) :** `docs/carte-concordance.md`.
 > **Skill taste-skill :** sur ce site, seulement pour la typo et la couleur ; ne jamais restructurer les sections selon son modèle ni corriger ses FAIL de mise en page (fermer sa porte avec `gate.mjs --done`).
 
