@@ -33,3 +33,6 @@ dist-ssr
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .impeccable/live/
+
+# notes privées (dépôt public)
+CLAUDE.local.md

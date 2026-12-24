@@ -313,7 +313,7 @@ const MENU_RICE = 'Plat accompagné de riz parfumé ou cantonais.'
 export const fullMenu: { title: string; lede: string; priceTbc: string; sections: MenuSection[] } = {
   title: 'La Carte',
   lede: dishes.onSite.points[1],
-  // TODO(client) : prix du Yi Wan Xiang, du bar en marmite, du tofu et du poulet « eau à la bouche » (absents des cartes ou prix différents)
+  // TODO(client) : prix du Yi Wan Xiang, du bar en marmite, du tofu et du poulet « eau à la bouche » (à confirmer)
   priceTbc: 'Prix à venir',
   sections: [
     {
@@ -422,7 +422,6 @@ export type InvitationContent = {
   addressLabel: string
   address: { street: string; city: string }
   hoursLabel: string
-  // TODO(client) : horaires « à confirmer avec Jing & Chen »
   hours: { days: string; slots: string[] }[]
   accessLabel: string
   access: string[]

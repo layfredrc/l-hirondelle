@@ -3,6 +3,8 @@
 Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'**Architecture Technique** pour le site vitrine du restaurant **L'Hirondelle** (43 Quai Richelieu, Bordeaux).
 
 > **Contexte pour toute session (locale ou cloud) :** `PRODUCT.md` (pour qui, pourquoi), `DESIGN.md` (système visuel), `.impeccable/surfaces/src-app-tsx.md` (contrat de direction), `docs/fleur-audit.md` (relevé du template Fleur : mesures, animations, captures).
+> **Dépôt public :** ne jamais y écrire de prix de prestation, de négociation ni de confidence du restaurant. Ces notes vont dans `CLAUDE.local.md` (ignoré par git, à la racine, s'il existe).
+> **Noms des plats (français ↔ chinois) :** `docs/carte-concordance.md`.
 > **Skill taste-skill :** sur ce site, seulement pour la typo et la couleur ; ne jamais restructurer les sections selon son modèle ni corriger ses FAIL de mise en page (fermer sa porte avec `gate.mjs --done`).
 
 > **Sources de vérité obligatoires :**
@@ -59,7 +61,7 @@ src/
 │   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte → (/carte/), Réserver → (tel:, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : ancres vers /#section, barre d'action réduite à Réserver
 │   ├── NavOverlay.tsx          # Menu burger plein écran (Fleur) : <dialog> sur gris, liens géants centrés (nav.overlayLinks), section courante en cobalt, croix qui pivote au survol
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
-│   ├── PhotoFrame.tsx          # Photo du shooting ou emplacement « Photo à venir »
+│   ├── PhotoFrame.tsx          # Photo du shooting, photo d'illustration marquée (`stock`, `credit`) ou emplacement « Photo à venir »
 │   ├── ShowDishModal.tsx       # « Montrer en salle » : nom chinois en très grand
 │   ├── SpiceGauge.tsx          # Jauge de piment (piment-icone.png × 1..3)
 │   └── acts/
@@ -79,7 +81,7 @@ src/
 ```
 
 - **Trois pages** (Vite multi-entrées, `build.rollupOptions.input`, aucun routeur) : `/`, `/carte/` et `/a-propos/`, chacune avec son `<head>`. Nav, footer et `SmoothScroll` (une instance de Lenis par page) sont partagés. Lien vers la carte : toujours `nav.menuHref` (`/carte/`, avec la barre finale) ; ancre de l'accueil dans un composant partagé : `sectionHref(page, '#…')`.
-- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photos collées à gauche (`section.photo` de `fullMenu` : chacune glisse sur la précédente, CSS seul, sous le header), carte à droite sur `mist` ; mobile : photo pleine largeur au-dessus du titre de sa section, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement ; sans prix, « Prix à venir » ; section vide masquée.
+- **`/carte/`** (page Menu de Fleur, `docs/fleur-audit.md` §3) : écran partagé 50/50 dès `md`, photos collées à gauche (`section.photo` de `fullMenu` : chacune glisse sur la précédente, CSS seul, sous le header), carte à droite sur `mist` ; mobile : photo pleine largeur au-dessus du titre de sa section, prix sous la description. **Aucune animation** (Fleur n'en a pas), sauf l'hirondelle du footer. Contenu : `fullMenu` uniquement (`courses` : étapes d'un menu) ; noms de la carte française de la maison ; sans prix confirmé, « Prix à venir » ; section vide masquée.
 - Ordre de l'accueil : Hero → La maison → Mention épinglée + La journée → Ce qu'on sert → Ils en parlent (visuel pleine largeur en tête) → Carte Secrète → Réserver → Footer.
 - Assets : `public/intro/vol.mp4` + `hero.webp` (intro, générés par `scripts/prepare-intro.mjs`), `public/photos/*.webp` (photos), `public/assets/` (sceau, piment, tache d'encre). Les aquarelles d'origine restent dans `sources/img/` (hors déploiement).
 
