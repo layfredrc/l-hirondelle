@@ -1,14 +1,57 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { reviews, reviewsVisual, roomPhoto } from '../../data/content'
 import { PhotoFrame } from '../PhotoFrame'
 import { floatIn, useMotion } from '../../lib/motion'
 
 const showGoogle = import.meta.env.DEV || !reviews.placeholderNote
+const reels = reviews.mentions.filter((m) => m.embed)
+
+declare global {
+  interface Window {
+    instgrm?: { Embeds: { process: () => void } }
+  }
+}
+
+/** Charge embed.js une seule fois, puis lui fait remplacer chaque blockquote `.instagram-media` par le lecteur. */
+function processInstagramEmbeds() {
+  if (window.instgrm) return window.instgrm.Embeds.process()
+  if (document.getElementById('instagram-embed-js')) return // déjà en cours : le script traite la page à son chargement
+  const script = document.createElement('script')
+  script.id = 'instagram-embed-js'
+  script.async = true
+  script.src = 'https://www.instagram.com/embed.js'
+  document.body.appendChild(script)
+}
 
 /**
- * « Ils en parlent » sur le gris : titre à gauche, les avis Google en colonnes
- * (la mention presse/influenceur est épinglée au-dessus de « La journée », cf. Day). Tant que reviews.placeholderNote existe, ces avis sont marqués « Exemple » et ne s'affichent qu'en dev :
- * en production restent le visuel, le titre et le lien vers les avis Google.
+ * Le code d'intégration officiel d'Instagram : embed.js remplace le blockquote par l'iframe et la dimensionne lui-même
+ * (une iframe `/embed/` posée à la main passe en mode « encadré » et décale la vidéo).
+ * Le blockquote est injecté en HTML : React ne réconcilie pas ce que embed.js remplace.
+ */
+function ReelEmbed({ mention }: { mention: (typeof reels)[number] }) {
+  useEffect(processInstagramEmbeds, [])
+  const permalink = mention.href.replace(/"/g, '&quot;')
+  return (
+    <figure>
+      <div
+        className="[&_.instagram-media]:!m-0 [&_.instagram-media]:!w-full [&_.instagram-media]:!min-w-0 [&_.instagram-media]:!rounded-none [&_.instagram-media]:!shadow-none"
+        dangerouslySetInnerHTML={{
+          __html: `<blockquote class="instagram-media" data-instgrm-permalink="${permalink}" data-instgrm-version="14"><a href="${permalink}" target="_blank" rel="noopener noreferrer">${mention.source}, ${mention.author}</a></blockquote>`,
+        }}
+      />
+      <figcaption className="mt-3 text-sm text-ink-soft">
+        <a href={mention.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-cobalt">
+          {mention.source}
+          <span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
+/**
+ * « Ils en parlent » sur le gris (Témoignages de Fleur) : titre et lien Google à gauche, les reels Instagram (Guide Ultime, Chi Fan Paris),
+ * puis les avis Google empilés. Tant que reviews.placeholderNote existe, les avis sont des emplacements visibles en dev seulement.
  * En tête, le visuel pleine largeur de Fleur (1440 × 594, 390 × 231) : la salle quand elle existe, sinon les montagnes à l'encre.
  */
 export function Reviews() {
@@ -20,47 +63,54 @@ export function Reviews() {
       <div className="aspect-[390/231] w-full overflow-hidden md:aspect-[1440/594]">
         {roomPhoto.src ? <PhotoFrame photo={roomPhoto} /> : <img src={reviewsVisual.src} alt={reviewsVisual.alt} loading="lazy" decoding="async" className="block size-full object-cover object-[22%_100%] md:object-bottom" />}
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:gap-10 md:px-6 md:pt-11 md:pb-16">
-        <div>
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:px-6 md:pt-11 md:pb-16">
+        <div className="flex flex-col items-start gap-3">
           <h2 id="avis-title" className="text-xl uppercase">
             {reviews.title}
           </h2>
           {showGoogle && (
-            <p className="mt-3 text-ink-soft tabular-nums">
+            <p className="text-ink-soft tabular-nums">
               {reviews.rating.score} / 5 · {reviews.rating.count} {reviews.rating.source}
             </p>
           )}
+          {showGoogle && reviews.placeholderNote && <p className="text-sm text-vermilion">{reviews.placeholderNote}</p>}
+          <a
+            href={reviews.cta.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-block py-3 text-base uppercase tracking-[0.06em] text-cobalt underline-offset-4 hover:underline"
+          >
+            {reviews.cta.label}
+            <span aria-hidden="true">{'\u00a0'}↗</span>
+            <span className="sr-only"> (nouvel onglet)</span>
+          </a>
         </div>
 
-        {showGoogle &&
-          reviews.reviews.map((review, i) => (
-            <figure key={i} className="max-w-[34ch]">
-              <blockquote className="leading-relaxed">« {review.text} »</blockquote>
-              <figcaption className="mt-3 text-sm text-ink-soft">
-                —{' '}
-                {review.href ? (
-                  <a href={review.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-cobalt">
-                    {review.author}
-                    <span className="sr-only"> (nouvel onglet)</span>
-                  </a>
-                ) : (
-                  review.author
-                )}
-                {reviews.placeholderNote && <span className="mt-1 block text-vermilion">{reviews.placeholderNote}</span>}
-              </figcaption>
-            </figure>
-          ))}
+        {reels.map((mention) => (
+          <ReelEmbed key={mention.href} mention={mention} />
+        ))}
 
-        <a
-          href={reviews.cta.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex h-11 items-center gap-3 text-base uppercase tracking-[0.06em] text-cobalt md:col-start-2"
-        >
-          {reviews.cta.label}
-          <span aria-hidden="true">↗</span>
-          <span className="sr-only"> (nouvel onglet)</span>
-        </a>
+        {/* les avis Google s'empilent dans la colonne qui suit les reels */}
+        {showGoogle && (
+          <div className="flex flex-col gap-10">
+            {reviews.reviews.map((review, i) => (
+              <figure key={i} className="max-w-[34ch]">
+                <blockquote className="leading-relaxed">« {review.text} »</blockquote>
+                <figcaption className="mt-3 text-sm text-ink-soft">
+                  —{' '}
+                  {review.href ? (
+                    <a href={review.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-cobalt">
+                      {review.author}
+                      <span className="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  ) : (
+                    review.author
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

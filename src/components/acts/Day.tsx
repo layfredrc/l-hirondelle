@@ -27,7 +27,7 @@ export function PressQuote() {
     if (isDesktop) return
     gsap.from(root.children, { autoAlpha: 0, y: 60, duration: 1, ease: EASE.float, scrollTrigger: { trigger: root.firstElementChild, start: 'top bottom', once: true } })
   })
-  if (!mention) return null
+  if (!mention?.quote) return null
   return (
     <figure ref={ref} className="sticky top-0 flex h-svh flex-col items-center justify-center px-6 text-center text-ink">
       {/* espaces insécables : les guillemets ne restent jamais seuls sur une ligne */}
