@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { staffOrders } from '../../src/data/content'
+import { hours } from '../../src/data/hours'
+import { inService } from '../../src/lib/order'
 import { useBoard, useBoardConnection } from '../../src/lib/orderStore'
 
 /** Le son des nouvelles commandes : allumé par défaut, réglable par appareil. Les navigateurs le bloquent tant qu'on n'a pas touché la page. */
@@ -21,8 +23,12 @@ try {
 }
 
 function unlock() {
-  audio ??= new AudioContext()
-  if (audio.state !== 'running') void audio.resume().then(emit)
+  if (!audio) {
+    audio = new AudioContext()
+    audio.onstatechange = emit // Chrome le démarre parfois d'emblée ; un appel sur la tablette peut aussi le couper
+    emit()
+  }
+  if (audio.state !== 'running') void audio.resume()
 }
 window.addEventListener('pointerdown', unlock)
 window.addEventListener('keydown', unlock)
@@ -62,8 +68,43 @@ export const useSound = (): 'on' | 'off' | 'blocked' => useSyncExternalStore(sub
 // commandes déjà vues par cet écran : seules les suivantes sonnent
 let seen: Set<string> | null = null
 const TOAST = 'commandes'
+/** Tant qu'une commande attend d'être acceptée, le son revient. Moins de 30 s : au-delà, Chrome ralentit un onglet caché devenu silencieux. */
+const AGAIN = 10_000
+
+/** Pendant un service, l'écran reste allumé : une tablette en veille ne sonne plus. Refusé (batterie faible, vieux navigateur) : tant pis. */
+function useAwake(active: boolean) {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return
+    let lock: WakeLockSentinel | null = null
+    let asking = false
+    let over = false
+    const check = async () => {
+      if (!inService(hours)) return void lock?.release()
+      if (asking || document.hidden || (lock && !lock.released)) return
+      asking = true
+      try {
+        lock = await navigator.wakeLock.request('screen')
+        if (over) void lock.release()
+      } catch {
+        // refusé : on redemandera
+      }
+      asking = false
+    }
+    void check()
+    const timer = setInterval(() => void check(), 60_000)
+    const onShow = () => void check() // le navigateur le relâche quand on change d'onglet
+    document.addEventListener('visibilitychange', onShow)
+    return () => {
+      over = true
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onShow)
+      void lock?.release()
+    }
+  }, [active])
+}
+
 /**
- * Sonne à chaque nouvelle commande, quel que soit l'écran ; rend le nombre de commandes à prendre.
+ * Sonne à chaque nouvelle commande, puis toutes les 10 s pendant le service tant qu'il en reste une à accepter, quel que soit l'écran ; rend le nombre de commandes à prendre.
  * `onOrders` : le ticket s'affiche déjà, pas de message (il couvrirait les boutons).
  */
 export function useArrivals(onOrders: boolean) {
@@ -79,6 +120,12 @@ export function useArrivals(onOrders: boolean) {
     const last = fresh[fresh.length - 1]
     if (!onOrders) toast(staffOrders.arrived(last.number, last.name), { id: TOAST, duration: 10_000 })
   }, [orders, connection, onOrders])
+  useEffect(() => {
+    if (waiting === 0) return
+    const timer = setInterval(() => inService(hours) && ring(), AGAIN)
+    return () => clearInterval(timer)
+  }, [waiting])
+  useAwake(connection === 'ready' || connection === 'stale')
   useEffect(() => {
     if (onOrders) toast.dismiss(TOAST)
   }, [onOrders])

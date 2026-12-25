@@ -87,6 +87,9 @@ export function firstPickup(state: ShopState, hours: HoursRow[], now: Now) {
   return date ? { date, time: pickupTimes(state, hours, date, now)[0] } : null
 }
 
+/** Pendant un service, ou dans l'heure qui précède : le moment où la maison doit répondre. */
+export const inService = (hours: HoursRow[], now: Now = parisNow()) => servicesOn(hours, now.date).some((s) => now.min >= s.start - 60 && now.min <= s.end)
+
 export const validLine = (menu: OrderSection[], l: Line) => {
   const item = findItem(menu, l.item)
   return !!item && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= MAX_QTY && l.note.length <= NOTE_MAX

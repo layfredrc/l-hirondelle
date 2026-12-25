@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 import { hours, orderDefaults } from '../data/hours'
 import { takeaway } from '../data/takeaway'
-import { parisNow, servicesOn } from './booking'
-import { cartTotal, type OrderDetails, type OrderRefusal, type OrderResult, type OrderSettings, type OrderState, type OrderStatus, placedTotal, placeLines, type ShopState } from './order'
+import { cartTotal, inService, type OrderDetails, type OrderRefusal, type OrderResult, type OrderSettings, type OrderState, type OrderStatus, placedTotal, placeLines, type ShopState } from './order'
 import { call, codeOf, remoteStore, requestIds } from './remote'
 
 /** Commandes sur le serveur de test (api/order.ts, gestion/api/orders.ts). Le client ne reçoit que les retraits pris et le suivi de sa commande. */
@@ -65,17 +64,13 @@ export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   }
 }
 
-/** Onglet caché : on ne relit que pendant les services (et l'heure d'avant), pour laisser la base s'endormir le reste du temps. */
-const inService = () => {
-  const now = parisNow()
-  return servicesOn(hours, now.date).some((s) => now.min >= s.start - 60 && now.min <= s.end)
-}
+// onglet caché : on ne relit que pendant les services, pour laisser la base s'endormir le reste du temps
 const board = remoteStore<OrderState>({
   initial: empty,
   load: async () => (await call<{ state: OrderState }>('orders')).state,
   every: () => 20_000,
   cleared: (s) => ({ ...s, orders: [] }),
-  whenHidden: inService,
+  whenHidden: () => inService(hours),
 })
 export const { use: useBoard, useConnection: useBoardConnection, connect: connectBoard } = board
 
