@@ -1,37 +1,43 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { CalendarIcon } from 'lucide-react'
 import { booking, invitation, staff } from '../../src/data/content'
-import { type Details, longDate, parisNow, type Reservation, servicesOn, slotsOn, STEP } from '../../src/lib/booking'
+import { type Details, isOver, longDate, parisNow, type Reservation, servicesOn, slotsOn, STEP } from '../../src/lib/booking'
 import { saveByStaff, useBooking } from '../../src/lib/bookingStore'
 import { attempt } from './attempt'
 import { fmt } from '../../src/lib/openStatus'
 import { fromDate, toDate } from './dates'
 import { Button } from './ui/button'
 import { Calendar } from './ui/calendar'
+import { Choice } from './ui/choice'
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from './ui/dialog'
 import { Input, Label } from './ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
 /**
  * Ajout (appel, passage) ou modification par la maison. Tout le service est proposé, même complet ou passé :
- * c'est elle qui décide, le menu signale seulement les heures complètes.
+ * c'est elle qui décide, les heures complètes sont seulement signalées. Couverts puis heure : deux touches, sans clavier.
  */
 export function ReservationDialog({ date, reservation, onClose }: { date: string; reservation?: Reservation; onClose: (saved?: string) => void }) {
   const state = useBooking()
   const [saving, setSaving] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
+  const [typed, setTyped] = useState<string | null>(null) // saisie en cours dans « Plus de 8 »
   const [d, setD] = useState<Details>(() => {
     const now = parisNow()
     const day = servicesOn(invitation.hours, date).length ? date : now.date
-    if (!reservation) return { date: day, time: 20 * 60, party: 2, name: '', phone: '', email: '', note: '' }
+    if (!reservation) return { date: day, time: -1, party: 2, name: '', phone: '', email: '', note: '' }
     const { time, party, name, phone, email = '', note } = reservation
     return { date, time, party, name, phone, email, note }
   })
 
   // now à 0 : aucune heure n'est « passée » côté restaurant
   const full = new Set(slotsOn(state, invitation.hours, d.date, d.party, { date: '', min: 0 }, reservation?.id).filter((s) => s.state === 'full').map((s) => s.time))
-  const times = servicesOn(invitation.hours, d.date).flatMap((s) => Array.from({ length: (s.end - s.start) / STEP }, (_, i) => s.start + i * STEP))
+  const now = parisNow()
+  const services = servicesOn(invitation.hours, d.date).map((s) => ({ id: s.id, times: Array.from({ length: (s.end - s.start) / STEP }, (_, i) => s.start + i * STEP) }))
+  const shown = reservation ? services : services.filter((s) => !isOver(invitation.hours, d.date, s.id, now))
+  const times = services.flatMap((s) => s.times)
+  const isPast = (t: number) => d.date === now.date && t < now.min
+  const form = useRef<HTMLFormElement>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -45,9 +51,15 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby={undefined}>
+      <DialogContent
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          form.current?.querySelector<HTMLInputElement>('input[name=party]:checked, #r-party')?.focus() // pas de clavier qui surgit
+        }}
+      >
         <DialogTitle>{reservation ? staff.editTitle : staff.addTitle}</DialogTitle>
-        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form ref={form} onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2 sm:col-span-2">
             <Label htmlFor="r-date">{booking.date}</Label>
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
@@ -73,26 +85,28 @@ export function ReservationDialog({ date, reservation, onClose }: { date: string
               </PopoverContent>
             </Popover>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="r-time">{booking.time}</Label>
-            <Select value={times.includes(d.time) ? String(d.time) : ''} onValueChange={(v) => v && setD({ ...d, time: Number(v) })}>
-              <SelectTrigger id="r-time">
-                <SelectValue placeholder="—" />
-              </SelectTrigger>
-              <SelectContent>
-                {times.map((t) => (
-                  <SelectItem key={t} value={String(t)}>
-                    {fmt(t)}
-                    {full.has(t) && ` (${booking.full})`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="r-party">{booking.party}</Label>
-            <Input id="r-party" type="number" min={1} max={99} required value={d.party || ''} onChange={(e) => setD({ ...d, party: Number(e.target.value) })} />
-          </div>
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-2 text-sm leading-none font-medium">{booking.party}</legend>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-[repeat(8,minmax(0,1fr))_6rem]">
+              {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => <Choice key={n} name="party" checked={d.party === n} onChange={() => setD({ ...d, party: n })}>{n}</Choice>)}
+              <Input id="r-party" type="number" inputMode="numeric" min={1} max={99} required={d.party < 1 || d.party > 8} aria-label={staff.partyMore} placeholder="9 +" value={typed ?? (d.party > 8 ? d.party : '')} onFocus={() => setTyped(d.party > 8 ? String(d.party) : '')} onBlur={() => setTyped(null)} onChange={(e) => { setTyped(e.target.value); setD({ ...d, party: Number(e.target.value) }) }} className="max-sm:col-span-4" />
+            </div>
+          </fieldset>
+          <fieldset className="grid gap-3 sm:col-span-2">
+            <legend className="mb-2 text-sm leading-none font-medium">{booking.time}</legend>
+            {shown.map((s) => (
+              <div key={s.id} role="group" aria-label={booking.services[s.id]} className="grid gap-2">
+                <p aria-hidden className="text-sm text-muted-foreground">{booking.services[s.id]}</p>
+                <div className="grid grid-cols-5 gap-2 sm:grid-cols-7">
+                  {s.times.map((t) => (
+                    <Choice key={t} name="time" required checked={d.time === t} onChange={() => setD({ ...d, time: t })} className={full.has(t) ? 'border-amber-300 bg-amber-50 text-amber-900' : isPast(t) ? 'text-muted-foreground opacity-60' : ''}>
+                      <span>{fmt(t)}{full.has(t) && <span className="block text-center text-[0.6875rem] leading-none font-normal">{booking.full}</span>}{isPast(t) && <span className="sr-only"> ({staff.pastSlot})</span>}</span>
+                    </Choice>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
           {full.has(d.time) && <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{staff.overbook}</p>}
           <div className="grid gap-2">
             <Label htmlFor="r-name">{booking.name}</Label>

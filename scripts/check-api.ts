@@ -7,6 +7,7 @@ import { mock } from 'node:test'
 import { Pool } from 'pg'
 import * as booking from '../api/booking.ts'
 import * as order from '../api/order.ts'
+import * as customers from '../gestion/api/customers.ts'
 import * as history from '../gestion/api/history.ts'
 import * as orders from '../gestion/api/orders.ts'
 import * as printer from '../gestion/api/printer.ts'
@@ -17,6 +18,8 @@ import { compose } from '../server/mail.ts'
 import { hours, orderDefaults } from '../src/data/hours.ts'
 import { takeaway } from '../src/data/takeaway.ts'
 import { addDays, type BookingState, type Details, nextFreeDay, parisNow } from '../src/lib/booking.ts'
+import { type Contact, type Customer, customerKey, type CustomerVisits } from '../src/lib/customers.ts'
+import type { HistoryPage } from '../src/lib/history.ts'
 import { cartTotal, firstPickup, type Line, type OrderState, pickupTimes } from '../src/lib/order.ts'
 
 const url = process.env.TEST_DATABASE_URL
@@ -25,7 +28,7 @@ assert.ok(url && ['localhost', '127.0.0.1'].includes(new URL(url).hostname), 'TE
 Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40) })
 
 const db = new Pool({ connectionString: url })
-await db.query('drop view if exists occupancy, pickups; drop table if exists tickets, printer, emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
+await db.query('drop view if exists occupancy, pickups; drop table if exists customers, tickets, printer, emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
 const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8')
 await db.query(schema)
 await db.query(schema) // rejouable
@@ -42,7 +45,7 @@ const denied = async (side: keyof typeof urls, sql: string) => {
   await assert.rejects(pool.query(sql), /permission denied|must be owner/, `${side} : ${sql}`)
   await pool.end()
 }
-for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', 'select email from orders', 'select email from reservations', 'select * from emails', 'delete from emails', 'select * from tickets', 'insert into printer default values', "update emails set status = 'sent'", "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
+for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', 'select email from orders', 'select email from reservations', 'select * from emails', 'select * from customers', 'delete from emails', 'select * from tickets', 'insert into printer default values', "update emails set status = 'sent'", "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
 for (const sql of ['delete from reservations', 'select * from attempts', 'drop table reservations', 'delete from orders', 'update orders set total = 0']) await denied('gestion', sql)
 
 const HOST = 'test.local'
@@ -125,6 +128,14 @@ assert.equal((await act({ action: 'add', id: randomUUID(), details: d({ party: 1
 const edited = await act({ action: 'edit', id: evening[1].id, details: d({ party: 3, name: 'Modifiée' }) })
 assert.equal(edited.body.state.reservations.find((r) => r.id === evening[1].id)?.name, 'Modifiée')
 assert.equal((await act({ action: 'edit', id: randomUUID(), details: d() })).status, 404)
+// client de passage : à table tout de suite, une seule fois même renvoyé ; retard : l'heure change, rien d'autre
+const walkIn = randomUUID()
+for (let i = 0; i < 2; i++) await act({ action: 'add', id: walkIn, details: d({ party: 1, name: 'Sans réservation', phone: '', email: '' }), seated: true })
+const moved = (await act({ action: 'move', id: walkIn, date, time: 1230 })).body.state.reservations.filter((r) => r.id === walkIn)
+assert.deepEqual(moved.map((r) => [r.status, r.time, r.party, r.name]), [['seated', 1230, 1, 'Sans réservation']])
+await act({ action: 'status', id: walkIn, date, status: 'cancelled' })
+assert.equal((await act({ action: 'move', id: randomUUID(), date, time: 1230 })).status, 404)
+assert.equal((await act({ action: 'move', id: walkIn, date, time: 1440 })).status, 400)
 assert.equal((await act({ action: 'closed', date, service: 'midi', closed: true })).status, 200)
 assert.equal((await book(d({ time: 780, party: 1 }))).status, 409)
 assert.deepEqual((await act({ action: 'closed', date, service: 'midi', closed: false })).body.state.closures, [])
@@ -671,6 +682,47 @@ assert.equal(parcel.name, 'Emporté 3')
 assert.ok((await find('orders', `n° ${parcel.number}`)).rows.some((r) => r.id === parcel.id))
 assert.ok((await find('reservations', '')).rows.every((r) => r.date <= now.date))
 for (const bad of [{ view: 'x' }, { view: 'orders', page: -1, q: '', status: '' }, { view: 'orders', page: 0, q: '', status: "x' or 1=1" }, { view: 'days', from: 'x', to: longAgo }]) assert.equal((await past(bad)).status, 400)
+
+// répertoire : un client par téléphone, quelle que soit l'écriture, sinon par e-mail
+const client = (table: string, more: string, phone: string, email: string, on: string, status: string, name = 'Répertoire Un') =>
+  db.query(`insert into ${table} (id, date, time, name, phone, email, status, created_at, ${more.split('|')[0]}) values (gen_random_uuid(), $1, 1200, $2, $3, $4, $5, $1::date, ${more.split('|')[1]})`, [on, name, phone, email, status])
+const [dish, two] = [`lines, total|'[{"name":"Riz","choices":[],"note":"","qty":1,"unit":250}]', 250`, 'party|2']
+await client('orders', dish, '+33 7 55 44 33 22', '', longAgo, 'collected')
+await client('orders', dish, '07 55 44 33 22', '', longAgo, 'cancelled')
+await client('reservations', two, '0033755443322', 'un@exemple.fr', addDays(longAgo, 1), 'seated', 'Répertoire Nouveau')
+await client('reservations', two, '07.55.44.33.22', '', addDays(longAgo, -1), 'noshow')
+await client('reservations', two, '0755443322', '', addDays(now.date, 5), 'confirmed', 'Répertoire Nouveau')
+await client('reservations', two, '', 'Deux@Exemple.fr', longAgo, 'seated', 'Répertoire Deux')
+await client('reservations', two, '', '', longAgo, 'seated', 'Répertoire Inconnu')
+const clients = async (q: string, sort = 'recent', page = 0) => (await past({ view: 'customers', page, q, sort })).body as unknown as HistoryPage<Customer>
+const one: Customer = { key: customerKey('07 55 44 33 22', ''), name: 'Répertoire Nouveau', phone: '0755443322', email: 'un@exemple.fr', note: '', imported: false, orders: 1, spent: 250, bookings: 2, noshow: 1, last: addDays(longAgo, 1), next: addDays(now.date, 5) }
+assert.deepEqual(await clients('+33 7 55 44'), { rows: [one], total: 1 })
+assert.deepEqual((await clients('répertoire', 'name')).rows.map((c) => [c.name, c.key]), [['Répertoire Deux', customerKey('', 'Deux@Exemple.fr')], ['Répertoire Nouveau', one.key]]) // sans coordonnées : pas de fiche
+assert.equal((await clients('UN@exemple')).total, 1)
+const loyal = (await clients('', 'loyal')).rows.map((c) => c.orders + c.bookings)
+assert.ok(loyal[0] > 1 && loyal.every((n, i) => i === 0 || n <= loyal[i - 1]))
+assert.equal(new Set([...(await clients('passée', 'name')).rows, ...(await clients('passée', 'name', 1)).rows].map((c) => c.key)).size, 40)
+const sheet = (await past({ view: 'customer', key: one.key })).body as unknown as CustomerVisits
+assert.deepEqual([sheet.orders.length, sheet.orders[0].lines[0].name, sheet.reservations.map((r) => r.date)], [2, 'Riz', [addDays(now.date, 5), addDays(longAgo, 1), addDays(longAgo, -1)]])
+assert.equal((await past({ view: 'customers', page: 0, q: '', sort: 'recent' }, {})).status, 401)
+assert.equal((await past({ view: 'customer', key: one.key }, {})).status, 401)
+for (const bad of [{ view: 'customers', page: 0, q: '', sort: 'name; drop' }, { view: 'customers', page: -1, q: '', sort: 'name' }, { view: 'customer', key: '' }]) assert.equal((await past(bad)).status, 400)
+// import : complète un client connu, en ajoute un autre, se rejoue sans doublon ; l'export voit tout
+const people = async (body: unknown, headers: Record<string, string> = cookie) => (await customers.POST(req('POST', body, headers))).status
+const file: Contact[] = [{ name: '', phone: '+33755443322', email: '', note: 'Table près de la vitre' }, { name: 'Répertoire Fichier', phone: '', email: 'Fichier@exemple.fr', note: "l'été" }]
+assert.equal(await people({ action: 'import', contacts: file }, {}), 401)
+assert.deepEqual([await people({ action: 'import', contacts: file }), await people({ action: 'import', contacts: [...file, file[1]] })], [200, 200])
+assert.deepEqual((await clients('0755443322')).rows, [{ ...one, note: 'Table près de la vitre', imported: true }])
+await people({ action: 'import', contacts: [{ name: 'Répertoire Corrigé', phone: '', email: 'fichier@EXEMPLE.fr', note: '' }] }) // case vide : la note reste
+const directory = (await past({ view: 'directory', page: 0 })).body as unknown as HistoryPage<Customer>
+assert.equal(directory.rows.length, directory.total)
+assert.deepEqual(directory.rows.filter((c) => c.key === 'fichier@exemple.fr').map((c) => [c.name, c.note, c.orders, c.last]), [['Répertoire Corrigé', "l'été", 0, null]])
+for (const bad of [{ action: 'import', contacts: [] }, { action: 'import', contacts: [{ ...file[0], phone: '12' }] }, { action: 'import', contacts: [{ ...file[0], phone: '' }] }, { action: 'import', contacts: Array(501).fill(file[1]) }, { action: 'remove', keys: 'x' }, { action: 'vider' }]) assert.equal(await people(bad), 400)
+assert.equal(await people({ action: 'remove', keys: [one.key, 'fichier@exemple.fr'] }), 200)
+assert.deepEqual((await clients('0755443322')).rows, [one]) // retiré du fichier, ses réservations restent
+assert.equal((await clients('fichier')).total, 0)
+await db.query(`delete from orders where name like 'Répertoire%'`)
+await db.query(`delete from reservations where name like 'Répertoire%'`)
 await db.query(`delete from orders where name like 'Emporté%'`)
 await db.query(`delete from reservations where date <= $1`, [longAgo])
 

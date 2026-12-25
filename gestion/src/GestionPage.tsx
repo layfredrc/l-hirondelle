@@ -5,20 +5,22 @@ import { refresh } from '../../src/lib/bookingStore'
 import { useBoardConnection } from '../../src/lib/orderStore'
 import Agenda from './Agenda'
 import { queries } from './attempt'
+import { useBookingNews } from './bookingNews'
 import { useArrivals } from './chime'
+import Clients from './Clients'
 import HistoryPage from './HistoryPage'
 import Home from './Home'
 import Orders from './Orders'
 import { type ScreenId, Shell } from './Shell'
 import { StaffGate } from './StaffGate'
 
-const SCREENS: Record<ScreenId, ComponentType> = { accueil: Home, commandes: Orders, reservations: Agenda, historique: HistoryPage }
+const SCREENS: Record<ScreenId, ComponentType> = { accueil: Home, commandes: Orders, reservations: Agenda, clients: Clients, historique: HistoryPage }
 const current = (): ScreenId => {
-  const id = window.location.hash.slice(1)
+  const id = window.location.hash.slice(1).split('/')[0]
   return id in SCREENS ? (id as ScreenId) : 'accueil'
 }
 
-/** Back-office, en shadcn/ui : accueil et chiffres, commandes à emporter, réservations, historique. */
+/** Back-office, en shadcn/ui : accueil et chiffres, commandes à emporter, réservations, clients, historique. */
 export function GestionPage() {
   return (
     <QueryClientProvider client={queries}>
@@ -30,10 +32,10 @@ export function GestionPage() {
 
 /** Les commandes sont suivies sur tous les écrans : une nouvelle sonne même quand on lit les réservations. */
 function Screens() {
-  const [id, setId] = useState(current)
+  const [{ id, visit }, setPlace] = useState(() => ({ id: current(), visit: 0 }))
   useEffect(() => {
     const read = () => {
-      setId(current())
+      setPlace((p) => ({ id: current(), visit: p.visit + 1 }))
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', read)
@@ -44,6 +46,8 @@ function Screens() {
     if (connection === 'login') void refresh() // session finie : la réservation le constate aussi, et la connexion s'affiche
   }, [connection])
   const waiting = useArrivals(id === 'commandes')
+  const news = useBookingNews(id === 'reservations')
   const Screen = SCREENS[id]
-  return <Shell current={id} waiting={waiting}><Screen /></Shell>
+  // `visit` : « Voir » ouvre le jour demandé même si l'agenda est déjà à l'écran
+  return <Shell current={id} waiting={waiting} news={news}><Screen key={visit} /></Shell>
 }

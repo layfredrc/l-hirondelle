@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRightIcon, CheckIcon, HandCoinsIcon, MoreHorizontalIcon, PrinterIcon, SettingsIcon, StickyNoteIcon, Undo2Icon, UtensilsIcon, XIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, HandCoinsIcon, MoreHorizontalIcon, PrinterIcon, ReceiptTextIcon, SettingsIcon, StickyNoteIcon, Undo2Icon, UtensilsIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { staff, staffOrders } from '../../src/data/content'
+import { receipt, staff, staffOrders } from '../../src/data/content'
 import { takeaway } from '../../src/data/takeaway'
 import { longDate } from '../../src/lib/booking'
 import { fmt } from '../../src/lib/openStatus'
@@ -13,6 +13,7 @@ import { useNow } from './now'
 import { DragCard, DropColumn, OrderDrag } from './OrderDrag'
 import { PageHeader } from './PageHeader'
 import { Phone } from './Phone'
+import { ReceiptDialog } from './ReceiptDialog'
 import { ORDER_ICON, OrderStatusBadge } from './Status'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -45,7 +46,7 @@ async function reprint(o: Order) {
 }
 
 /** Un ticket de cuisine : quantité, nom chinois en premier (la cuisine lit le chinois), précisions bien visibles. */
-function Ticket({ o, today, min, printer }: { o: Order; today: string; min: number; printer: boolean }) {
+function Ticket({ o, today, min, printer, onReceipt }: { o: Order; today: string; min: number; printer: boolean; onReceipt: (o: Order) => void }) {
   const status = o.status as keyof typeof NEXT
   const NextIcon = NEXT_ICON[status]
   return (
@@ -68,6 +69,7 @@ function Ticket({ o, today, min, printer }: { o: Order; today: string; min: numb
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : n° ${o.number}`}><MoreHorizontalIcon /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => onReceipt(o)}><ReceiptTextIcon />{receipt.action}</DropdownMenuItem>
             {printer && <DropdownMenuItem onSelect={() => reprint(o)}><PrinterIcon />{staffOrders.reprint}</DropdownMenuItem>}
             <DropdownMenuItem variant="destructive" onSelect={() => move(o, 'cancelled')}><XIcon />{staffOrders.cancel}</DropdownMenuItem>
           </DropdownMenuContent>
@@ -162,6 +164,7 @@ function OrderSettingsDialog({ settings }: { settings: OrderSettings }) {
 export default function Orders() {
   const state = useBoard()
   const { date: today, min } = useNow()
+  const [ticket, setTicket] = useState<Order | null>(null)
   const sorted = [...state.orders].sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time || a.number - b.number)
   const done = sorted.filter((o) => o.status === 'collected' || o.status === 'cancelled').reverse()
   return (
@@ -174,6 +177,7 @@ export default function Orders() {
         <SoldOutDialog soldOut={state.soldOut} />
         <OrderSettingsDialog settings={state.settings} />
       </PageHeader>
+      {ticket && <ReceiptDialog meal={{ order: ticket }} onClose={() => setTicket(null)} />}
       <div className="grid gap-8">
         <OrderDrag orders={state.orders} onMove={move}>
           <div className="grid gap-6 md:grid-cols-3">
@@ -183,7 +187,7 @@ export default function Orders() {
               return (
                 <DropColumn key={c} step={c} aria-labelledby={`col-${c}`} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
                   <h2 id={`col-${c}`} aria-live={c === 'new' ? 'polite' : undefined} className="flex items-center gap-2 text-lg font-semibold"><Icon className="size-5 text-muted-foreground" />{staffOrders.columns[c]} <Badge variant={c === 'new' && list.length > 0 ? 'warning' : 'secondary'}>{list.length}</Badge></h2>
-                  {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} min={min} printer={state.printer !== undefined} />)}
+                  {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} min={min} printer={state.printer !== undefined} onReceipt={setTicket} />)}
                 </DropColumn>
               )
             })}
@@ -199,6 +203,7 @@ export default function Orders() {
                   <span className="grow">N° {o.number}, {o.name}{o.date !== today && ` (${longDate(o.date)})`}{o.mailFailed && <span className="block text-sm font-medium text-destructive">{staff.mailFailed}, <Phone phone={o.phone} /></span>}</span>
                   <span className="tabular-nums">{euros(o.total)}</span>
                   <OrderStatusBadge status={o.status} />
+                  {o.status === 'collected' && <Button variant="ghost" size="sm" aria-label={`${receipt.action} : n° ${o.number}`} onClick={() => setTicket(o)}><ReceiptTextIcon />{receipt.action}</Button>}
                   <Back o={o} text />
                 </li>
               ))}

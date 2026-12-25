@@ -62,3 +62,14 @@
 @media (prefers-reduced-motion: reduce) {
   [data-state] { animation: none !important; }
 }
+
+/* ticket client (ReceiptDialog.tsx) : à l'impression, lui seul sort ; un second ticket part sur sa propre feuille */
+#impression { display: none; }
+@page { margin: 4mm; }
+@media print {
+  body:has(#impression) { overflow: visible !important; background: #fff; }
+  body:has(#impression) > :not(#impression) { display: none !important; }
+  #impression { display: block; }
+  #impression .ticket-client { margin-inline: auto; padding: 0; }
+  #impression .ticket-client + .ticket-client { break-before: page; }
+}

@@ -6,7 +6,7 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 |---|---|---|
 | Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
 | Root Directory | vide | `gestion` |
-| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
+| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/customers.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
 | Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
 Un seul comportement partout (26/12/2026) : le site publié et ses aperçus réservent et commandent en ligne, sans interrupteur. Sans `DATABASE_URL`, les pages renvoient vers le téléphone. Tant que la maison n'est pas prête, un bandeau « Version de test » reste en haut de `/reservation/` et `/commander/`.
