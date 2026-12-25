@@ -46,7 +46,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ### Assets
 - Hero : le canvas dessine la vidéo du vol (aquarelle) en `mix-blend-multiply` ; blanc rendu transparent image par image (iOS). Garder ce traitement tant que l'intro reste.
-- `piment-icone.png` : détouré, **pas** de multiply. `sceau-secret.png` et `ink-blot.png` ne servent plus (ancienne Carte Secrète).
+- `piment-icone.png` : détouré, **pas** de multiply. `sceau-secret.png` : masque du sceau de la Carte Secrète, toujours en papier sur le bleu (jamais rouge sur bleu). `ink-blot.png` ne sert plus.
 
 ---
 
@@ -113,8 +113,8 @@ src/
 - Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran ; `data-loop-range` règle l'amplitude de `breathe` (10 px par défaut, 25 sur « À propos »). La carte : volet sur le titre, offres en cascade ; piments n° 1 et 3 qui tournent de 36° (cover 0–35 % et 15–50 %), les autres en fondu (cover 22–32 %), mesurés sur leur conteneur (un `<svg>` n'a pas d'`offsetHeight`) ; la rotation de base est sur le conteneur (GSAP absorbe un `rotate` CSS posé sur l'élément animé). Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
-- **Avant (par défaut) :** aplat `cobalt` bord à bord, texte papier. À gauche (collé, desktop) : titre, une phrase, bouton bordé « Lire la carte → ». À droite : les noms chinois au pinceau, sans traduction, et trois dessins au trait à la place qu'elle prendra. Ni sceau, ni encre, ni bleu nuit (refusés par le client, 24/12/2026).
-- **Interaction :** au clic (bouton ou nom chinois), les dessins s'effacent et les noms français se révèlent de gauche à droite, ligne après ligne (CSS, `clip-path` et `opacity` seulement). La hauteur de la section ne change jamais.
+- **Avant (par défaut) :** aplat `cobalt` bord à bord, texte papier. À gauche (collé, desktop) : sceau 秘 en papier, titre, une phrase, bouton bordé « Lire la carte → ». À droite : les noms chinois au pinceau, sans traduction, et trois dessins au trait à la place qu'elle prendra. Ni encre, ni bleu nuit (refusés par le client, 24/12/2026).
+- **Interaction :** au clic (bouton, sceau ou nom chinois), le sceau fait tampon, les dessins s'effacent et les noms français se révèlent de gauche à droite, ligne après ligne (CSS, `clip-path` et `opacity` seulement). La hauteur de la section ne change jamais.
 - **« Montrer en salle » :** une fois la carte lue, chaque plat ouvre `ShowDishModal`.
 - **Contenu :** uniquement les onze plats qui ne figurent **que** sur la carte chinoise de la patronne (`docs/carte-concordance.md`). Ni prix, ni piment, ni « mot de la cuisine » tant que la maison ne les a pas donnés.
 

@@ -12,6 +12,7 @@ const shownIf = (on: boolean) => (on ? 'visible opacity-100' : 'invisible opacit
  * La Carte Secrète, sur l'aplat bleu devanture : la carte chinoise telle qu'elle est tendue en salle, noms au pinceau, sans traduction.
  * « Lire la carte » révèle les noms français de gauche à droite (volet E7), ligne après ligne, là où étaient les dessins.
  * Tout est déjà en place : seuls clip-path et opacity changent, la hauteur ne bouge pas (aucun ScrollTrigger.refresh).
+ * Le sceau fait tampon au même moment.
  * Ensuite, chaque plat ouvre « Montrer en salle ».
  */
 export function Act4SecretMenu() {
@@ -36,6 +37,15 @@ export function Act4SecretMenu() {
     <section ref={ref} id="carte-secrete" aria-labelledby="carte-secrete-titre" className="relative overflow-x-clip bg-cobalt text-paper">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-20 md:grid-cols-12 md:gap-10 md:px-10 md:py-28">
         <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
+          {/* le sceau 秘, en papier sur le bleu (le rouge y vibre) : on le presse pour lire la carte. Au clavier, le bouton suffit */}
+          <button
+            type="button"
+            onClick={unlock}
+            disabled={open}
+            tabIndex={-1}
+            aria-hidden="true"
+            className={`mb-6 block aspect-[420/396] w-18 cursor-pointer bg-paper transition-[scale] duration-150 ease-out [mask:url(/assets/sceau-secret.png)_top/100%_auto_no-repeat] active:scale-90 disabled:cursor-default md:w-24 motion-reduce:transition-none ${open ? 'motion-safe:animate-[stamp_0.5s_ease-out]' : ''}`}
+          />
           <h2 ref={titleRef} id="carte-secrete-titre" tabIndex={-1} className="text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] uppercase outline-none">
             {secretMenu.title}
           </h2>
