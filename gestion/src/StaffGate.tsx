@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { LoaderCircleIcon } from 'lucide-react'
 import { hero, staff } from '../../src/data/content'
 import { connect, login, useConnection } from '../../src/lib/bookingStore'
+import { connectBoard } from '../../src/lib/orderStore'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input, Label } from './ui/input'
@@ -43,13 +45,16 @@ function Login() {
 export function StaffGate({ children }: { children: ReactNode }) {
   const connection = useConnection()
   useEffect(() => connect('staff'), [])
+  // les commandes partent en même temps, et repartent après la connexion
+  const out = connection === 'login'
+  useEffect(() => (out ? undefined : connectBoard()), [out])
   if (connection === 'ready' || connection === 'stale') return children
   return (
     <main className="grid min-h-svh place-items-center p-4">
       {connection === 'login' ? (
         <Login />
       ) : connection === 'loading' ? (
-        <p role="status" className="text-muted-foreground">…</p>
+        <div role="status" className="flex items-center gap-3 text-muted-foreground"><LoaderCircleIcon className="size-5 motion-safe:animate-spin" />{staff.loading}</div>
       ) : (
         <div role="alert" className="grid justify-items-center gap-4">
           <p>{staff.offline}</p>

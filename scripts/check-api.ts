@@ -7,6 +7,7 @@ import { mock } from 'node:test'
 import { Pool } from 'pg'
 import * as booking from '../api/booking.ts'
 import * as order from '../api/order.ts'
+import * as history from '../gestion/api/history.ts'
 import * as orders from '../gestion/api/orders.ts'
 import * as printer from '../gestion/api/printer.ts'
 import * as reminders from '../gestion/api/reminders.ts'
@@ -622,6 +623,42 @@ delete process.env.PRINTER_KEY
 
 // chaque e-mail se compose, avec son sujet et sa version texte
 for (const kind of ['booked', 'changed', 'cancelled', 'reminder', 'house-booked'] as const) assert.ok(compose(kind, d()).text.length > 80)
+
+// chiffres et historique : comparés à la base, page par page
+on('gestion')
+type Past = { days: { date: string; orders: number; revenue: number; reservations: number; covers: number; noshow: number; cancelled: number }[]; rows: { id: string; name: string; number: number; date: string; status: string }[]; total: number; error?: string }
+const past = async (body: unknown, headers: Record<string, string> = cookie) => {
+  const r = await history.POST(req('POST', body, headers))
+  return { status: r.status, body: (await r.json()) as Past }
+}
+assert.equal((await past({ view: 'days', from: now.date, to: now.date }, {})).status, 401)
+const longAgo = addDays(now.date, -10)
+await db.query(`insert into reservations (id, date, time, party, name, phone, status) select gen_random_uuid(), $1::date - (i % 3), 1200, 2, case when i = 7 then 'Zoé 100%_' else 'Passée ' || i end, '06 11 22 33 ' || lpad(i::text, 2, '0'), case when i <= 5 then 'noshow' when i <= 8 then 'cancelled' else 'seated' end from generate_series(1, 45) i`, [longAgo])
+await db.query(`insert into orders (id, date, time, name, phone, lines, total, status) select gen_random_uuid(), $1::date, 1200, 'Emporté ' || i, '+33 6 99 88 77 ' || lpad(i::text, 2, '0'), '[{"name":"Riz","choices":[],"note":"","qty":1,"unit":250}]', 250, case when i <= 2 then 'cancelled' else 'collected' end from generate_series(1, 23) i`, [longAgo])
+const { days } = (await past({ view: 'days', from: addDays(longAgo, -3), to: longAgo })).body
+const all = (k: 'orders' | 'revenue' | 'reservations' | 'covers' | 'noshow' | 'cancelled') => days.reduce((n, x) => n + x[k], 0)
+assert.deepEqual([all('orders'), all('revenue'), all('cancelled'), all('reservations'), all('covers'), all('noshow')], [21, 21 * 250, 2, 37, 74, 5])
+const seenIds = new Set<string>()
+let count = 0
+for (let page = 0; ; page++) {
+  const { rows, total } = (await past({ view: 'reservations', page, q: 'passée', status: '' })).body
+  assert.equal(total, 44)
+  if (rows.length === 0) break
+  count += rows.length
+  rows.forEach((r) => seenIds.add(r.id))
+}
+assert.deepEqual([count, seenIds.size], [44, 44]) // ni trou ni doublon entre les pages
+const find = async (view: string, q: string, status = '') => (await past({ view, page: 0, q, status })).body
+assert.equal((await find('reservations', '100%_')).total, 1) // pris au mot, pas comme un motif
+assert.equal((await find('reservations', '0611223307')).rows[0].name, 'Zoé 100%_')
+assert.equal((await find('reservations', 'passée', 'noshow')).total, 5)
+const [parcel] = (await find('orders', '06 99 88 77 03')).rows // enregistré en +33
+assert.equal(parcel.name, 'Emporté 3')
+assert.ok((await find('orders', `n° ${parcel.number}`)).rows.some((r) => r.id === parcel.id))
+assert.ok((await find('reservations', '')).rows.every((r) => r.date <= now.date))
+for (const bad of [{ view: 'x' }, { view: 'orders', page: -1, q: '', status: '' }, { view: 'orders', page: 0, q: '', status: "x' or 1=1" }, { view: 'days', from: 'x', to: longAgo }]) assert.equal((await past(bad)).status, 400)
+await db.query(`delete from orders where name like 'Emporté%'`)
+await db.query(`delete from reservations where date <= $1`, [longAgo])
 
 // changer le mot de passe déconnecte
 on('gestion')

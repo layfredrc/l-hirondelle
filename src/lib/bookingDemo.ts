@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import { bookingSamples, invitation } from '../data/content'
 import { bookingDefaults } from '../data/hours'
+import { bookingChange } from './changes'
 import type { Connection, LoginResult } from './bookingStore'
-import { type BookingState, type BookResult, checkOnline, type Details, isBookableDay, addDays, parisNow, type Reservation, type ServiceId, type Settings, type Status, closureKey } from './booking'
+import { type BookingState, type BookResult, checkOnline, type Details, isBookableDay, addDays, parisNow, type Reservation, type ServiceId, type Settings, type Status } from './booking'
 
 /**
  * Stockage de la DÉMO : localStorage, donc propre à ce navigateur. Rien n'arrive au restaurant.
@@ -86,16 +87,13 @@ export async function saveByStaff(details: Details, id?: string) {
   })
 }
 export async function setStatus({ id }: Reservation, status: Status) {
-  const s = latest()
-  commit({ ...s, reservations: s.reservations.map((r) => (r.id === id ? { ...r, status } : r)) })
+  commit(bookingChange.status(id, status)(latest()))
 }
 export async function setClosed(date: string, service: ServiceId, closed: boolean) {
-  const s = latest()
-  const key = closureKey(date, service)
-  commit({ ...s, closures: [...s.closures.filter((c) => c !== key), ...(closed ? [key] : [])] })
+  commit(bookingChange.closed(date, service, closed)(latest()))
 }
 export async function saveSettings(settings: Settings) {
-  commit({ ...latest(), settings })
+  commit(bookingChange.settings(settings)(latest()))
 }
 export const resetDemo: (() => Promise<void>) | null = async () => {
   commit(samples())

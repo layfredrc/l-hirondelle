@@ -25,12 +25,15 @@ try {
 function unlock() {
   if (!audio) {
     audio = new AudioContext()
-    audio.onstatechange = emit // Chrome le démarre parfois d'emblée ; un appel sur la tablette peut aussi le couper
-    emit()
+    // Chrome le démarre parfois d'emblée ; un appel sur la tablette peut aussi le couper.
+    // Après le clic seulement : le bandeau qui disparaît décale la page, et le clic tomberait à côté du bouton.
+    const tell = () => setTimeout(emit, 300)
+    audio.onstatechange = tell
+    tell()
   }
   if (audio.state !== 'running') void audio.resume()
 }
-window.addEventListener('pointerdown', unlock)
+window.addEventListener('pointerup', unlock)
 window.addEventListener('keydown', unlock)
 
 /** Trois notes montantes. */
@@ -71,15 +74,15 @@ const TOAST = 'commandes'
 /** Tant qu'une commande attend d'être acceptée, le son revient. Moins de 30 s : au-delà, Chrome ralentit un onglet caché devenu silencieux. */
 const AGAIN = 10_000
 
-/** Pendant un service, l'écran reste allumé : une tablette en veille ne sonne plus. Refusé (batterie faible, vieux navigateur) : tant pis. */
-function useAwake(active: boolean) {
+/** Pendant un service, ou tant qu'une commande attend, l'écran reste allumé : une tablette en veille ne sonne plus. Refusé (batterie faible, vieux navigateur) : tant pis. */
+function useAwake(active: boolean, waiting: boolean) {
   useEffect(() => {
     if (!active || !('wakeLock' in navigator)) return
     let lock: WakeLockSentinel | null = null
     let asking = false
     let over = false
     const check = async () => {
-      if (!inService(hours)) return void lock?.release()
+      if (!waiting && !inService(hours)) return void lock?.release()
       if (asking || document.hidden || (lock && !lock.released)) return
       asking = true
       try {
@@ -100,11 +103,11 @@ function useAwake(active: boolean) {
       document.removeEventListener('visibilitychange', onShow)
       void lock?.release()
     }
-  }, [active])
+  }, [active, waiting])
 }
 
 /**
- * Sonne à chaque nouvelle commande, puis toutes les 10 s pendant le service tant qu'il en reste une à accepter, quel que soit l'écran ; rend le nombre de commandes à prendre.
+ * Sonne à chaque nouvelle commande, puis toutes les 10 s, à toute heure, tant qu'il en reste une à accepter, quel que soit l'écran ; rend le nombre de commandes à prendre.
  * `onOrders` : le ticket s'affiche déjà, pas de message (il couvrirait les boutons).
  */
 export function useArrivals(onOrders: boolean) {
@@ -122,10 +125,10 @@ export function useArrivals(onOrders: boolean) {
   }, [orders, connection, onOrders])
   useEffect(() => {
     if (waiting === 0) return
-    const timer = setInterval(() => inService(hours) && ring(), AGAIN)
+    const timer = setInterval(ring, AGAIN)
     return () => clearInterval(timer)
   }, [waiting])
-  useAwake(connection === 'ready' || connection === 'stale')
+  useAwake(connection === 'ready' || connection === 'stale', waiting > 0)
   useEffect(() => {
     if (onOrders) toast.dismiss(TOAST)
   }, [onOrders])
