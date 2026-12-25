@@ -45,7 +45,7 @@ export function Offers() {
     })
   })
   return (
-    <section ref={ref} id="la-carte" aria-labelledby="offres-title" className="relative overflow-hidden bg-mist text-ink">
+    <section ref={ref} id="la-carte" aria-labelledby="offres-title" className="relative overflow-hidden bg-paper text-ink">
       {curve.map((c, i) => (
         // le conteneur centre et oriente le dessin ; GSAP ne touche que le dessin (il absorberait un `rotate` CSS posé dessus)
         <span key={i} aria-hidden="true" className={`absolute -translate-x-1/2 -translate-y-1/2 ${c.pos} ${c.turn}`}>

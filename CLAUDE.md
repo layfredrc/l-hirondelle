@@ -26,14 +26,13 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ### Palette (`src/index.css`)
 - `--color-paper` `#FFFFFF` : fond de page, header (toutes les pages) et footer, à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y fond, le texte sur le bleu est en blanc.
-- `--color-cream` `#FFF6E3` : la crème de Fleur, **uniquement** sous la citation épinglée et les photos qui défilent (`App.tsx`).
 - `--color-cobalt` `#2238A8` : le bleu de la devanture. **Aplats bord à bord** (bandeau du hero, « La maison », Carte Secrète), liens et actions sur fond clair, chinois.
-- `--color-mist` `#F8F8F8` : gris neutre de « Ce qu'on sert » et « Ils en parlent », le seul fond sans couleur (comme Fleur).
+- `--color-mist` `#F8F8F8` : gris neutre de la citation épinglée avec les photos qui défilent (`App.tsx`) et de « Ils en parlent ». « Ce qu'on sert », entre les deux, est en `paper` : la section qui recouvre la citation doit se détacher. La crème de Fleur a été retirée (client, 26/12/2026).
 - `--color-ink` / `--color-ink-soft` `#1B1E27` / `#3D4150` : texte, dessins au trait sur fond clair.
 - `--color-vermilion` `#B8352A` : piment, mentions « Exemple » ; **jamais un bouton**.
 
 ### Grammaire
-- Sections en aplats pleins qui se suivent (papier → bleu → crème → gris → papier…), sans cartes, ombres ni coins arrondis.
+- Sections en aplats pleins qui se suivent (papier → bleu → gris → papier → gris…), sans cartes, ombres ni coins arrondis.
 - Titres et libellés en **capitales**, texte court et factuel (ton carte de bistro, pas de récit). Liens d'action en capitales suivis d'une flèche `→`.
 - **Dessins au trait** (`src/components/Doodles.tsx`) : un seul tracé, une seule épaisseur, `currentColor` (blanc sur le bleu, encre sur le papier).
 - **Photos** (`src/components/PhotoFrame.tsx`) : `object-cover`, cadrées serré, en quinconce avec une légende courte. Sans `src`, un emplacement marqué « Photo à venir · sujet » (jamais une photo d'un autre lieu présentée comme la nôtre).
@@ -66,7 +65,7 @@ src/
 │       ├── Act1HeroCanvas.tsx  # Intro auto-play (vol) puis devanture + bandeau bleu (nom, 3 lignes, action, ouvert/fermé)
 │       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait, lien « À propos → » (/a-propos/)
 │       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
-│       ├── Offers.tsx          # « Ce qu'on sert » sur gris : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
+│       ├── Offers.tsx          # « Ce qu'on sert » sur papier : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
 │       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), reels du Guide Ultime, de Chi Fan Paris, de Rototo et d’Alicia Dorey (quatre colonnes, deux par deux sous `xl` ; code d'intégration officiel : blockquote + embed.js), avis Google (emplacements : dev seulement)
 │       ├── Act4SecretMenu.tsx  # Aplat cobalt : titre collé à gauche, noms chinois à droite, « Lire la carte » révèle les noms français
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)

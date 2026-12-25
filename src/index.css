@@ -8,7 +8,6 @@
   /* Papier : blanc, fond de page, header, footer et texte sur le bleu ; le canvas du hero (multiply) s'y fond */
   --color-paper: #ffffff;
   /* Crème de la citation de Fleur : uniquement sous la citation épinglée et les photos qui défilent */
-  --color-cream: #fff6e3;
   /* Gris neutre de « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme #F8F8F8 chez Fleur */
   --color-mist: #f8f8f8;
   /* Bleu de la devanture (mesuré sur la façade) : aplats bord à bord (bandeau du hero, la maison, la Carte Secrète), liens, chinois */

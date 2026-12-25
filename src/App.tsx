@@ -21,8 +21,8 @@ function App() {
       <main>
         <Act1HeroCanvas playIntro={playIntro} />
         <House />
-        {/* E5 (Fleur) : la mention reste épinglée sous tout ce qui suit ; chaque section, positionnée et opaque, la recouvre. Seul fond crème du site */}
-        <div className="bg-cream">
+        {/* E5 (Fleur) : la mention reste épinglée sous tout ce qui suit ; chaque section, positionnée et opaque, la recouvre. Gris dessous, blanc pour « Ce qu’on sert » : la section qui arrive doit se détacher */}
+        <div className="bg-mist">
           <PressQuote />
           <Day />
           {/* un seul fond opaque sous les sections qui recouvrent la citation : aux jointures à demi-pixel, elle ne transparaît plus */}
