@@ -6,7 +6,7 @@ React, shadcn/ui, TanStack Query. Quatre écrans, un cadre commun (`Shell.tsx`) 
 |---|---|
 | Accueil | À accepter, commandes et réservations du jour, prochains retraits et arrivées, chiffres sur 7 jours, 30 jours ou 3 mois |
 | Commandes | Trois colonnes, temps restant avant le retrait |
-| Réservations | La journée, service par service |
+| Réservations | La journée, service par service ; aujourd'hui, le service en cours d'abord |
 | Historique | Commandes ou réservations, 20 par page, recherche (nom, téléphone, n°) et statut |
 
 ## Les chiffres
@@ -14,6 +14,13 @@ React, shadcn/ui, TanStack Query. Quatre écrans, un cadre commun (`Shell.tsx`) 
 - **Réservations et couverts** : attendus ou arrivés ; les tables pas venues et les annulations sont à part.
 - Aujourd'hui compte dans la période ; la comparaison porte sur la période de même durée juste avant.
 - Les essais comptent comme le reste : vider les tables avant l'ouverture.
+
+## Pendant le service (réservations)
+- **Aujourd'hui** : en retard, à venir, puis arrivés et annulées repliés ; un service fini passe en bas, sur une ligne, avec ses tables sans réponse. « Pas venus » apparaît sur la ligne après 15 min de retard.
+- **Toucher une ligne** ouvre la fiche (`ReservationCard.tsx`) : appeler, arrivés, pas venus, modifier, annuler, ou décaler au prochain quart d'heure (aujourd'hui seulement, sans e-mail au client : il vient d'appeler).
+- **Sans réservation** (`WalkIn.tsx`, pendant le service) : le nombre de personnes suffit, le site ne propose plus leurs places. « Défaire » la garde en annulée, la base n'efface rien.
+- **Recherche** (`Upcoming.tsx`) : d'aujourd'hui aux jours suivants ; le passé est dans l'historique.
+- **Nouvelle réservation du site** (`bookingNews.ts`) : message sans son et pastille sur l'onglet, « Voir » ouvre son jour (`#reservations/2026-12-28`).
 
 ## Réactivité
 - Une action s'affiche tout de suite (`src/lib/changes.ts`), puis part au serveur, une à la fois et dans l'ordre. Refusée, elle est retirée de l'écran avec un message.

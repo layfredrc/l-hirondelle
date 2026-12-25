@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, BellRingIcon, CalendarDaysIcon, CircleCheckIcon, EuroIcon, type LucideIcon, ShoppingBagIcon, TrendingDownIcon, TrendingUpIcon, UsersIcon } from 'lucide-react'
-import { staff, staffHome } from '../../src/data/content'
-import { addDays, formatDate, isActive, longDate } from '../../src/lib/booking'
+import { invitation, staff, staffHome } from '../../src/data/content'
+import { addDays, formatDate, isActive, isOver, longDate, serviceOf } from '../../src/lib/booking'
 import { useBooking } from '../../src/lib/bookingStore'
 import { add, buckets, NONE, type Totals } from '../../src/lib/history'
 import { loadDays } from '../../src/lib/historyStore'
@@ -18,9 +18,9 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Segmented } from './ui/segmented'
+import { plural } from './words'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 
 function Panel({ title, href, empty, children }: { title: string; href: string; empty: string | null; children: ReactNode }) {
   return (
@@ -36,7 +36,8 @@ function Panel({ title, href, empty, children }: { title: string; href: string; 
 
 /** Ce qu'il faut savoir maintenant, puis les chiffres. */
 export default function Home() {
-  const { date: today, min } = useNow()
+  const now = useNow()
+  const { date: today, min } = now
   const { orders } = useBoard()
   const { reservations } = useBooking()
 
@@ -44,7 +45,7 @@ export default function Home() {
   const open = orders.filter((o) => o.status !== 'collected' && o.status !== 'cancelled').sort((a, b) => a.date.localeCompare(b.date) || a.time - b.time)
   const sold = orders.filter((o) => o.date === today && o.status !== 'cancelled')
   const tables = reservations.filter((r) => r.date === today && isActive(r))
-  const next = tables.filter((r) => r.status === 'confirmed').sort((a, b) => a.time - b.time)
+  const next = tables.filter((r) => r.status === 'confirmed' && !isOver(invitation.hours, r.date, serviceOf(r.time), now)).sort((a, b) => a.time - b.time)
 
   return (
     <>
