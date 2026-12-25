@@ -259,6 +259,13 @@ export const reviews: ReviewsContent = {
       href: 'https://www.instagram.com/reel/DezegIdA9CU/',
       embed: 'https://www.instagram.com/reel/DezegIdA9CU/embed/',
     },
+    {
+      context: 'sur L’Hirondelle',
+      author: 'Alicia Dorey',
+      source: 'Voir le reel Instagram',
+      href: 'https://www.instagram.com/reel/DaibpKOs84V/',
+      embed: 'https://www.instagram.com/reel/DaibpKOs84V/embed/',
+    },
   ],
   rating: { score: '[4,x]', count: '[N] avis', source: 'Google' },
   reviews: [
