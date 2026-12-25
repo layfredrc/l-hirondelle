@@ -4,25 +4,16 @@ import { about, bookingHref, hero, nav, onlineOrder, orderHref, primaryAction } 
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
-/** Lien du header, comme Fleur : du texte et une flèche, ni cadre ni fond ; au survol, le texte passe en gras (même chasse, rien ne bouge). */
+/** Lien du header : du texte seul, ni cadre ni flèche ; au survol, un soulignement qui se trace. */
 const linkClass =
-  'group inline-flex h-11 items-center gap-1.5 text-sm uppercase whitespace-nowrap hover:font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current min-[1400px]:gap-2 min-[1400px]:text-base min-[1400px]:tracking-[0.08em]'
+  'group relative inline-flex h-11 items-center text-sm uppercase whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:text-base lg:tracking-[0.08em]'
 
-/**
- * Flèche au pinceau, à nous : barbe fine en haut, pleine en bas, et la queue fourchue de l'hirondelle. Une forme pleine, pas un trait :
- * c'est l'écart entre pleins et déliés qui lui donne son caractère. Elle se retourne au survol (Fleur, E12).
- * Sur petite tablette, les trois liens ne lui laissent pas la place.
- */
-function Arrow() {
+function Underline() {
   return (
-    <svg
-      viewBox="0 0 48 34"
-      className={`w-5 shrink-0 transition-transform duration-200 group-hover:rotate-180 motion-reduce:transition-none min-[1400px]:w-[26px] ${onlineOrder ? 'max-[860px]:hidden' : ''}`}
-      fill="currentColor"
+    <span
       aria-hidden="true"
-    >
-      <path d="M26.2 1.6c.9-.9 2.4-.7 3.3.4 3.9 5.3 9.3 9.6 17.3 12.9l.6 3C40.5 20.8 35.2 25.5 31 32.3l-2 .5-5.4-5 .7-2.1c3-3.3 6.4-5.9 10.3-7.9C23.8 16.9 14 17.7 6.4 20.3l-5.6.4 3.3-2.5-1.9-1.9C12.7 13.5 23.7 12.7 34.4 13.3 30.7 10 28 6.6 26 3.2Z" />
-    </svg>
+      className="absolute inset-x-0 bottom-2 h-px origin-right scale-x-0 bg-current transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100"
+    />
   )
 }
 
@@ -49,7 +40,7 @@ function currentSection(): string | null {
 
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
- * à gauche, nom au centre, La carte (page /carte/), Click & Collect (si la commande en ligne existe) et Réserver (tel: ou en ligne) à droite. Mobile : nom à gauche, burger à droite.
+ * et La carte (page /carte/) à gauche, nom au centre, Click & Collect (si la commande en ligne existe) et Réserver (tel: ou en ligne) à droite. Mobile : nom à gauche, burger à droite.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
  * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
  */
@@ -92,13 +83,6 @@ export function Nav({ page }: { page: Page }) {
   // la réservation et la commande portent déjà leur action
   const showBar = page !== 'reservation' && page !== 'commander' && (!onHome || pastHero) && !overFooter
 
-  const menuLink = (className = '') => (
-    <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={`${linkClass} ${className}`}>
-      {nav.menuLabel}
-      <Arrow />
-    </a>
-  )
-
   return (
     <>
       <header
@@ -119,18 +103,19 @@ export function Nav({ page }: { page: Page }) {
               <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
             </svg>
           </button>
-          {/* tablette : trois liens ne tiennent pas à droite du nom, la carte rejoint le burger */}
-          {onlineOrder && <div className="col-start-1 row-start-1 ml-14 justify-self-start max-md:hidden xl:hidden">{menuLink()}</div>}
+          <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={`${linkClass} col-start-1 row-start-1 ml-14 justify-self-start max-md:hidden`}>
+            {nav.menuLabel}
+            <Underline />
+          </a>
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
           <a href={onHome ? '#' : '/'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
-          <div className="col-start-3 row-start-1 flex items-center gap-4 justify-self-end max-md:hidden min-[1400px]:gap-7">
-            {menuLink(onlineOrder ? 'max-xl:hidden' : '')}
+          <div className="col-start-3 row-start-1 flex items-center gap-4 justify-self-end max-md:hidden lg:gap-8">
             {onlineOrder && (
               <a href={orderHref} aria-current={page === 'commander' ? 'page' : undefined} className={linkClass}>
                 {nav.orderLabel}
-                <Arrow />
+                <Underline />
               </a>
             )}
             <a
@@ -141,7 +126,7 @@ export function Nav({ page }: { page: Page }) {
             >
               {primaryAction.external ? 'Venir' : primaryAction.label}
               {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
-              <Arrow />
+              <Underline />
             </a>
           </div>
         </nav>
