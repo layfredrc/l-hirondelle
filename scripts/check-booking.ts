@@ -1,6 +1,6 @@
 // Auto-vérification : node --experimental-strip-types scripts/check-booking.ts
 import assert from 'node:assert/strict'
-import { addMonths, type BookingState, checkOnline, isBookableDay, isPhone, nextFreeDay, parisNow, type Reservation, slotsOn } from '../src/lib/booking.ts'
+import { addMonths, type BookingState, checkOnline, isBookableDay, isOver, isPhone, nextFreeDay, parisNow, type Reservation, slotsOn } from '../src/lib/booking.ts'
 
 const hours = [
   { days: 'Mardi – Dimanche', slots: ['12h00 – 14h30', '19h00 – 22h30'] },
@@ -15,6 +15,9 @@ const free = (s: BookingState, party = 2, date = '2026-12-15', n = now) => slots
 // horaires : 12h00–13h45 et 19h00–21h45 par quarts d'heure, rien le lundi
 assert.deepEqual(free(state()), [...Array.from({ length: 8 }, (_, i) => H(12) + i * 15), ...Array.from({ length: 12 }, (_, i) => H(19) + i * 15)])
 assert.deepEqual(free(state(), 2, '2026-12-21'), [])
+// le midi laisse la place au soir, qui reste en cours jusqu'à minuit
+assert.deepEqual([H(14), H(14, 30), H(23)].map((min) => (['midi', 'soir'] as const).map((s) => isOver(hours, now.date, s, { ...now, min }))), [[false, false], [true, false], [true, false]])
+assert.equal(isOver(hours, '2026-12-16', 'midi', { ...now, min: H(23) }), false)
 // heure passée + délai de 30 min
 assert.equal(free(state(), 2, now.date, { ...now, min: H(12, 1) })[0], H(12, 45))
 assert.equal(isBookableDay(state(), hours, now.date, { ...now, min: H(23) }), false)

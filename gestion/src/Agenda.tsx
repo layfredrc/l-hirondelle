@@ -1,107 +1,78 @@
-import { useEffect, useState } from 'react'
-import { CalendarIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GlobeIcon, MoonIcon, MoreHorizontalIcon, PencilIcon, PhoneIcon, PlusIcon, StickyNoteIcon, SunIcon, UndoIcon, UsersIcon, UserXIcon, XIcon } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MoonIcon, PlusIcon, SunIcon, UsersIcon } from 'lucide-react'
 import { booking, invitation, staff } from '../../src/data/content'
-import { addDays, closureKey, isActive, longDate, parisNow, peak, type Reservation, serviceOf, servicesOn, type Status } from '../../src/lib/booking'
-import { setClosed, setStatus, useBooking } from '../../src/lib/bookingStore'
+import { addDays, closureKey, isActive, isDate, isOver, longDate, peak, type Reservation, type ServiceId, serviceOf, servicesOn } from '../../src/lib/booking'
+import { setClosed, useBooking } from '../../src/lib/bookingStore'
 import { fmt } from '../../src/lib/openStatus'
-import { act, attempt } from './attempt'
+import { attempt } from './attempt'
 import { fromDate, toDate } from './dates'
-import { Phone } from './Phone'
+import { useNow } from './now'
 import { PageHeader } from './PageHeader'
-import { BookingStatus } from './Status'
+import { ReservationCard } from './ReservationCard'
 import { ReservationDialog } from './ReservationDialog'
+import { ServiceList } from './ServiceList'
 import { SettingsDialog } from './SettingsDialog'
 import { Button } from './ui/button'
 import { Calendar } from './ui/calendar'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Label } from './ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Progress } from './ui/progress'
 import { Switch } from './ui/switch'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
+import { SearchField, Upcoming } from './Upcoming'
+import { WalkIn } from './WalkIn'
+import { covers, tables } from './words'
 
 const SERVICE_ICON = { midi: SunIcon, soir: MoonIcon }
-const SOURCE_ICON = { site: GlobeIcon, telephone: PhoneIcon }
-const covers = (list: Reservation[]) => list.reduce((n, r) => n + r.party, 0)
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
+const sum = (list: Reservation[]) => list.reduce((n, r) => n + r.party, 0)
 
-/** Chaque changement se défait depuis le message : on clique vite pendant un service. */
-const changeStatus = (r: Reservation, status: Status) =>
-  void act(() => setStatus(r, status), status === 'confirmed' ? null : `${r.name} : ${staff.status[status].toLowerCase()}`, () => setStatus(r, r.status))
-
-function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
-  const off = isActive(r) ? '' : 'text-muted-foreground line-through'
-  const waiting = r.status === 'confirmed'
-  const Source = SOURCE_ICON[r.source]
+/** Service déjà passé : une ligne, qu'on déplie au besoin. */
+function PastService({ id, title, summary, children }: { id: ServiceId; title: ReactNode; summary: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
   return (
-    <TableRow>
-      <TableCell className={`w-16 text-base font-semibold tabular-nums ${off}`}>{fmt(r.time)}</TableCell>
-      <TableCell className="w-full min-w-0 whitespace-normal">
-        <p className={`text-base font-medium break-words ${off}`}>{r.name}</p>
-        {r.note && <p className="flex items-start gap-1.5 break-words text-muted-foreground"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{r.note}</p>}
-        {r.phone && <Phone phone={r.phone} className="inline-flex min-h-8 items-center text-muted-foreground md:hidden" />}
-        {r.mailFailed && <p className="font-medium text-destructive">{staff.mailFailed}</p>}
-        {!waiting && <BookingStatus status={r.status} className="mt-1 flex sm:hidden" />}
-      </TableCell>
-      <TableCell className={`text-right text-base tabular-nums ${off}`}>{r.party}</TableCell>
-      <TableCell className="pl-6 max-md:hidden">{r.phone && <Phone phone={r.phone} />}</TableCell>
-      <TableCell className="text-muted-foreground max-xl:hidden"><span title={staff.source[r.source]}><Source aria-hidden className="size-4" /><span className="sr-only">{staff.source[r.source]}</span></span></TableCell>
-      <TableCell className="max-sm:hidden"><BookingStatus status={r.status} /></TableCell>
-      <TableCell className="w-px">
-        <div className="flex items-center justify-end gap-1">
-          {waiting && (
-            <Button variant="outline" size="sm" onClick={() => changeStatus(r, 'seated')} aria-label={`${staff.actions.seated} : ${r.name}, ${fmt(r.time)}`}>
-              <CheckIcon />
-              <span className="max-sm:hidden">{staff.actions.seated}</span>
-            </Button>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : ${r.name}, ${fmt(r.time)}`}><MoreHorizontalIcon /></Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onEdit}><PencilIcon />{staff.edit}</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              {waiting ? (
-                <>
-                  <DropdownMenuItem onSelect={() => changeStatus(r, 'noshow')}><UserXIcon />{staff.actions.noshow}</DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onSelect={() => changeStatus(r, 'cancelled')}><XIcon />{staff.actions.cancelled}</DropdownMenuItem>
-                </>
-              ) : (
-                <DropdownMenuItem onSelect={() => changeStatus(r, 'confirmed')}><UndoIcon />{staff.actions.confirmed}</DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </TableCell>
-    </TableRow>
+    <Card aria-labelledby={`service-${id}`} className="gap-2 py-2">
+      <h2 id={`service-${id}`} className="px-4 md:px-6">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-3 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <span className="flex items-center gap-2 text-lg font-semibold">{title}</span>
+          <span className="text-sm text-muted-foreground tabular-nums">{summary}</span>
+          <ChevronDownIcon aria-hidden className={`ml-auto size-4 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </h2>
+      {open && <CardContent className="md:px-4">{children}</CardContent>}
+    </Card>
   )
 }
 
-/** Les réservations, la journée service par service. */
+/** Jour demandé par l'adresse (« #reservations/2026-12-28 »), sinon aujourd'hui. */
+const dayInHash = () => {
+  const day = window.location.hash.split('/')[1] ?? null
+  return isDate(day) ? day : null
+}
+
+/** Les réservations, la journée service par service ; aujourd'hui, le service en cours passe devant. */
 export default function Agenda() {
   const state = useBooking()
-  const [today, setToday] = useState(() => parisNow().date)
-  const [date, setDate] = useState(today)
-  const [month, setMonth] = useState(() => toDate(today))
+  const now = useNow()
+  const { date: today, min } = now
+  const [date, setDate] = useState(() => dayInHash() ?? today)
+  const [month, setMonth] = useState(() => toDate(date))
   const [calendarOpen, setCalendarOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const [opened, setOpened] = useState<string | null>(null)
   const [dialog, setDialog] = useState<{ reservation?: Reservation } | null>(null)
-
-  // l'écran reste allumé derrière le comptoir : « aujourd'hui » change à minuit
-  useEffect(() => {
-    const id = setInterval(() => setToday(parisNow().date), 60_000)
-    return () => clearInterval(id)
-  }, [])
 
   const goTo = (d: string) => {
     setDate(d)
     setMonth(toDate(d))
     setCalendarOpen(false)
+    setQ('')
+    window.history.replaceState(null, '', '#reservations') // le jour affiché n'est plus celui de l'adresse
   }
 
   const dayList = state.reservations.filter((r) => r.date === date).sort((a, b) => a.time - b.time)
-  const services = servicesOn(invitation.hours, date)
+  const all = servicesOn(invitation.hours, date)
+  const services = [false, true].flatMap((over) => all.filter((s) => isOver(invitation.hours, date, s.id, now) === over))
+  const card = state.reservations.find((r) => r.id === opened)
   const calendar = (
     <Calendar
       mode="single"
@@ -111,19 +82,22 @@ export default function Agenda() {
       onSelect={(d: Date) => goTo(fromDate(d))}
       month={month}
       onMonthChange={setMonth}
-      count={(d) => covers(state.reservations.filter((r) => r.date === fromDate(d) && isActive(r)))}
+      count={(d) => sum(state.reservations.filter((r) => r.date === fromDate(d) && isActive(r)))}
     />
   )
 
   return (
     <>
       <PageHeader title={staff.title}>
+        <SearchField value={q} onChange={setQ} className="w-56 max-sm:hidden" />
         <SettingsDialog />
         <Button onClick={() => setDialog({})}><PlusIcon />{staff.add}</Button>
       </PageHeader>
+      <SearchField value={q} onChange={setQ} className="mb-6 sm:hidden" />
 
       <div className="grid items-start gap-6 min-[90rem]:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+          {q.trim() ? <Upcoming q={q} today={today} reservations={state.reservations} onPick={(r) => { goTo(r.date); setOpened(r.id) }} /> : <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="text-2xl font-semibold tracking-tight first-letter:uppercase">{longDate(date)}</p>
             <div className="flex items-center gap-2">
@@ -147,23 +121,35 @@ export default function Agenda() {
             const top = peak(state, date, s.start, s.end)
             const closed = state.closures.includes(closureKey(date, s.id))
             const ServiceIcon = SERVICE_ICON[s.id]
+            const over = isOver(invitation.hours, date, s.id, now)
+            const title = <><ServiceIcon className="size-5 text-muted-foreground" />{booking.services[s.id]}</>
+            const content = list.length === 0
+              ? <p className="px-2 pb-2 text-muted-foreground">{staff.empty}</p>
+              : <ServiceList list={list} now={date === today ? min : null} future={date > today} over={over} onOpen={(r) => setOpened(r.id)} />
+            if (over) {
+              const unanswered = list.filter((r) => r.status === 'confirmed').length
+              const summary = [active.length ? `${covers(sum(active))}, ${tables(active.length)}` : staff.empty, ...(unanswered ? [`${unanswered} ${staff.groups.unanswered.toLowerCase()}`] : [])].join(', ')
+              return <PastService key={s.id} id={s.id} title={title} summary={summary}>{content}</PastService>
+            }
             return (
               <Card key={s.id} aria-labelledby={`service-${s.id}`}>
                 <CardHeader className="grid gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                     <CardTitle id={`service-${s.id}`} className="flex items-center gap-2">
-                      <ServiceIcon className="size-5 text-muted-foreground" />
-                      {booking.services[s.id]} <span className="ml-1 text-sm font-normal text-muted-foreground tabular-nums">{fmt(s.start)} – {fmt(s.end)}</span>
+                      {title} <span className="ml-1 text-sm font-normal text-muted-foreground tabular-nums">{fmt(s.start)} – {fmt(s.end)}</span>
                     </CardTitle>
-                    <div className="flex items-center gap-2">
-                      <Label htmlFor={`open-${s.id}`} className="font-normal">{closed ? staff.closed : staff.open}</Label>
-                      <Switch id={`open-${s.id}`} checked={!closed} onCheckedChange={(open) => attempt(() => setClosed(date, s.id, !open))} />
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {date === today && s.start <= min && min < s.end && <WalkIn date={date} now={min} />}
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor={`open-${s.id}`} className="font-normal">{closed ? staff.closed : staff.open}</Label>
+                        <Switch id={`open-${s.id}`} checked={!closed} onCheckedChange={(open) => attempt(() => setClosed(date, s.id, !open))} />
+                      </div>
                     </div>
                   </div>
                   {active.length > 0 && (
                     <div className="grid gap-2">
                       <div className="flex flex-wrap justify-between gap-x-4 text-sm tabular-nums">
-                        <span className="inline-flex items-center gap-1.5 font-medium"><UsersIcon className="size-4 text-muted-foreground" />{plural(covers(active), 'couvert')}, {plural(active.length, 'table')}</span>
+                        <span className="inline-flex items-center gap-1.5 font-medium"><UsersIcon className="size-4 text-muted-foreground" />{covers(sum(active))}, {tables(active.length)}</span>
                         <span className="text-muted-foreground">{staff.peak(top.covers, state.settings.seats, fmt(top.time))}</span>
                       </div>
                       <Progress aria-label={staff.peak(top.covers, state.settings.seats, fmt(top.time))} value={Math.min(100, (top.covers / state.settings.seats) * 100)} />
@@ -171,30 +157,12 @@ export default function Agenda() {
                   )}
                 </CardHeader>
                 <CardContent className="md:px-4">
-                  {list.length === 0 ? (
-                    <p className="px-2 pb-2 text-muted-foreground">{staff.empty}</p>
-                  ) : (
-                    <Table>
-                      <TableHeader className="max-sm:sr-only">
-                        <TableRow className="hover:bg-transparent">
-                          <TableHead>{booking.time}</TableHead>
-                          <TableHead>{booking.name}</TableHead>
-                          <TableHead className="text-right">{booking.party}</TableHead>
-                          <TableHead className="pl-6 max-md:hidden">{booking.phone}</TableHead>
-                          <TableHead className="max-xl:hidden"><span className="sr-only">{staff.sourceLabel}</span></TableHead>
-                          <TableHead className="max-sm:hidden">{staff.statusLabel}</TableHead>
-                          <TableHead><span className="sr-only">{staff.more}</span></TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {list.map((r) => <Row key={r.id} r={r} onEdit={() => setDialog({ reservation: r })} />)}
-                      </TableBody>
-                    </Table>
-                  )}
+                  {content}
                 </CardContent>
               </Card>
             )
           })}
+          </>}
         </div>
 
         <aside className="max-[90rem]:hidden">
@@ -205,6 +173,7 @@ export default function Agenda() {
         </aside>
       </div>
 
+      {card && <ReservationCard r={card} onClose={() => setOpened(null)} onEdit={() => { setOpened(null); setDialog({ reservation: card }) }} />}
       {dialog && (
         <ReservationDialog
           date={date}

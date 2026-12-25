@@ -34,11 +34,12 @@ async function act(request: Request): Promise<Response> {
     case 'add': {
       const id = uuid(body.id)
       const d = details(body.details)
+      const seated = body.seated === true // client de passage, déjà à table
       return json({
         state: await transaction(async (db) => {
           // le même identifiant renvoyé (réseau coupé, double clic) ne crée pas de doublon
-          const { rowCount } = await db.query(`insert into reservations (id, date, time, party, name, phone, email, note, source) values ($1, $2, $3, $4, $5, $6, $7, $8, 'telephone') on conflict (id) do nothing`, [id, d.date, d.time, d.party, d.name, d.phone, d.email, d.note])
-          if (rowCount && d.email) await notify(db, 'booked', { reservation: id })
+          const { rowCount } = await db.query(`insert into reservations (id, date, time, party, name, phone, email, note, source, status) values ($1, $2, $3, $4, $5, $6, $7, $8, 'telephone', $9) on conflict (id) do nothing`, [id, d.date, d.time, d.party, d.name, d.phone, d.email, d.note, seated ? 'seated' : 'confirmed'])
+          if (rowCount && d.email && !seated) await notify(db, 'booked', { reservation: id })
           return staffState(db, since())
         }, d.date),
       })
@@ -57,6 +58,18 @@ async function act(request: Request): Promise<Response> {
           if (d.email && moved && old.status === 'confirmed') await notify(db, 'changed', { reservation: id })
           return staffState(db, since())
         }, d.date),
+      })
+    }
+    // client qui prévient de son retard : pas d'e-mail, il vient d'appeler
+    case 'move': {
+      const id = uuid(body.id)
+      const time = whole(body.time, 0, 1439)
+      return json({
+        state: await transaction(async (db) => {
+          const { rowCount } = await db.query('update reservations set time = $2 where id = $1', [id, time])
+          if (!rowCount) throw new Refused(404, 'missing')
+          return staffState(db, since())
+        }, day(body.date)),
       })
     }
     case 'status': {

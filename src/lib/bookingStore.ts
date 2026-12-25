@@ -5,4 +5,4 @@ export type LoginResult = 'ok' | 'password' | 'busy' | 'offline'
 /** Données des pages de réservation : serveur de test, ou démo dans le navigateur. Le build n'embarque que l'un des deux. */
 const store = import.meta.env.VITE_BOOKING === 'api' ? await import('./bookingApi') : await import('./bookingDemo')
 
-export const { useBooking, useConnection, connect, refresh, login, logout, book, saveByStaff, setStatus, setClosed, saveSettings, resetDemo } = store
+export const { useBooking, useConnection, connect, refresh, login, logout, book, saveByStaff, setStatus, moveTime, seat, setClosed, saveSettings, resetDemo } = store

@@ -26,12 +26,13 @@ function Alert({ children }: { children: string }) {
 }
 
 /** Cadre commun. Une seule navigation : barre latérale sur ordinateur et tablette, onglets en bas sur téléphone. */
-export function Shell({ current, waiting, children }: { current: ScreenId; waiting: number; children: ReactNode }) {
+export function Shell({ current, waiting, news, children }: { current: ScreenId; /** Commandes à accepter. */ waiting: number; /** Réservations du site pas encore vues. */ news: number; children: ReactNode }) {
   const connection = useConnection()
   const boardConnection = useBoardConnection()
   const { printer } = useBoard()
   const sound = useSound()
   const lost = connection === 'stale' || boardConnection === 'stale' || boardConnection === 'offline'
+  const badges: Partial<Record<ScreenId, { n: number; color: string }>> = { commandes: { n: waiting, color: 'bg-amber-400 text-amber-950' }, reservations: { n: news, color: 'bg-primary text-primary-foreground' } }
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[7rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="z-20 flex items-center gap-2 border-b bg-card px-4 py-2 max-lg:sticky max-lg:top-0 max-lg:justify-between lg:sticky lg:top-0 lg:h-svh lg:flex-col lg:items-stretch lg:gap-6 lg:border-r lg:border-b-0 lg:px-3 lg:py-5">
@@ -45,7 +46,7 @@ export function Shell({ current, waiting, children }: { current: ScreenId; waiti
             <a key={id} href={`#${id}`} aria-current={current === id ? 'page' : undefined} className="relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:text-primary lg:hover:bg-accent lg:aria-[current=page]:bg-primary/10 xl:min-h-10 xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-sm">
               <Icon className="size-5 shrink-0" />
               {label}
-              {id === 'commandes' && waiting > 0 && <span className="absolute top-1 left-1/2 ml-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-amber-950 tabular-nums xl:static xl:ml-auto">{waiting}</span>}
+              {!!badges[id]?.n && <span className={`absolute top-1 left-1/2 ml-1.5 grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold tabular-nums xl:static xl:ml-auto ${badges[id].color}`}>{badges[id].n}</span>}
             </a>
           ))}
         </nav>

@@ -54,6 +54,10 @@ export async function saveByStaff(details: Details, id?: string) {
   if (!id) ids.done()
 }
 export const setStatus = ({ id, date }: Reservation, status: Status) => act({ action: 'status', id, date, status }, bookingChange.status(id, status))
+/** Client qui prévient de son retard : l'heure change, sans e-mail (il vient d'appeler). */
+export const moveTime = ({ id, date }: Reservation, time: number) => act({ action: 'move', id, date, time }, bookingChange.moved(id, time))
+/** Client de passage, déjà assis. */
+export const seat = (r: Reservation) => act({ action: 'add', id: r.id, details: r, seated: true }, bookingChange.added(r))
 export const setClosed = (date: string, service: ServiceId, closed: boolean) => act({ action: 'closed', date, service, closed }, bookingChange.closed(date, service, closed))
 export const saveSettings = (settings: Settings) => act({ action: 'settings', settings }, bookingChange.settings(settings))
 

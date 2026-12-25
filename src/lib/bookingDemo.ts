@@ -89,6 +89,12 @@ export async function saveByStaff(details: Details, id?: string) {
 export async function setStatus({ id }: Reservation, status: Status) {
   commit(bookingChange.status(id, status)(latest()))
 }
+export async function moveTime({ id }: Reservation, time: number) {
+  commit(bookingChange.moved(id, time)(latest()))
+}
+export async function seat(r: Reservation) {
+  commit(bookingChange.added(r)(latest()))
+}
 export async function setClosed(date: string, service: ServiceId, closed: boolean) {
   commit(bookingChange.closed(date, service, closed)(latest()))
 }
