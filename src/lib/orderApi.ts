@@ -64,13 +64,18 @@ export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   }
 }
 
-// onglet caché : on ne relit que pendant les services, pour laisser la base s'endormir le reste du temps
+let waiting = false
+// onglet caché : on ne relit que pendant les services, ou tant qu'une commande sonne (acceptée ailleurs, elle doit se taire ici), pour laisser la base s'endormir le reste du temps
 const board = remoteStore<OrderState>({
   initial: empty,
-  load: async () => (await call<{ state: OrderState }>('orders')).state,
+  load: async () => {
+    const { state } = await call<{ state: OrderState }>('orders')
+    waiting = state.orders.some((o) => o.status === 'new')
+    return state
+  },
   every: () => 20_000,
   cleared: (s) => ({ ...s, orders: [] }),
-  whenHidden: () => inService(hours),
+  whenHidden: () => waiting || inService(hours),
 })
 export const { use: useBoard, useConnection: useBoardConnection, connect: connectBoard } = board
 
