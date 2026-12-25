@@ -28,6 +28,9 @@ export async function wasSent(db: PoolClient, kind: Kind, ref: Ref) {
   return !!(await db.query(`select 1 from emails where ${column} = $1 and kind = $2 and (status in ('sent', 'sending') or (status = 'pending' and attempts > 0)) limit 1`, [id, kind])).rowCount
 }
 
+/** Le client croit sa commande prête : à savoir si la maison revient en arrière. */
+export const readySent = `exists (select from emails m where m.order_id = orders.id and m.kind = 'ready' and m.status in ('sent', 'sending')) as "readySent"`
+
 /** À l'instant de l'envoi, dit-il encore vrai ? Annulation défaite, table déjà passée : on n'écrit pas. */
 function stillTrue(kind: Kind, s: Reservation | Order) {
   const now = parisNow()

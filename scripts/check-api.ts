@@ -356,6 +356,20 @@ for (const status of ['ready', 'preparing', 'ready']) {
   await settled()
 }
 assert.deepEqual(sent.map((m) => m.subject.includes('est prête')), [true])
+const readySent = async () => (await manage({ action: 'status', id: mailOrder, status: 'preparing' })).body.state.orders.find((o) => o.id === mailOrder)?.readySent
+assert.equal(await readySent(), true) // revenue en arrière après l'e-mail : l'écran dit de prévenir le client
+await db.query(`delete from emails where kind = 'ready'`)
+sent = []
+await manage({ action: 'status', id: mailOrder, status: 'ready' })
+assert.equal(await readySent(), false) // dans les 20 s : rien ne part
+await due()
+await settled()
+assert.deepEqual(sent.map((m) => m.subject), [])
+await manage({ action: 'status', id: mailOrder, status: 'collected' })
+await manage({ action: 'status', id: mailOrder, status: 'ready' }) // remise par erreur : elle est bien prête
+await due()
+await settled()
+assert.deepEqual(sent.map((m) => m.subject.includes('est prête')), [true])
 await manage({ action: 'status', id: mailOrder, status: 'cancelled' })
 await due()
 await settled()
