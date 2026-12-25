@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite'
 
-/** En local (`npm run dev:api`, `npm run dev:gestion`) : sert api/*.ts comme le fait Vercel, avec les variables du .env.local voisin (jamais commité). */
+/** En local (`npm run dev`, `npm run dev:gestion`) : sert api/*.ts comme le fait Vercel, avec les variables du .env.local voisin (jamais commité). */
 export function localApi(env: Record<string, string>): Plugin {
   return {
     name: 'local-api',
