@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, bookingHref, hero, nav, orderHref, primaryAction } from '../data/content'
+import { about, bookingHref, hero, nav, onlineOrder, orderHref, primaryAction } from '../data/content'
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
+/** Lien du header : du texte seul, ni cadre ni flèche ; au survol, un soulignement qui se trace. */
 const linkClass =
-  'group relative inline-flex h-11 items-center px-2 text-sm uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current md:px-3 md:text-base'
+  'group relative inline-flex h-11 items-center text-sm uppercase whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:text-base lg:tracking-[0.08em]'
 
 function Underline() {
   return (
     <span
       aria-hidden="true"
-      className="absolute inset-x-2 bottom-2 h-px origin-right scale-x-0 bg-current transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100 md:inset-x-3"
+      className="absolute inset-x-0 bottom-2 h-px origin-right scale-x-0 bg-current transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100"
     />
   )
 }
@@ -39,7 +40,7 @@ function currentSection(): string | null {
 
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
- * à gauche, nom au centre, La carte (page /carte/) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
+ * et La carte (page /carte/) à gauche, nom au centre, Click & Collect (si la commande en ligne existe) et Réserver (tel: ou en ligne) à droite. Mobile : nom à gauche, burger à droite.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
  * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
  */
@@ -102,16 +103,21 @@ export function Nav({ page }: { page: Page }) {
               <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
             </svg>
           </button>
+          <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={`${linkClass} col-start-1 row-start-1 ml-14 justify-self-start max-md:hidden`}>
+            {nav.menuLabel}
+            <Underline />
+          </a>
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
           <a href={onHome ? '#' : '/'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
-          <div className="col-start-3 row-start-1 flex items-center justify-self-end max-md:hidden">
-            <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={linkClass}>
-              {nav.menuLabel}
-              <span aria-hidden="true" className="ml-2">→</span>
-              <Underline />
-            </a>
+          <div className="col-start-3 row-start-1 flex items-center gap-4 justify-self-end max-md:hidden lg:gap-8">
+            {onlineOrder && (
+              <a href={orderHref} aria-current={page === 'commander' ? 'page' : undefined} className={linkClass}>
+                {nav.orderLabel}
+                <Underline />
+              </a>
+            )}
             <a
               href={primaryAction.href}
               {...(primaryAction.external ? externalProps : {})}
@@ -119,7 +125,6 @@ export function Nav({ page }: { page: Page }) {
               className={linkClass}
             >
               {primaryAction.external ? 'Venir' : primaryAction.label}
-              <span aria-hidden="true" className="ml-2">→</span>
               {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
               <Underline />
             </a>

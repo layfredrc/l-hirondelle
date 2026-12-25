@@ -115,6 +115,8 @@ export type NavContent = {
   accessLabel: string
   accessHref: string
   reserveLabel: string
+  /** Lien vers la commande en ligne (header, menu burger, footer) : libellé choisi par le client, 25/12/2026. */
+  orderLabel: string
   /** Action principale sans numéro : venir (itinéraire), jamais un bouton mort. */
   visitLabel: string
   visitHref: string
@@ -133,6 +135,7 @@ export const nav: NavContent = {
   accessLabel: 'Horaires & Accès',
   accessHref: '#acces',
   reserveLabel: 'Réserver',
+  orderLabel: 'Click & Collect',
   visitLabel: 'Venir ce soir',
   visitHref: DIRECTIONS_HREF,
   navigationLabel: 'Navigation principale',
@@ -159,7 +162,7 @@ export const bookingHref = '/reservation/'
 export const onlineOrder = onlineBooking
 export const orderHref = '/commander/'
 if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
-if (onlineOrder) nav.overlayLinks.splice(-1, 0, { label: 'À emporter', href: orderHref })
+if (onlineOrder) nav.overlayLinks.splice(-1, 0, { label: nav.orderLabel, href: orderHref })
 
 /** Action principale partout (hero, barre mobile, footer) : réserver en ligne (démo), sinon appeler dès qu'un numéro existe, sinon l'itinéraire. */
 export const primaryAction = onlineBooking
