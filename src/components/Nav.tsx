@@ -1,22 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, bookingHref, hero, nav, onlineOrder, order, orderHref, primaryAction } from '../data/content'
+import { about, bookingHref, hero, nav, onlineOrder, orderHref, primaryAction } from '../data/content'
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
+/** Lien du header, comme Fleur : du texte et une flèche, ni cadre ni fond ; au survol, le texte passe en gras (même chasse, rien ne bouge). */
 const linkClass =
-  'group relative inline-flex h-11 items-center px-2 text-sm uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current md:px-3 md:text-base'
+  'group inline-flex h-11 items-center gap-1.5 text-sm uppercase whitespace-nowrap hover:font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current min-[1400px]:gap-2 min-[1400px]:text-base min-[1400px]:tracking-[0.08em]'
 
-/** Les deux actions du header desktop, même gabarit : « Réserver » en aplat cobalt, « À emporter » au trait. Au survol, chacune s'inverse. */
-const actionClass =
-  'inline-flex h-11 items-center gap-2 border border-cobalt px-2.5 text-sm uppercase tracking-[0.06em] whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt motion-reduce:transition-none lg:px-5 lg:text-base'
-
-function Underline() {
+/** Flèche tracée à la main, du même trait que le burger ; elle se retourne au survol (Fleur, E12). Sur petite tablette, les trois liens ne laissent pas sa place. */
+function Arrow() {
   return (
-    <span
+    <svg
+      viewBox="0 0 32 18"
+      className={`w-[18px] shrink-0 transition-transform duration-200 group-hover:rotate-180 motion-reduce:transition-none min-[1400px]:w-6 ${onlineOrder ? 'max-[860px]:hidden' : ''}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className="absolute inset-x-2 bottom-2 h-px origin-right scale-x-0 bg-current transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100 md:inset-x-3"
-    />
+    >
+      <path d="M2 9.6c8-1.3 17 .5 27.4-.7M20.6 2.2c2.3 2.7 5.2 5 8.8 6.7-3.5 1.5-6.3 3.9-8.3 7" />
+    </svg>
   )
 }
 
@@ -43,7 +49,7 @@ function currentSection(): string | null {
 
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
- * et La carte (page /carte/) à gauche, nom au centre ; à droite, les actions en boutons : À emporter (si la commande en ligne existe) et Réserver (tel: ou en ligne). Mobile : nom à gauche, burger à droite.
+ * à gauche, nom au centre, La carte (page /carte/), Click & Collect (si la commande en ligne existe) et Réserver (tel: ou en ligne) à droite. Mobile : nom à gauche, burger à droite.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
  * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
  */
@@ -86,6 +92,13 @@ export function Nav({ page }: { page: Page }) {
   // la réservation et la commande portent déjà leur action
   const showBar = page !== 'reservation' && page !== 'commander' && (!onHome || pastHero) && !overFooter
 
+  const menuLink = (className = '') => (
+    <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={`${linkClass} ${className}`}>
+      {nav.menuLabel}
+      <Arrow />
+    </a>
+  )
+
   return (
     <>
       <header
@@ -93,50 +106,42 @@ export function Nav({ page }: { page: Page }) {
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,color] duration-700 motion-reduce:transition-none ${tone}`}
       >
         <nav aria-label={nav.navigationLabel} className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:h-16 md:px-10">
-          {/* desktop : burger et carte à gauche, le côté droit reste aux deux actions */}
-          <div className="col-start-3 row-start-1 flex items-center justify-self-end md:col-start-1 md:gap-1 md:justify-self-start lg:gap-3">
-            <button
-              type="button"
-              onClick={openNav}
-              aria-label={nav.openLabel}
-              aria-haspopup="dialog"
-              aria-expanded={navOpen}
-              className="-mr-0.5 grid size-11 cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-current md:mr-0 md:-ml-1.5 duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors"
-            >
-              {/* trois traits à la main, comme les dessins du site */}
-              <svg viewBox="0 0 32 32" className="size-6 md:size-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-                <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
-              </svg>
-            </button>
-            <a href={nav.menuHref} aria-current={onMenuPage ? 'page' : undefined} className={`${linkClass} max-md:hidden`}>
-              {nav.menuLabel}
-              <span aria-hidden="true" className="ml-2">→</span>
-              <Underline />
-            </a>
-          </div>
+          <button
+            type="button"
+            onClick={openNav}
+            aria-label={nav.openLabel}
+            aria-haspopup="dialog"
+            aria-expanded={navOpen}
+            className="col-start-3 row-start-1 -mr-0.5 grid size-11 cursor-pointer place-items-center justify-self-end focus-visible:outline-2 focus-visible:outline-current md:col-start-1 md:mr-0 md:-ml-1.5 md:justify-self-start duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors"
+          >
+            {/* trois traits à la main, comme les dessins du site */}
+            <svg viewBox="0 0 32 32" className="size-6 md:size-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+              <path d="M1 4.6c8-1 19 .6 30-.6M1 16c11 .9 20-.8 30 .2M1 27.2c9 .8 21-.7 30 .6" />
+            </svg>
+          </button>
+          {/* tablette : trois liens ne tiennent pas à droite du nom, la carte rejoint le burger */}
+          {onlineOrder && <div className="col-start-1 row-start-1 ml-14 justify-self-start max-md:hidden xl:hidden">{menuLink()}</div>}
           {/* le nom au centre, souligné d'un trait comme une signature de carte */}
           <a href={onHome ? '#' : '/'} className="col-start-1 row-start-1 justify-self-start border-b-2 border-current pb-0.5 font-display text-lg font-light tracking-[0.32em] whitespace-nowrap uppercase md:col-start-2 md:justify-self-center md:text-xl">
             {hero.title}
           </a>
-          <div className="col-start-3 row-start-1 flex items-center gap-2 justify-self-end max-md:hidden lg:gap-3">
+          <div className="col-start-3 row-start-1 flex items-center gap-4 justify-self-end max-md:hidden min-[1400px]:gap-7">
+            {menuLink(onlineOrder ? 'max-xl:hidden' : '')}
             {onlineOrder && (
-              <a
-                href={orderHref}
-                aria-current={page === 'commander' ? 'page' : undefined}
-                className={`${actionClass} text-cobalt hover:bg-cobalt hover:text-paper`}
-              >
-                {order.title}
+              <a href={orderHref} aria-current={page === 'commander' ? 'page' : undefined} className={linkClass}>
+                {nav.orderLabel}
+                <Arrow />
               </a>
             )}
             <a
               href={primaryAction.href}
               {...(primaryAction.external ? externalProps : {})}
               aria-current={page === 'reservation' ? 'page' : undefined}
-              className={`${actionClass} bg-cobalt text-paper hover:bg-paper hover:text-cobalt`}
+              className={linkClass}
             >
               {primaryAction.external ? 'Venir' : primaryAction.label}
-              <span aria-hidden="true" className="max-lg:hidden">→</span>
               {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+              <Arrow />
             </a>
           </div>
         </nav>

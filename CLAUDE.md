@@ -56,7 +56,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 src/
 ├── components/
 │   ├── SmoothScroll.tsx        # Instance globale unique Lenis <-> GSAP
-│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger, La carte → (/carte/) | L'HIRONDELLE (centré, souligné) | boutons cobalt : À emporter au trait (si `onlineOrder`), Réserver → plein (tel: ou en ligne, sinon Venir → itinéraire) ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : ancres vers /#section, barre d'action réduite à Réserver
+│   ├── Nav.tsx                 # Header (transparent sur la devanture, papier ensuite) : burger | L'HIRONDELLE (centré, souligné) | La carte → (/carte/), Click & Collect → (si `onlineOrder`), Réserver → (tel: ou en ligne, sinon Venir → itinéraire) : liens texte + flèche à la main comme Fleur, jamais des boutons ; mobile : nom à gauche, burger à droite, barre d'action en bas. `page="carte"` : ancres vers /#section, barre d'action réduite à Réserver
 │   ├── NavOverlay.tsx          # Menu burger plein écran (Fleur) : <dialog> sur gris, liens géants centrés (nav.overlayLinks), section courante en cobalt, croix qui pivote au survol
 │   ├── Doodles.tsx             # Dessins au trait : Chili, RiceBowl, Wok, Swallow
 │   ├── PhotoFrame.tsx          # Photo du shooting, photo d'illustration marquée (`stock`, `credit`) ou emplacement « Photo à venir »
