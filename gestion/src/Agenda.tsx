@@ -37,7 +37,7 @@ function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
   return (
     <TableRow>
       <TableCell className={`w-16 text-base font-semibold tabular-nums ${off}`}>{fmt(r.time)}</TableCell>
-      <TableCell className="min-w-0 whitespace-normal">
+      <TableCell className="w-full min-w-0 whitespace-normal">
         <p className={`text-base font-medium break-words ${off}`}>{r.name}</p>
         {r.note && <p className="flex items-start gap-1.5 break-words text-muted-foreground"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{r.note}</p>}
         {r.phone && <Phone phone={r.phone} className="inline-flex min-h-8 items-center text-muted-foreground md:hidden" />}
@@ -46,7 +46,7 @@ function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
       </TableCell>
       <TableCell className={`text-right text-base tabular-nums ${off}`}>{r.party}</TableCell>
       <TableCell className="pl-6 max-md:hidden">{r.phone && <Phone phone={r.phone} />}</TableCell>
-      <TableCell className="text-muted-foreground max-xl:hidden"><span className="inline-flex items-center gap-1.5"><Source className="size-4" />{staff.source[r.source]}</span></TableCell>
+      <TableCell className="text-muted-foreground max-xl:hidden"><span title={staff.source[r.source]}><Source aria-hidden className="size-4" /><span className="sr-only">{staff.source[r.source]}</span></span></TableCell>
       <TableCell className="max-sm:hidden"><BookingStatus status={r.status} /></TableCell>
       <TableCell className="w-px">
         <div className="flex items-center justify-end gap-1">
@@ -181,7 +181,7 @@ export default function Agenda() {
                           <TableHead>{booking.name}</TableHead>
                           <TableHead className="text-right">{booking.party}</TableHead>
                           <TableHead className="pl-6 max-md:hidden">{booking.phone}</TableHead>
-                          <TableHead className="max-xl:hidden">{staff.sourceLabel}</TableHead>
+                          <TableHead className="max-xl:hidden"><span className="sr-only">{staff.sourceLabel}</span></TableHead>
                           <TableHead className="max-sm:hidden">{staff.statusLabel}</TableHead>
                           <TableHead><span className="sr-only">{staff.more}</span></TableHead>
                         </TableRow>
