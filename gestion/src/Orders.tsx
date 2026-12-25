@@ -1,21 +1,22 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRightIcon, CheckIcon, HandCoinsIcon, MoreHorizontalIcon, PrinterIcon, SettingsIcon, StickyNoteIcon, UtensilsIcon, XIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, HandCoinsIcon, MoreHorizontalIcon, PrinterIcon, SettingsIcon, StickyNoteIcon, Undo2Icon, UtensilsIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { staff, staffOrders } from '../../src/data/content'
 import { takeaway } from '../../src/data/takeaway'
 import { longDate } from '../../src/lib/booking'
 import { fmt } from '../../src/lib/openStatus'
-import { euros, type Order, type OrderSettings, type OrderStatus } from '../../src/lib/order'
+import { euros, previousStatus, type Order, type OrderSettings, type OrderStatus } from '../../src/lib/order'
 import { reprintTicket, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useBoard } from '../../src/lib/orderStore'
 import { act, attempt } from './attempt'
 import { Due } from './Due'
 import { useNow } from './now'
+import { DragCard, DropColumn, OrderDrag } from './OrderDrag'
 import { PageHeader } from './PageHeader'
 import { Phone } from './Phone'
 import { ORDER_ICON, OrderStatusBadge } from './Status'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { CardContent, CardHeader, CardTitle } from './ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from './ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Input, Label } from './ui/input'
@@ -31,6 +32,14 @@ const KEYS = Object.keys(LIMITS) as (keyof OrderSettings)[]
 const move = (o: Order, status: OrderStatus) =>
   void act(() => setOrderStatus(o.id, status), `N° ${o.number}, ${o.name} : ${staffOrders.status[status].toLowerCase()}`, () => setOrderStatus(o.id, o.status))
 
+/** L'étape d'avant, à tout moment. `text` : le bouton écrit en toutes lettres (liste des terminées) ; sur un ticket, la flèche seule. */
+function Back({ o, text = false }: { o: Order; text?: boolean }) {
+  const to = previousStatus(o.status)
+  if (!to) return null
+  const label = o.status === 'cancelled' ? staffOrders.restore : staffOrders.back(staffOrders.status[to])
+  return <Button variant={text ? 'ghost' : 'outline'} size={text ? 'sm' : 'icon'} title={text ? undefined : label} aria-label={`${label} : n° ${o.number}`} onClick={() => move(o, to)}><Undo2Icon />{text && label}</Button>
+}
+
 async function reprint(o: Order) {
   if (await attempt(() => reprintTicket(o.id))) toast(staffOrders.reprinting(o.number))
 }
@@ -40,7 +49,7 @@ function Ticket({ o, today, min, printer }: { o: Order; today: string; min: numb
   const status = o.status as keyof typeof NEXT
   const NextIcon = NEXT_ICON[status]
   return (
-    <Card className={`gap-3 py-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${status === 'new' ? 'border-amber-400 ring-2 ring-amber-200' : ''}`}>
+    <DragCard order={o} className={`gap-3 py-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${status === 'new' ? 'border-amber-400 ring-2 ring-amber-200' : ''}`}>
       <CardHeader className="flex items-start justify-between gap-2 md:px-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -54,6 +63,7 @@ function Ticket({ o, today, min, printer }: { o: Order; today: string; min: numb
           <Phone phone={o.phone} className="inline-flex min-h-8 items-center text-sm text-muted-foreground" />
           {o.ticketLate && <p className="text-sm font-medium text-destructive">{staffOrders.ticketLate}</p>}
           {o.mailFailed && <p className="text-sm font-medium text-destructive">{staff.mailFailed}</p>}
+          {o.readySent && status !== 'ready' && <p className="text-sm font-medium text-destructive">{staffOrders.readySent}</p>}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : n° ${o.number}`}><MoreHorizontalIcon /></Button></DropdownMenuTrigger>
@@ -79,10 +89,13 @@ function Ticket({ o, today, min, printer }: { o: Order; today: string; min: numb
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-semibold tabular-nums">{euros(o.total)}</span>
-          <Button onClick={() => move(o, NEXT[status])} aria-label={`${staffOrders.next[status]} : n° ${o.number}`}><NextIcon />{staffOrders.next[status]}</Button>
+          <div className="flex gap-2">
+            <Back o={o} />
+            <Button onClick={() => move(o, NEXT[status])} aria-label={`${staffOrders.next[status]} : n° ${o.number}`}><NextIcon className="md:max-lg:hidden" />{staffOrders.next[status]}</Button>
+          </div>
         </div>
       </CardContent>
-    </Card>
+    </DragCard>
   )
 }
 
@@ -162,18 +175,20 @@ export default function Orders() {
         <OrderSettingsDialog settings={state.settings} />
       </PageHeader>
       <div className="grid gap-8">
-        <div className="grid items-start gap-6 md:grid-cols-3">
-          {COLUMNS.map((c) => {
-            const list = sorted.filter((o) => o.status === c)
-            const Icon = ORDER_ICON[c]
-            return (
-              <section key={c} aria-labelledby={`col-${c}`} className="grid gap-3">
-                <h2 id={`col-${c}`} aria-live={c === 'new' ? 'polite' : undefined} className="flex items-center gap-2 text-lg font-semibold"><Icon className="size-5 text-muted-foreground" />{staffOrders.columns[c]} <Badge variant={c === 'new' && list.length > 0 ? 'warning' : 'secondary'}>{list.length}</Badge></h2>
-                {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} min={min} printer={state.printer !== undefined} />)}
-              </section>
-            )
-          })}
-        </div>
+        <OrderDrag orders={state.orders} onMove={move}>
+          <div className="grid gap-6 md:grid-cols-3">
+            {COLUMNS.map((c) => {
+              const list = sorted.filter((o) => o.status === c)
+              const Icon = ORDER_ICON[c]
+              return (
+                <DropColumn key={c} step={c} aria-labelledby={`col-${c}`} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
+                  <h2 id={`col-${c}`} aria-live={c === 'new' ? 'polite' : undefined} className="flex items-center gap-2 text-lg font-semibold"><Icon className="size-5 text-muted-foreground" />{staffOrders.columns[c]} <Badge variant={c === 'new' && list.length > 0 ? 'warning' : 'secondary'}>{list.length}</Badge></h2>
+                  {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} min={min} printer={state.printer !== undefined} />)}
+                </DropColumn>
+              )
+            })}
+          </div>
+        </OrderDrag>
         {done.length > 0 && (
           <section aria-labelledby="col-done" className="grid gap-2">
             <h2 id="col-done" className="text-lg font-semibold">{staffOrders.done}</h2>
@@ -184,6 +199,7 @@ export default function Orders() {
                   <span className="grow">N° {o.number}, {o.name}{o.date !== today && ` (${longDate(o.date)})`}{o.mailFailed && <span className="block text-sm font-medium text-destructive">{staff.mailFailed}, <Phone phone={o.phone} /></span>}</span>
                   <span className="tabular-nums">{euros(o.total)}</span>
                   <OrderStatusBadge status={o.status} />
+                  <Back o={o} text />
                 </li>
               ))}
             </ul>

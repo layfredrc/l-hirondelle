@@ -16,7 +16,7 @@ export type OrderStatus = 'new' | 'preparing' | 'ready' | 'collected' | 'cancell
 export type OrderDetails = { date: string; time: number; name: string; phone: string; email: string; lines: Line[] }
 /** Noms et prix figés à la commande : changer la carte ensuite ne change pas ce que le client doit. */
 export type PlacedLine = { name: string; cn?: string; choices: string[]; note: string; qty: number; unit: number }
-export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean; /** Le ticket de cuisine aurait déjà dû sortir. */ ticketLate?: boolean }
+export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean; /** Le ticket de cuisine aurait déjà dû sortir. */ ticketLate?: boolean; /** Le client a reçu l'e-mail « prête » (ou il est en route). */ readySent?: boolean }
 export type OrderSettings = {
   /** Temps de préparation annoncé (minutes). */
   prep: number
@@ -33,6 +33,10 @@ export type ShopState = Omit<OrderState, 'orders' | 'printer'> & { orders: Pick<
 /** `changed` : la carte ou un prix a changé depuis l'ouverture de la page. */
 export type OrderRefusal = 'invalid' | 'unavailable' | 'soldout' | 'paused' | 'minimum' | 'changed'
 export type OrderResult = { ok: true; order: Order } | { ok: false; reason: OrderRefusal | 'network' }
+
+/** L'étape d'avant, pour revenir en arrière. Une commande rétablie est acceptée d'office : la maison vient de s'en occuper, inutile de sonner. */
+const PREVIOUS: Record<OrderStatus, OrderStatus | null> = { new: null, preparing: 'new', ready: 'preparing', collected: 'ready', cancelled: 'preparing' }
+export const previousStatus = (status: OrderStatus) => PREVIOUS[status]
 
 export const MAX_QTY = 20
 export const NOTE_MAX = 200
