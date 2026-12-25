@@ -12,14 +12,12 @@ import { Reserve } from './components/acts/Reserve'
 import { shouldPlayIntro } from './lib/intro'
 
 function App() {
-  // ouverture de la Carte Secrète : partagée entre l'Acte 4 et le header, qui en adopte le bleu nuit
-  const [secretOpen, setSecretOpen] = useState(false)
   // intro auto-play : décidée une fois au montage (mouvement réduit, lien profond, déjà vue dans la session)
   const [playIntro] = useState(shouldPlayIntro)
 
   return (
     <SmoothScroll>
-      <Nav page="home" secretOpen={secretOpen} />
+      <Nav page="home" />
       <main>
         <Act1HeroCanvas playIntro={playIntro} />
         <House />
@@ -31,7 +29,7 @@ function App() {
           <div className="relative bg-paper">
             <Offers />
             <Reviews />
-            <Act4SecretMenu onUnlock={() => setSecretOpen(true)} />
+            <Act4SecretMenu />
             <Reserve />
           </div>
         </div>

@@ -27,11 +27,10 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 ### Palette (`src/index.css`)
 - `--color-paper` `#FFFFFF` : fond de page, header (toutes les pages) et footer, à plat (pas de texture, pas de dégradé). Le hero (multiply) s'y fond, le texte sur le bleu est en blanc.
 - `--color-cream` `#FFF6E3` : la crème de Fleur, **uniquement** sous la citation épinglée et les photos qui défilent (`App.tsx`).
-- `--color-cobalt` `#2238A8` : le bleu de la devanture. **Aplats bord à bord** (bandeau du hero, section « La maison »), liens et actions sur fond clair, chinois.
+- `--color-cobalt` `#2238A8` : le bleu de la devanture. **Aplats bord à bord** (bandeau du hero, « La maison », Carte Secrète), liens et actions sur fond clair, chinois.
 - `--color-mist` `#F8F8F8` : gris neutre de « Ce qu'on sert » et « Ils en parlent », le seul fond sans couleur (comme Fleur).
 - `--color-ink` / `--color-ink-soft` `#1B1E27` / `#3D4150` : texte, dessins au trait sur fond clair.
-- `--color-night` `#111C5C` : Carte Secrète ouverte (et le header sur cette section).
-- `--color-vermilion` `#B8352A` : piment, sceau 秘, mentions « Exemple » ; **jamais un bouton**.
+- `--color-vermilion` `#B8352A` : piment, mentions « Exemple » ; **jamais un bouton**.
 
 ### Grammaire
 - Sections en aplats pleins qui se suivent (papier → bleu → crème → gris → papier…), sans cartes, ombres ni coins arrondis.
@@ -47,7 +46,7 @@ Ce fichier définit les règles strictes de **Direction Artistique (DA)** et d'*
 
 ### Assets
 - Hero : le canvas dessine la vidéo du vol (aquarelle) en `mix-blend-multiply` ; blanc rendu transparent image par image (iOS). Garder ce traitement tant que l'intro reste.
-- `sceau-secret.png`, `piment-icone.png` : détourés, **pas** de multiply. `ink-blot.png` : masque de l'encre de la Carte Secrète.
+- `piment-icone.png` : détouré, **pas** de multiply. `sceau-secret.png` : masque du sceau de la Carte Secrète, toujours en papier sur le bleu (jamais rouge sur bleu). `ink-blot.png` ne sert plus.
 
 ---
 
@@ -69,7 +68,7 @@ src/
 │       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
 │       ├── Offers.tsx          # « Ce qu'on sert » sur gris : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
 │       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), reels du Guide Ultime et de Chi Fan Paris (code d'intégration officiel : blockquote + embed.js), avis Google (emplacements : dev seulement)
-│       ├── Act4SecretMenu.tsx  # Sceau + titre + bouton, l'encre nuit monte, carte des initiés
+│       ├── Act4SecretMenu.tsx  # Aplat cobalt : titre collé à gauche, noms chinois à droite, « Lire la carte » révèle les noms français
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
 ├── lib/scribble.ts             # Transition entre les pages (« Blue scribble ») : trait cobalt DrawSVG qui couvre puis s'efface (tracé `WIDE` en paysage, `TALL` en portrait, jamais étiré) ; clé sessionStorage lue aussi en tête des trois index.html ; rien sous mouvement réduit
@@ -115,12 +114,10 @@ src/
 - Dessins : attribut `data-loop` (`breathe-x`, `breathe-y`, `swing`, `wiggle`), en pause hors écran ; `data-loop-range` règle l'amplitude de `breathe` (10 px par défaut, 25 sur « À propos »). La carte : volet sur le titre, offres en cascade ; piments n° 1 et 3 qui tournent de 36° (cover 0–35 % et 15–50 %), les autres en fondu (cover 22–32 %), mesurés sur leur conteneur (un `<svg>` n'a pas d'`offsetHeight`) ; la rotation de base est sur le conteneur (GSAP absorbe un `rotate` CSS posé sur l'élément animé). Avis : montée lente commune. Journée : chaque photo remonte de 400 px entre cover 65 % et 80 % (desktop et mobile) ; citation : apparition 1 s à l'entrée, mobile seulement. La citation est `sticky` dans un conteneur (`App.tsx`) qui va de la journée à Réserver : chaque section suivante est `relative` et opaque pour la recouvrir.
 
 ### D. Acte 4 — La Carte Secrète (`Act4SecretMenu.tsx`)
-- **État verrouillé (par défaut) :** sur le papier, centré : petit sceau `sceau-secret.png`, titre en capitales, une phrase, bouton bordé « Ouvrir la carte → ».
-- **Interaction :** Au clic sur « Ouvrir la carte », le sceau fait tampon (léger `scale`), puis l'encre bleu nuit `#111C5C` monte depuis le point d'appui et la carte des initiés s'affiche (texte papier).
-- **Pas d'image qui suit le curseur** sur le fond bleu nuit : mise en page purement typographique.
-- **« Montrer en salle » :** chaque plat est cliquable et ouvre `ShowDishModal`. Encart « Le réflexe du Hunan » avant la liste.
-- **Contenu déverrouillé :** guide à montrer en salle (« Demandez la carte chinoise… »), plats d'initiés uniquement, avec prix. Afficher les plats avec le nom chinois en grand (`font-cn`), le nom français en capitales, la jauge de piment (répétition de `piment-icone.png` de 1 à 3 fois) et le « Mot de la cuisine ».
-- Appeler `ScrollTrigger.refresh()` après l'ouverture de la Carte Secrète si la hauteur du DOM change, afin de ne pas décaler les triggers de l'Acte 5.
+- **Avant (par défaut) :** aplat `cobalt` bord à bord, texte papier. À gauche (collé, desktop) : sceau 秘 en papier, titre, une phrase, bouton bordé « Lire la carte → ». À droite : les noms chinois au pinceau, sans traduction, et trois dessins au trait à la place qu'elle prendra. Ni encre, ni bleu nuit (refusés par le client, 24/12/2026).
+- **Interaction :** au clic (bouton, sceau ou nom chinois), le sceau fait tampon, les dessins s'effacent et les noms français se révèlent de gauche à droite, ligne après ligne (CSS, `clip-path` et `opacity` seulement). La hauteur de la section ne change jamais.
+- **« Montrer en salle » :** une fois la carte lue, chaque plat ouvre `ShowDishModal`.
+- **Contenu :** uniquement les onze plats qui ne figurent **que** sur la carte chinoise de la patronne (`docs/carte-concordance.md`). Ni prix, ni piment, ni « mot de la cuisine » tant que la maison ne les a pas donnés.
 
 ---
 

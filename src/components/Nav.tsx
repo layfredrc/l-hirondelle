@@ -40,15 +40,13 @@ function currentSection(): string | null {
 /**
  * Header permanent (visible dès la première image, même pendant l'intro), comme Fleur : burger (menu plein écran)
  * à gauche, nom au centre, La carte (page /carte/) et Réserver (tel:) à droite. Mobile : nom à gauche, burger à droite.
- * Sur la Carte Secrète ouverte, il bascule en bleu nuit / texte papier.
  * Mobile : barre d'action au pouce une fois le hero passé, masquée de Réserver jusqu'en bas (la page porte déjà les actions).
  * Sur /carte/ et /a-propos/ : gris de la page, ancres vers l'accueil, barre d'action dès le haut ; sur /carte/, réduite à « Réserver » (la carte est déjà ouverte).
  */
-export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boolean }) {
+export function Nav({ page }: { page: Page }) {
   const onMenuPage = page === 'carte'
   const onHome = page === 'home'
   const headerRef = useRef<HTMLElement>(null)
-  const [overSecret, setOverSecret] = useState(false)
   const [overFooter, setOverFooter] = useState(false)
   const [overHero, setOverHero] = useState(false)
   const [pastHero, setPastHero] = useState(false)
@@ -65,14 +63,11 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
       const footer = ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) })
       return () => footer.kill()
     }
-    // actif tant qu'une zone bleu nuit passe sous le header (bord bas du header comme ligne de déclenchement)
+    // actif tant que la devanture passe sous le header (bord bas du header comme ligne de déclenchement)
     const line = () => `${headerRef.current?.offsetHeight ?? 0}px`
-    const watch = (trigger: string, set: (v: boolean) => void) =>
-      ScrollTrigger.create({ trigger, start: () => `top ${line()}`, end: () => `bottom ${line()}`, onToggle: (self) => set(self.isActive) })
     const heroZone = ScrollTrigger.create({ trigger: '#accueil > div', start: 'top bottom', end: () => `bottom ${line()}`, onToggle: (self) => setOverHero(self.isActive) })
     setOverHero(heroZone.isActive) // onToggle ne part qu'au changement : état initial lu ici (chargement en milieu de page)
     const triggers = [
-      watch('#carte-secrete', setOverSecret),
       // de « Réserver » jusqu'en bas : la page porte déjà les actions
       ScrollTrigger.create({ trigger: '#reserver', start: 'top 60%', end: PAGE_END, onToggle: (self) => setOverFooter(self.isActive) }),
       // zone devanture seulement : le bandeau bleu en bas du hero reçoit déjà le header papier
@@ -82,9 +77,8 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
     return () => triggers.forEach((st) => st.kill())
   }, [onHome])
 
-  // transparent sur le hero (comme Fleur), papier ensuite ; sur la Carte Secrète ouverte, le bleu nuit
-  const onNight = secretOpen && overSecret
-  const tone = onNight ? 'bg-night text-paper' : onHome && overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
+  // transparent sur le hero (comme Fleur), papier ensuite
+  const tone = onHome && overHero ? 'bg-transparent text-ink' : 'bg-paper text-ink'
   // la réservation et la commande portent déjà leur action
   const showBar = page !== 'reservation' && page !== 'commander' && (!onHome || pastHero) && !overFooter
 
@@ -101,7 +95,7 @@ export function Nav({ page, secretOpen = false }: { page: Page; secretOpen?: boo
             aria-label={nav.openLabel}
             aria-haspopup="dialog"
             aria-expanded={navOpen}
-            className={`col-start-3 row-start-1 -mr-0.5 grid size-11 cursor-pointer place-items-center justify-self-end focus-visible:outline-2 focus-visible:outline-current md:col-start-1 md:mr-0 md:-ml-1.5 md:justify-self-start ${onNight ? '' : 'duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors'}`}
+            className="col-start-3 row-start-1 -mr-0.5 grid size-11 cursor-pointer place-items-center justify-self-end focus-visible:outline-2 focus-visible:outline-current md:col-start-1 md:mr-0 md:-ml-1.5 md:justify-self-start duration-200 ease-[ease] hover:text-cobalt motion-safe:hover:transition-colors"
           >
             {/* trois traits à la main, comme les dessins du site */}
             <svg viewBox="0 0 32 32" className="size-6 md:size-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">

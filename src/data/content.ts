@@ -279,7 +279,7 @@ export const offers = {
   title: 'Ce qu’on sert',
   items: [
     { name: 'La carte', text: 'Les plats de la maison, du Yi Wan Xiang au bar entier en marmite. Le piment se dose à la demande, du doux au très relevé.', action: 'Voir la carte', target: nav.menuHref },
-    { name: 'La Carte Secrète', text: 'La carte chinoise, celle des initiés : Shui Zhu Yu, Mei Cai Kou Rou… On vous montre comment la commander.', action: 'L’ouvrir', target: '#carte-secrete' },
+    { name: 'La Carte Secrète', text: 'Onze plats de la carte chinoise, absents de la carte française. On vous montre comment les commander.', action: 'La lire', target: '#carte-secrete' },
     { name: 'Formules', text: 'Menu dès 20,90 €. Options végé. Terrasse sur le Quai Richelieu.', action: 'Horaires & accès', target: '#acces' },
   ],
 } as const

@@ -33,7 +33,7 @@ Visitors arrive on a phone near the quay or while planning a night out. Orders h
 - To discuss with the chef: online booking and click & collect (`docs/fleur-audit.md` §10).
 - Hours, Monday closing and phone number confirmed by the owners' French menu (2026-12-23).
 - Menu content (2026-12-23): both set menus and 21 priced dishes are live on `/carte/`. French and Chinese names, dish by dish: `docs/carte-concordance.md`.
-- Open: four dishes still « Prix à venir » (Yi Wan Xiang, braised sea bass, Hunan tofu, « eau à la bouche » chicken), remaining dishes of both menus, spice levels, allergens, owners' photo. The Carte Secrète selection is to review once the owners have answered.
+- Open: four dishes still « Prix à venir » (Yi Wan Xiang, braised sea bass, Hunan tofu, « eau à la bouche » chicken), remaining dishes of both menus, spice levels, allergens, owners' photo. The Carte Secrète lists the eleven dishes found only on the Chinese menu; their French names, prices and spice levels await the owners.
 
 ## Brand Commitments
 Name L'Hirondelle; Chinese sign name 湘辣诱惑 (Xiāng Là Yòu Huò). Voice: short, plain, factual, like a bistro menu card; no storytelling register. Binding art direction lives in `CLAUDE.md` and `DESIGN.md`: structure modelled on the Wix Studio « Fleur » template (own assets and copy only), the devanture blue #2238A8 as full-bleed fields, single-stroke line drawings, real photos, vermilion only for spice. Must keep: devanture blue, intro flight video, Carte Secrète + « Montrer en salle ». Typography (decided 2026-12-21): Helvetica Neue Light titles, Courier Prime body, Ma Shan Zheng for Chinese.

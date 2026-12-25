@@ -8,7 +8,6 @@ colors:
   cobalt: '#2238A8'
   ink: '#1B1E27'
   ink-soft: '#3D4150'
-  night: '#111C5C'
   vermilion: '#B8352A'
 typography:
   display:
@@ -76,9 +75,6 @@ components:
   nav-bar:
     backgroundColor: '{colors.paper}'
     textColor: '{colors.ink}'
-  nav-bar-secret:
-    backgroundColor: '{colors.night}'
-    textColor: '{colors.paper}'
   band-hero:
     backgroundColor: '{colors.cobalt}'
     textColor: '{colors.paper}'
@@ -116,7 +112,7 @@ Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro :
 
 - **Mode :** persuader (le visiteur décide de venir ce soir).
 - **Action principale :** « Réserver → » (`tel:`, réservation par téléphone uniquement). Sans numéro, elle redevient « Venir ce soir → » (itinéraire). Action secondaire : « La carte → ».
-- **Moment signature :** la Carte Secrète. On appuie sur le sceau 秘, l'encre nuit monte, puis « Montrer en salle » affiche le nom chinois en très grand pour le serveur.
+- **Moment signature :** la Carte Secrète. La carte chinoise telle quelle, noms au pinceau sur l'aplat bleu ; un clic révèle la traduction, puis « Montrer en salle » affiche le nom chinois en très grand pour le serveur.
 
 ---
 
@@ -129,14 +125,13 @@ Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro :
 | `mist` | `#F8F8F8` | Gris neutre des sections « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme chez Fleur. |
 | `cobalt` | `#2238A8` | Le bleu de la devanture (mesuré sur la façade). Aplats bord à bord (bandeau du hero, La maison), liens et actions sur fond clair. |
 | `ink` / `ink-soft` | `#1B1E27` / `#3D4150` | Texte et dessins au trait sur fond clair. |
-| `night` | `#111C5C` | La Carte Secrète ouverte, et le header au-dessus d'elle. |
-| `vermilion` | `#B8352A` | Piment, sceau 秘, mentions « Exemple ». **Jamais un bouton**, jamais un fond. |
+| `vermilion` | `#B8352A` | Piment, mentions « Exemple ». **Jamais un bouton**, jamais un fond. |
 
 Sur le bleu, le texte et les dessins sont en `paper`. La sélection de texte est en cobalt sur papier.
 
-**Contrastes (WCAG) :** ink/paper 16,6 · ink/cream 15,5 · paper/night 15,6 · cobalt/paper et paper/cobalt 9,5 · cobalt/cream 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,9 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
+**Contrastes (WCAG) :** ink/paper 16,6 · ink/cream 15,5 · cobalt/paper et paper/cobalt 9,5 · cobalt/cream 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,9 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
 
-**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → crème (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → papier, ou nuit une fois ouverte (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
+**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → crème (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → bleu (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
 
 ---
 
@@ -184,7 +179,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 
 | Élément | Règle |
 |---|---|
-| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol sauf sur la nuit), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu, nuit au-dessus de la Carte Secrète ouverte (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : papier, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
+| Header (`Nav.tsx`) | Grille `1fr auto 1fr` : burger à gauche (trois traits à la main, 32 px, aligné sur la marge de page, cobalt au survol), **L'HIRONDELLE** centré et souligné, « La carte → » et « Réserver → » (`tel:`) à droite. **Transparent au-dessus de la devanture seulement**, papier dès le bandeau bleu (fondu de couleur 700 ms). Sur mobile : nom à gauche, burger (24 px) à droite, et barre d'action au pouce en bas (« La carte » / « Réserver » sur cobalt), masquée sur le hero et de Réserver jusqu'en bas. Sur `/carte/` et `/a-propos/` : papier, opaque (transparent chez Fleur, mais les plats passeraient sous le texte), et la barre d'action, visible dès le haut, est masquée sur le footer (réduite à « Réserver » sur `/carte/`). |
 | Menu plein écran (`NavOverlay.tsx`) | `<dialog>` natif, aplat `mist` opaque, sans animation d'entrée ni de sortie. Liens centrés en Helvetica Light capitales, interligne 1,4 : 4,3 % de la largeur sur desktop (62 px à 1440, 96 px au plus), 16 px sur mobile dans des lignes de 44 px. Section en cours de lecture et survol en cobalt, sans transition (`aria-current="location"`, ou `"page"` sur `/carte/` et `/a-propos/`). Croix de 24 px à la place du burger. Ferment : la croix, Échap, un lien (pas le fond). Focus sur le premier lien à l'ouverture, rendu au burger à la fermeture. Liens dans `nav.overlayLinks`. |
 | Lien d'action | Capitales, cobalt (papier sur le bleu), flèche `→` (`↗` pour un lien externe, avec « (nouvel onglet) » en `sr-only`). Hauteur d'au moins 44 px. |
 | Bouton bordé | Bordure 1 px de la couleur du texte, angles droits. Réservé aux actions fortes : « Réserver → » (papier, dans le bandeau), « Ouvrir la carte → », « Appeler pour réserver → » (encre). Hauteur 48 px. Au survol, il s'inverse (fond de la couleur du texte). |
@@ -195,7 +190,6 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 | Footer (`Act5Footer.tsx`) | Quatre colonnes (§4). En-têtes de colonne en petites capitales encre. Liens de navigation en capitales encre, cobalt au survol et pour la page courante (`aria-current`) ; l'adresse mène à Google Maps. L'hirondelle respire (`breathe-y`). Une ligne de fin en `text-sm` encre douce. |
 | Rangée de plat (`CartePage.tsx`) | Nom en Courier 16 px capitales, puis le chinois au pinceau (20 px, cobalt) ; description à 12 px, encre ; jauge de piment à 12 px ; prix à droite, sur la ligne du nom (sous la description sur mobile). 16 px de marge haut et bas, **ni filet, ni fond, ni survol**. Sans prix connu : « Prix à venir » en encre douce, `text-sm`. Un menu liste ses étapes (`courses` : libellé en encre douce, choix à la ligne). Pas de prix à variantes tant que la vraie carte n'en a pas. |
 | Jauge de piment | `piment-icone.png` répété de 1 à 3 fois. |
-| Sceau 秘 | `sceau-secret.png`, détouré, sans multiply. Fait tampon au clic. |
 | Modale (`ShowDishModal`) | `<dialog>`, focus piégé, Échap pour fermer. Titres en Helvetica Light et en capitales, comme le reste du site. |
 
 ---
@@ -205,7 +199,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - **Intro :** vidéo du vol (~3 s, lue ×1,6) dessinée dans un canvas, avec le blanc rendu transparent image par image. Une fois par session, sautée sur un lien `#ancre`, interrompue au premier geste. Elle peut suivre la transition entre les pages (première arrivée sur l'accueil depuis une autre page) : choix assumé, le trait puis le vol. Bouton « Passer l'intro ».
 - **Boucle du hero (comme la vidéo de fond de Fleur) :** après l'intro, ou d'emblée sans elle, la devanture reste 15 s, puis fondu par le papier (0,6 s sortie, 0,8 s entrée) et nouveau vol à ×1. « Lire » pendant l'attente relance le vol aussitôt. Redessiné seulement quand l'image change, arrêté hors écran. Bouton pause/lecture (icône cobalt, 44 px) en bas à gauche de la devanture : au survol, au clavier, toujours visible au doigt. La pause du visiteur est respectée.
 - **Transition entre les pages (`src/lib/scribble.ts`, d'après le « Blue scribble » d'extrafazant.nl) :** au clic sur un lien vers une autre des trois pages, un trait cobalt (un seul tracé, une seule épaisseur, comme les dessins au trait, mais à l'échelle de l'écran) se dessine en 1 s en s'épaississant jusqu'à couvrir l'écran ; la page suivante se charge dessous, puis le trait s'efface dans son sens de tracé en 1,25 s (`power1.inOut`, GSAP DrawSVG). Deux tracés : en paysage, une grande boucle puis une boucle intérieure, étirées à l'écran ; en portrait (`max-aspect-ratio: 4/5`), des boucles d'écriture qui descendent l'écran, **jamais étirées** (`slice`), pour que le trait garde une seule épaisseur sur téléphone. C'est le seul moment où tout l'écran devient un aplat cobalt. Le calque est un `popover` (au-dessus du menu plein écran ouvert) ; l'arrivée est couverte dès la première image par un script en tête des trois `index.html`. Liens externes, `tel:`, ancres de la page courante et clics avec modificateur restent natifs. Pas de variante « chinoise » : le Hunan est porté par les plats, la Carte Secrète et le pinceau, la transition reste dans le néo-bistro bleu.
-- **Carte Secrète :** tampon du sceau (léger `scale`), puis l'encre nuit monte depuis le point d'appui (GSAP), puis `ScrollTrigger.refresh()`.
+- **Carte Secrète :** le sceau 秘 fait tampon (0,5 s), volet de gauche à droite (E7) sur les noms français, 45 ms d'écart par ligne, pendant que les dessins s'effacent. CSS, `clip-path` et `opacity` seulement : la hauteur ne change pas.
 - **Survols et révélations :** `duration-300` pour les survols, `duration-500` pour les apparitions. Pas de pin GSAP ni d'image qui suit le curseur ; l'épinglage de la citation est du CSS (`sticky`).
 - **Menu plein écran :** seule la croix bouge, 0 → 90° en 200 ms `ease`, **au survol**. Placée sous le curseur qui vient de cliquer le burger, elle pivote donc dès l'ouverture à la souris ; rien au clavier, au doigt ni en mouvement réduit.
 - **Grammaire de Fleur (`src/lib/motion.ts`), mesurée sur le template (`docs/fleur-audit.md` §7) :**
@@ -237,7 +231,7 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - Eyebrow au-dessus d'un titre, trait vertical décoratif d'un seul côté.
 - Une troisième police latine, ou une graisse de titre au-dessus de 300.
 - Violet, jaune ou toute autre couleur de la référence Wix : ici, l'accent est le bleu de la devanture.
-- Texte en cobalt sur le bleu ou en nuit sur le bleu : sur un aplat, le texte est toujours en papier.
+- Texte en cobalt sur le bleu : sur un aplat, le texte est toujours en papier.
 - Réutiliser un asset, un dessin ou un texte de Fleur.
 
 ---
@@ -250,7 +244,8 @@ Comme Fleur l'utilise, Courier Prime n'est pas ici un déguisement : c'est la vo
 - [x] Typo de Fleur : Helvetica Neue Light + Courier Prime, chinois au pinceau (Satoshi et Soria retirées).
 - [x] Dessins au trait faits main (filtre de tremblement) qui débordent des sections.
 - [x] Textes réécrits (court, factuel, horaires dans les légendes).
-- [x] Carte Secrète reprise en capitales (sceau, titre, bouton bordé), encre nuit conservée.
+- [x] Carte Secrète sur l'aplat bleu : noms chinois d'abord, traduction au clic (24/12/2026 ; encre et bleu nuit retirés, sceau en papier au-dessus du titre).
+- [ ] **Carte Secrète :** noms français, piment et prix des onze plats à valider avec la patronne.
 - [x] « Ils en parlent » : mention vérifiée du Guide Ultime (reel Instagram), avis Google d'exemple affichés en dev seulement.
 - [x] Mouvement de Fleur (`motion.ts`) : dessins qui respirent, se balancent et frétillent, volet sur le titre, apparitions, piment qui tourne, photos qui accélèrent en sortie. Rien en mouvement réduit.
 - [x] Header transparent sur la devanture ; « Réserver → » en action principale (`tel:`).

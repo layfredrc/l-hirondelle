@@ -89,29 +89,12 @@
      "oklch(95% 0.007 273)"
     ]
    },
-   "night": {
-    "role": "secondary",
-    "displayName": "Encre nuit",
-    "canonical": "#111C5C",
-    "oklch": "oklch(26.7% 0.114 269)",
-    "purpose": "La Carte Secrète ouverte, et le header au-dessus d'elle.",
-    "tonalRamp": [
-     "oklch(15% 0.056 269)",
-     "oklch(25% 0.113 269)",
-     "oklch(35% 0.106 269)",
-     "oklch(45% 0.096 269)",
-     "oklch(58% 0.082 269)",
-     "oklch(72% 0.068 269)",
-     "oklch(85% 0.054 269)",
-     "oklch(95% 0.024 269)"
-    ]
-   },
    "vermilion": {
     "role": "accent",
-    "displayName": "Rouge sceau",
+    "displayName": "Rouge piment",
     "canonical": "#B8352A",
     "oklch": "oklch(52.5% 0.169 29)",
-    "purpose": "Piment, sceau 秘, mentions « Exemple ». Jamais un bouton, jamais un fond.",
+    "purpose": "Piment, mentions « Exemple ». Jamais un bouton, jamais un fond.",
     "tonalRamp": [
      "oklch(15% 0.062 29)",
      "oklch(25% 0.128 29)",
@@ -172,8 +155,8 @@
     "purpose": "Vol de l'hirondelle, une fois par session, sauté sur lien profond et en mouvement réduit."
    },
    {
-    "name": "ink-flood",
-    "value": "GSAP, depuis le point d'appui du sceau",
+    "name": "secret-reveal",
+    "value": "clip-path de gauche à droite, 0,9 s, 45 ms par ligne",
     "purpose": "Ouverture de la Carte Secrète."
    },
    {
@@ -229,7 +212,7 @@
    {
     "name": "header-tone",
     "value": "background-color, color 700ms",
-    "purpose": "Header transparent → papier → nuit."
+    "purpose": "Header transparent → papier."
    },
    {
     "name": "reduced-motion",
@@ -251,7 +234,7 @@
    "refersTo": "band-hero",
    "description": "Aplat bleu bord à bord sous la devanture : nom en capitales fines, trois lignes, actions.",
    "html": "<section class=\"ds-band\"><h1 class=\"ds-band-title\">L'HIRONDELLE.<br>CUISINE DU HUNAN</h1><div><p class=\"ds-band-lines\">AU 43 QUAI RICHELIEU, FACE À LA GARONNE.<br>MENU DÈS 20,90 €. OPTIONS VÉGÉ.</p><a class=\"ds-btn-outline\" href=\"#\">VENIR CE SOIR <svg aria-hidden=\"true\" width=\"14\" height=\"10\" viewBox=\"0 0 14 10\"><path d=\"M0 5h12M8 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg></a></div></section>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-band{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;background:var(--cobalt);color:var(--paper);padding:28px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-band-title{margin:0;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:48px;line-height:1.02;} .ds-band-lines{margin:0 0 20px;letter-spacing:.04em;line-height:1.6;} .ds-btn-outline{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:1px solid currentColor;color:inherit;text-decoration:none;letter-spacing:.06em;} .ds-btn-outline:hover{background:var(--paper);color:var(--cobalt);} .ds-btn-outline:focus-visible{outline:2px solid var(--paper);outline-offset:3px;} .ds-btn-outline:active{transform:scale(.98);}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-band{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;background:var(--cobalt);color:var(--paper);padding:28px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-band-title{margin:0;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:48px;line-height:1.02;} .ds-band-lines{margin:0 0 20px;letter-spacing:.04em;line-height:1.6;} .ds-btn-outline{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:1px solid currentColor;color:inherit;text-decoration:none;letter-spacing:.06em;} .ds-btn-outline:hover{background:var(--paper);color:var(--cobalt);} .ds-btn-outline:focus-visible{outline:2px solid var(--paper);outline-offset:3px;} .ds-btn-outline:active{transform:scale(.98);}"
   },
   {
    "name": "Bouton bordé",
@@ -259,7 +242,7 @@
    "refersTo": "button-outline-ink",
    "description": "Action forte : « Réserver → », « Ouvrir la carte → », « Appeler pour réserver → ». Bordure 1 px de la couleur du texte, angles droits, s'inverse au survol.",
    "html": "<a class=\"ds-btn-outline\" href=\"#\">OUVRIR LA CARTE <svg aria-hidden=\"true\" width=\"14\" height=\"10\" viewBox=\"0 0 14 10\"><path d=\"M0 5h12M8 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg></a>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-btn-outline{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:1px solid var(--ink);color:var(--ink);background:var(--paper);font-family:'Courier Prime', 'Courier New', monospace;letter-spacing:.06em;text-decoration:none;transition:background-color .3s,color .3s;} .ds-btn-outline:hover{background:var(--ink);color:var(--paper);} .ds-btn-outline:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px;} .ds-btn-outline:active{transform:scale(.98);}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-btn-outline{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:1px solid var(--ink);color:var(--ink);background:var(--paper);font-family:'Courier Prime', 'Courier New', monospace;letter-spacing:.06em;text-decoration:none;transition:background-color .3s,color .3s;} .ds-btn-outline:hover{background:var(--ink);color:var(--paper);} .ds-btn-outline:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px;} .ds-btn-outline:active{transform:scale(.98);}"
   },
   {
    "name": "Lien d'action",
@@ -267,15 +250,15 @@
    "refersTo": "link-action",
    "description": "Capitales cobalt suivies d'une flèche ; ↗ et « (nouvel onglet) » pour un lien externe. 44 px de haut.",
    "html": "<a class=\"ds-link-action\" href=\"#\">VOIR LA CARTE <svg aria-hidden=\"true\" width=\"14\" height=\"10\" viewBox=\"0 0 14 10\"><path d=\"M0 5h12M8 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg></a>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-link-action{display:inline-flex;align-items:center;gap:10px;height:44px;color:var(--cobalt);font-family:'Courier Prime', 'Courier New', monospace;letter-spacing:.06em;text-decoration:none;} .ds-link-action svg{transition:transform .3s;} .ds-link-action:hover svg{transform:translateX(4px);} .ds-link-action:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px;} .ds-link-action:active{opacity:.7;}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-link-action{display:inline-flex;align-items:center;gap:10px;height:44px;color:var(--cobalt);font-family:'Courier Prime', 'Courier New', monospace;letter-spacing:.06em;text-decoration:none;} .ds-link-action svg{transition:transform .3s;} .ds-link-action:hover svg{transform:translateX(4px);} .ds-link-action:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px;} .ds-link-action:active{opacity:.7;}"
   },
   {
    "name": "Header",
    "kind": "nav",
    "refersTo": "nav-bar",
-   "description": "« La maison », « Horaires & accès » à gauche, nom centré et souligné, « La carte → » et « Réserver → » (tel:) à droite. Transparent sur la devanture, papier ensuite, nuit au-dessus de la Carte Secrète ouverte.",
+   "description": "« La maison », « Horaires & accès » à gauche, nom centré et souligné, « La carte → » et « Réserver → » (tel:) à droite. Transparent sur la devanture, papier ensuite.",
    "html": "<nav class=\"ds-nav\"><div><a href=\"#\">LA MAISON</a><a href=\"#\">HORAIRES &amp; ACCÈS</a></div><a class=\"ds-wordmark\" href=\"#\">L'HIRONDELLE</a><div class=\"ds-right\"><a href=\"#\">LA CARTE →</a><a href=\"#\">RÉSERVER →</a></div></nav>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--paper);color:var(--ink);padding:0 40px;height:64px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-nav a{color:inherit;text-decoration:none;letter-spacing:.08em;padding:12px;} .ds-nav a:hover{color:var(--cobalt);} .ds-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px;} .ds-right{justify-self:end;} .ds-wordmark{font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:20px;letter-spacing:.32em !important;border-bottom:2px solid currentColor;padding:0 0 2px !important;}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--paper);color:var(--ink);padding:0 40px;height:64px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-nav a{color:inherit;text-decoration:none;letter-spacing:.08em;padding:12px;} .ds-nav a:hover{color:var(--cobalt);} .ds-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px;} .ds-right{justify-self:end;} .ds-wordmark{font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:20px;letter-spacing:.32em !important;border-bottom:2px solid currentColor;padding:0 0 2px !important;}"
   },
   {
    "name": "Photo en quinconce",
@@ -283,7 +266,7 @@
    "refersTo": "photo-label",
    "description": "Photo object-cover, légende horodatée ; une photo empruntée porte « Photo d'illustration », une photo absente un emplacement hachuré.",
    "html": "<figure class=\"ds-photo\"><div class=\"ds-frame\"><span class=\"ds-label\">Photo d'illustration</span></div><figcaption>13 h · Le wok, à feu vif</figcaption></figure>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-photo{margin:0;width:320px;font-family:'Courier Prime', 'Courier New', monospace;color:var(--ink);} .ds-frame{position:relative;aspect-ratio:3/2;background:repeating-linear-gradient(135deg,var(--mist) 0 8px,var(--paper) 8px 16px);} .ds-label{position:absolute;left:0;bottom:0;background:var(--paper);font-size:12px;padding:2px 8px;} .ds-photo figcaption{margin-top:10px;font-size:14px;}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-photo{margin:0;width:320px;font-family:'Courier Prime', 'Courier New', monospace;color:var(--ink);} .ds-frame{position:relative;aspect-ratio:3/2;background:repeating-linear-gradient(135deg,var(--mist) 0 8px,var(--paper) 8px 16px);} .ds-label{position:absolute;left:0;bottom:0;background:var(--paper);font-size:12px;padding:2px 8px;} .ds-photo figcaption{margin-top:10px;font-size:14px;}"
   },
   {
    "name": "Citation épinglée",
@@ -291,15 +274,15 @@
    "refersTo": "",
    "description": "Mention réelle (presse, influenceur), verbatim, centrée dans un écran collant ; les photos de la journée passent dessus.",
    "html": "<figure class=\"ds-quote\"><blockquote>« FRANCHEMENT, UN DES MEILLEURS PLATS DE MA VIE. »</blockquote><figcaption><span>Le Guide Ultime, sur le Yi Wan Xiang</span><a href=\"#\">VOIR LE REEL INSTAGRAM ↗</a></figcaption></figure>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-quote{margin:0;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--paper);color:var(--ink);padding:40px 24px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-quote blockquote{margin:0;max-width:20ch;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:48px;line-height:1.25;text-transform:uppercase;} .ds-quote figcaption{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-soft);} .ds-quote a{display:inline-flex;align-items:center;min-height:44px;color:var(--cobalt);text-decoration:none;letter-spacing:.06em;} .ds-quote a:hover{text-decoration:underline;} .ds-quote a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-quote{margin:0;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--paper);color:var(--ink);padding:40px 24px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-quote blockquote{margin:0;max-width:20ch;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:48px;line-height:1.25;text-transform:uppercase;} .ds-quote figcaption{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-soft);} .ds-quote a{display:inline-flex;align-items:center;min-height:44px;color:var(--cobalt);text-decoration:none;letter-spacing:.06em;} .ds-quote a:hover{text-decoration:underline;} .ds-quote a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;}"
   },
   {
    "name": "Plat de la Carte Secrète",
    "kind": "custom",
    "refersTo": "nav-bar-secret",
-   "description": "Sur l'encre nuit : nom chinois au pinceau en grand, nom français en capitales fines, jauge de piment, prix.",
+   "description": "Sur l'aplat bleu : nom chinois au pinceau en grand, nom français en capitales.",
    "html": "<article class=\"ds-dish\"><span class=\"ds-cn\" lang=\"zh-Hans\">水煮鱼</span><div><h3>POISSON AU BOUILLON ARDENT</h3><p class=\"ds-spice\" aria-label=\"Piment 3 sur 3\">🌶🌶🌶</p></div></article>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-dish{display:flex;gap:32px;align-items:center;background:var(--night);color:var(--paper);padding:32px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-cn{font-family:'Ma Shan Zheng', 'Noto Serif SC', serif;font-size:48px;line-height:1;} .ds-dish h3{margin:0;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:26px;} .ds-spice{margin:8px 0 0;color:var(--vermilion);}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-dish{display:flex;gap:32px;align-items:center;background:var(--cobalt);color:var(--paper);padding:32px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-cn{font-family:'Ma Shan Zheng', 'Noto Serif SC', serif;font-size:48px;line-height:1;} .ds-dish h3{margin:0;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:26px;} .ds-spice{margin:8px 0 0;color:var(--vermilion);}"
   },
   {
    "name": "Bloc Réserver",
@@ -307,7 +290,7 @@
    "refersTo": "button-outline-ink",
    "description": "Titre centré, une phrase, puis une rangée de faits (téléphone, statut du jour, adresse) et le bouton bordé. Pas de champs de formulaire : réservation par téléphone.",
    "html": "<section class=\"ds-reserve\"><h2>POUSSEZ LA PORTE DU 43 QUAI RICHELIEU</h2><p class=\"ds-lead\">À deux pas du Pont de Pierre, face à la Garonne.</p><div class=\"ds-row\"><div><p class=\"ds-l\">TÉLÉPHONE</p><a href=\"#\">05 56 44 37 34 →</a></div><div><p class=\"ds-l\">AUJOURD'HUI</p><p class=\"ds-v\">Ouvert · jusqu'à 22h30</p></div><div><p class=\"ds-l\">ADRESSE</p><a href=\"#\">43 Quai Richelieu ↗</a></div><a class=\"ds-btn\" href=\"#\">APPELER POUR RÉSERVER →</a></div></section>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-reserve{background:var(--paper);color:var(--ink);padding:56px 24px;font-family:'Courier Prime', 'Courier New', monospace;text-align:center;} .ds-reserve h2{margin:0 auto;max-width:20ch;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:2.6rem;line-height:1.25;} .ds-lead{color:var(--ink-soft);margin-top:20px;} .ds-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px;align-items:end;margin-top:56px;text-align:left;} .ds-l{margin:0;font-size:14px;letter-spacing:.08em;color:var(--ink-soft);} .ds-v{margin:4px 0 0;font-size:18px;min-height:44px;display:flex;align-items:center;} .ds-row div a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:18px;color:var(--cobalt);text-decoration:none;} .ds-row a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;} .ds-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;letter-spacing:.06em;transition:background-color .2s ease-in-out,color .2s ease-in-out;} .ds-btn:hover{background:var(--ink);color:var(--paper);} .ds-btn:focus-visible{outline:2px solid var(--ink);outline-offset:4px;} .ds-btn:active{transform:scale(.98);}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-reserve{background:var(--paper);color:var(--ink);padding:56px 24px;font-family:'Courier Prime', 'Courier New', monospace;text-align:center;} .ds-reserve h2{margin:0 auto;max-width:20ch;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:2.6rem;line-height:1.25;} .ds-lead{color:var(--ink-soft);margin-top:20px;} .ds-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px;align-items:end;margin-top:56px;text-align:left;} .ds-l{margin:0;font-size:14px;letter-spacing:.08em;color:var(--ink-soft);} .ds-v{margin:4px 0 0;font-size:18px;min-height:44px;display:flex;align-items:center;} .ds-row div a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:18px;color:var(--cobalt);text-decoration:none;} .ds-row a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;} .ds-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;letter-spacing:.06em;transition:background-color .2s ease-in-out,color .2s ease-in-out;} .ds-btn:hover{background:var(--ink);color:var(--paper);} .ds-btn:focus-visible{outline:2px solid var(--ink);outline-offset:4px;} .ds-btn:active{transform:scale(.98);}"
   },
   {
    "name": "Footer",
@@ -315,7 +298,7 @@
    "refersTo": "",
    "description": "Quatre colonnes : nom et hirondelle, navigation de la page, adresse et accès, horaires et téléphone. Filet haut encre 15 %.",
    "html": "<footer class=\"ds-foot\"><div><p class=\"ds-mark\">L'HIRONDELLE</p></div><nav><h2>SUR CETTE PAGE</h2><a href=\"#\">LA MAISON</a><a href=\"#\">LA CARTE</a><a href=\"#\">RÉSERVER</a></nav><div><h2>NOUS TROUVER</h2><p>43 Quai Richelieu<br>33000 Bordeaux</p></div><div><h2>HORAIRES</h2><p>Mardi – Dimanche<br>12h00 – 14h30 · 19h00 – 22h30</p></div></footer>",
-   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--night:#111C5C;--vermilion:#B8352A;}.ds-foot{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:40px;border-top:1px solid rgb(27 30 39 / .15);background:var(--paper);color:var(--ink);padding:64px 40px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-foot h2{margin:0 0 8px;font-size:14px;font-weight:400;letter-spacing:.08em;} .ds-foot nav{display:flex;flex-direction:column;} .ds-foot nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;letter-spacing:.06em;transition:color .2s;} .ds-foot nav a:hover{color:var(--cobalt);} .ds-foot a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;} .ds-mark{display:inline-block;margin:0;border-bottom:2px solid var(--ink);padding-bottom:2px;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:20px;letter-spacing:.32em;}"
+   "css": ":host{--paper:#F7F7F4;--mist:#ECEDEF;--cobalt:#2238A8;--ink:#1B1E27;--ink-soft:#3D4150;--vermilion:#B8352A;}.ds-foot{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:40px;border-top:1px solid rgb(27 30 39 / .15);background:var(--paper);color:var(--ink);padding:64px 40px 40px;font-family:'Courier Prime', 'Courier New', monospace;} .ds-foot h2{margin:0 0 8px;font-size:14px;font-weight:400;letter-spacing:.08em;} .ds-foot nav{display:flex;flex-direction:column;} .ds-foot nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;letter-spacing:.06em;transition:color .2s;} .ds-foot nav a:hover{color:var(--cobalt);} .ds-foot a:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;} .ds-mark{display:inline-block;margin:0;border-bottom:2px solid var(--ink);padding-bottom:2px;font-family:'Helvetica Neue', 'Inter', Arial, sans-serif;font-weight:300;font-size:20px;letter-spacing:.32em;}"
   }
  ],
  "narrative": {
@@ -340,7 +323,7 @@
    "Eyebrow au-dessus d'un titre, trait vertical décoratif d'un seul côté.",
    "Une troisième police latine, ou une graisse de titre au-dessus de 300.",
    "Violet, jaune ou toute autre couleur de la référence Wix : ici, l'accent est le bleu de la devanture.",
-   "Texte en cobalt sur le bleu ou en nuit sur le bleu : sur un aplat, le texte est toujours en papier.",
+   "Texte en cobalt sur le bleu : sur un aplat, le texte est toujours en papier.",
    "Réutiliser un asset, un dessin ou un texte de Fleur."
   ]
  }

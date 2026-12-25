@@ -31,11 +31,9 @@ Source : les deux cartes envoyées par la patronne le 23/12/2026. Règle : pour 
 | 炒饭 | G6 | Riz cantonais | oui |
 | 米饭 | G5 bis | Riz parfumé | oui |
 
-`酸菜肉末` garde pour l'instant son nom de la Carte Secrète sur le site (« Marmite de porc haché aux légumes fermentés »).
-
 ## Seulement sur la carte chinoise (11)
 
-Noms français proposés, à valider. Sur `/carte/` : `梅菜扣肉` seulement.
+Ce sont les onze plats de la Carte Secrète (accueil). Noms français proposés, à valider, comme leurs prix. Sur `/carte/` : `梅菜扣肉` seulement.
 
 | Chinois | Nom français proposé |
 |---|---|

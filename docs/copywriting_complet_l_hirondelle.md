@@ -12,8 +12,6 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 > * **Ce qu'on sert :** La carte / La Carte Secrète / Formules (textes dans `offers`).
 > * **Page La carte (`/carte/`) :** `La Carte` · `Piment dosé à la demande, du doux au très relevé` · plats dans `fullMenu` · plat sans prix connu : `Prix à venir`. Noms, prix et composition des menus à 20,90 € et 25,90 € : cartes envoyées par la patronne le 23/12/2026, orthographe corrigée.
 > * **Avis :** `Ils en parlent` · mention : `« Franchement, un des meilleurs plats de ma vie. »` — Le Guide Ultime, sur le Yi Wan Xiang (reel Instagram instagram.com/reel/Dgml_WHo1vj, citation verbatim ; le reel est intégré dans « Ils en parlent ») · reel de Chi Fan Paris (Handa Cheng, @chifan_paris, instagram.com/reel/DdWk-sdsR0V), « sur L’Hirondelle », intégré à côté, sans citation · avis Google : emplacements vides, à remplir avec de vrais avis.
-> * **Carte Secrète (ouverte) :** `Cinq plats de la carte chinoise, à commander en salle.` (surtitres supprimés)
-> * **Carte Secrète (verrouillée) :** `La cuisine du Hunan sans filtre, celle que Jing et Chen cuisinent pour leurs proches.` · `Ouvrir la carte`
 > * **Footer :** `Navigation` (remplace « Sur cette page » : le site a deux pages) · `Nous trouver` · `À deux pas du Pont de Pierre, face à la Garonne.` · `Venir`
 >
 > **Aucun surtitre (eyebrow) :** les lignes « Surtitre » des actes ci-dessous sont archivées et ne se réintègrent pas.
@@ -74,35 +72,13 @@ Ce document contient l'ensemble des textes définitifs à intégrer dans le site
 
 ---
 
-## Acte 4 — La « Carte Secrète » (Bascule `#1E3BC8`)
+## Acte 4 — La Carte Secrète (aplat bleu devanture)
 
-### État verrouillé (sur fond `#F4EFE6`)
-* **Accroche :**
-  > Il existe une autre carte. Celle que l'on ne tend pas toujours du premier coup — la cuisine du Hunan sans filtre, telle que Jing et Chen la préparent pour leurs proches.
-* **Asset bouton :** `public/assets/sceau-secret.png`
-* **Label du bouton :** `Appuyer sur le sceau pour ouvrir la Carte Secrète`
-
-### État déverrouillé (sur fond nuit `#111C5C`, texte papier `#F7F7F4`)
-* **Asset icône piment :** `public/assets/piment-icone.png` (répété 1 à 3 fois selon `spiceLevel`)
 * **Titre (`h2`) :** `La Carte Secrète`
-* **Intro :** `Cinq plats de la carte chinoise, à commander en salle.`
-
-#### Liste des plats (données structurées)
-1. **水煮鱼** — *Shui Zhu Yu (Poisson au bouillon ardent)*
-   * **Piment :** 3 / 3
-   * **Le mot de la cuisine :** « À commander avec un grand bol de riz blanc — et surtout, ne buvez pas d'eau. »
-2. **湘辣豆腐** — *Xiang La Dou Fu (Tofu mijoté façon Hunan)*
-   * **Piment :** 2 / 3
-   * **Le mot de la cuisine :** « Fondant à cœur, relevé juste ce qu'il faut : le plat réconfort des soirs d'hiver. »
-3. **梅菜扣肉** — *Mei Cai Kou Rou (Porc braisé aux légumes confits)*
-   * **Piment :** 0 / 3
-   * **Le mot de la cuisine :** « Zéro piment, 100 % patience. Le plat des grands dimanches en famille. »
-4. **川香口水鸡** — *Kou Shui Ji (Poulet « eau à la bouche »)*
-   * **Piment :** 2 / 3
-   * **Le mot de la cuisine :** « Servi froid dans une huile pimentée aux cacahuètes torréfiées. Parfait pour ouvrir l'appétit. »
-5. **酸菜肉末** — *Suan Cai Rou Mo (Marmite de porc haché aux légumes fermentés)*
-   * **Piment :** 2 / 3
-   * **Le mot de la cuisine :** « L'acidité des pickles maison coupe la chaleur du piment. Impossible de poser les baguettes. »
+* **Accroche :** `Onze plats de la carte chinoise, absents de la carte française.`
+* **Bouton :** `Lire la carte`
+* **Une fois lue :** `Demandez la carte chinoise. Touchez un plat ici : son nom s’affiche en grand, à montrer en salle.` · `Les prix sont sur la carte, en salle.`
+* **Plats :** les onze plats de `docs/carte-concordance.md` (« Seulement sur la carte chinoise »). Noms français à valider par la maison.
 
 ---
 
