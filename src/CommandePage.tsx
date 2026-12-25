@@ -134,7 +134,7 @@ function Commande() {
   const [chosen, setChosen] = useState<Pickup | null>(null)
   const [dialog, setDialog] = useState<'pickup' | 'cart' | { item: OrderItem; index?: number } | null>(null)
   const [step, setStep] = useState<'menu' | 'details' | 'done'>(() => (savedOrder() ? 'done' : 'menu'))
-  const [who, setWho] = useState({ name: '', phone: '' })
+  const [who, setWho] = useState({ name: '', phone: '', email: '' })
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [placed, setPlaced] = useState(savedOrder)
@@ -185,7 +185,7 @@ function Commande() {
     e.preventDefault()
     if (sending || !pickup) return
     setSending(true)
-    const result = await placeOrder({ ...who, ...pickup, lines })
+    const result = await placeOrder({ ...who, email: who.email.trim(), ...pickup, lines })
     setSending(false)
     setNow(parisNow())
     if (result.ok) {
@@ -280,6 +280,7 @@ function Commande() {
             <div className="mt-5 grid gap-6">
               <Field label={booking.name}><input value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} required maxLength={80} autoComplete="name" className={fieldClass} /></Field>
               <Field label={booking.phone}><input type="tel" value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} required maxLength={24} autoComplete="tel" className={fieldClass} /></Field>
+              <Field label={booking.email}><input type="email" value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} required maxLength={254} autoComplete="email" className={fieldClass} /></Field>
             </div>
             <p className="mt-4 text-sm">{order.privacy}</p>
             <p className="mt-8 flex justify-between border-t border-ink pt-4 text-xl"><span>{order.total}</span><span className="tabular-nums">{euros(total)}</span></p>
@@ -309,7 +310,8 @@ function Commande() {
             </ul>
             <p className="mt-4 flex justify-between text-xl"><span>{order.total}</span><span className="tabular-nums">{euros(placed.total)}</span></p>
             <p className="mt-1 text-sm">{order.payOnSite}</p>
-            <p className="mt-6">{order.problem} <PhoneLink /></p>
+            {placed.email && <p className="mt-6 break-words">{booking.mailTo(placed.email)}</p>}
+            <p className={placed.email ? 'mt-2' : 'mt-6'}>{order.problem} <PhoneLink /></p>
             <button type="button" onClick={() => { setPlaced(null); setStep('menu') }} className={`${borderedInk} mt-6`}>{order.another}<span aria-hidden="true">→</span></button>
           </div>
         )}

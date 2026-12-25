@@ -32,7 +32,7 @@ Serveur de test : `docs/reservation-serveur.md`.
 1. **Serveur et base de données : fonctions Vercel + Neon (Postgres).** Le site est déjà sur Vercel. Les fonctions réutilisent `booking.ts` tel quel et enregistrent dans une transaction qui verrouille le service visé, pour que deux clients ne prennent pas la dernière table. Seul `src/lib/bookingStore.ts` est à remplacer. La page de gestion se rafraîchit toutes les 15 à 30 s tant qu'elle est ouverte.
    Neon plutôt que Supabase : base seule, facturée à l'usage, qui s'endort et se réveille seule. Supabase apporte en plus la connexion et le temps réel, mais met les projets gratuits en pause après une semaine calme.
 2. **Connexion des gérants**, et protection du formulaire contre les robots.
-3. **E-mails** (Resend ou Brevo) : confirmation avec lien pour annuler, rappel la veille par une tâche planifiée Vercel. Le formulaire demandera alors l'adresse e-mail. SMS payant à l'envoi : plus tard, si les absences posent problème.
+3. **E-mails** : faits, avec Brevo (`docs/emails.md`) ; reste le lien pour annuler soi-même. SMS payant à l'envoi : plus tard, si les absences posent problème.
 4. **Alerte au restaurant** à chaque réservation.
 5. **Données personnelles** : durée de conservation, suppression automatique, mention d'information.
 

@@ -7,8 +7,10 @@ import { Pool } from 'pg'
 import * as booking from '../api/booking.ts'
 import * as order from '../api/order.ts'
 import * as orders from '../gestion/api/orders.ts'
+import * as reminders from '../gestion/api/reminders.ts'
 import * as session from '../gestion/api/session.ts'
 import * as staff from '../gestion/api/staff.ts'
+import { compose } from '../server/mail.ts'
 import { hours, orderDefaults } from '../src/data/hours.ts'
 import { takeaway } from '../src/data/takeaway.ts'
 import { addDays, type BookingState, type Details, nextFreeDay, parisNow } from '../src/lib/booking.ts'
@@ -20,7 +22,7 @@ assert.ok(url && ['localhost', '127.0.0.1'].includes(new URL(url).hostname), 'TE
 Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40), VITE_BOOKING: 'api' })
 
 const db = new Pool({ connectionString: url })
-await db.query('drop view if exists occupancy, pickups; drop table if exists reservations, closures, settings, attempts, orders, order_settings, sold_out')
+await db.query('drop view if exists occupancy, pickups; drop table if exists emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
 const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8')
 await db.query(schema)
 await db.query(schema) // rejouable
@@ -37,7 +39,7 @@ const denied = async (side: keyof typeof urls, sql: string) => {
   await assert.rejects(pool.query(sql), /permission denied|must be owner/, `${side} : ${sql}`)
   await pool.end()
 }
-for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
+for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', 'select email from orders', 'select email from reservations', 'select * from emails', 'delete from emails', "update emails set status = 'sent'", "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
 for (const sql of ['delete from reservations', 'select * from attempts', 'drop table reservations', 'delete from orders', 'update orders set total = 0']) await denied('gestion', sql)
 
 const HOST = 'test.local'
@@ -50,7 +52,8 @@ const read = async (r: Response) => ({ status: r.status, body: (await r.json()) 
 const now = parisNow()
 const empty: BookingState = { reservations: [], closures: [], settings: { seats: 24, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 } }
 const date = nextFreeDay(empty, hours, addDays(now.date, 1), 2, now)!
-const d = (more: Partial<Details> = {}): Details => ({ date, time: 1200, party: 4, name: 'Exemple Test', phone: '06 39 98 00 01', note: 'secret', ...more })
+let box = 0 // une adresse par demande : la limite par destinataire a son propre essai
+const d = (more: Partial<Details> = {}): Details => ({ date, time: 1200, party: 4, name: 'Exemple Test', phone: '06 39 98 00 01', email: `essai${++box}@exemple.fr`, note: 'secret', ...more })
 const book = async (details: unknown, id: unknown = randomUUID(), headers = {}) => {
   on('site')
   return read(await booking.POST(req('POST', { id, details }, headers)))
@@ -73,10 +76,10 @@ on('site')
 // côté client : aucune donnée personnelle
 const open = await booking.GET(req('GET'))
 const seen = await open.text()
-assert.ok(!/Exemple|0639|06 39|secret/.test(seen) && seen.includes('"party":24'))
+assert.ok(!/Exemple|0639|06 39|exemple\.fr|secret/.test(seen) && seen.includes('"party":24'))
 
 // demandes invalides
-for (const bad of [d({ name: ' ' }), d({ phone: '0' }), d({ party: 9 }), d({ party: 1.5 }), d({ date: '2026-02-31' }), d({ name: 'x'.repeat(81) }), null, 'x']) assert.equal((await book(bad)).status, 400)
+for (const bad of [d({ name: ' ' }), d({ phone: '0' }), d({ email: '' }), d({ email: 'a@b' }), d({ email: 'a@b.fr, c@d.fr' }), d({ party: 9 }), d({ party: 1.5 }), d({ date: '2026-02-31' }), d({ name: 'x'.repeat(81) }), null, 'x']) assert.equal((await book(bad)).status, 400)
 assert.equal((await book(d({ time: 1207 }))).status, 409)
 assert.equal((await book(d({ date: addDays(now.date, -1) }))).status, 409)
 assert.equal((await book(d({ time: 750, name: "O'Brien'); drop table reservations;--" }))).status, 200)
@@ -136,7 +139,7 @@ type ShopAnswer = { error?: string; state: OrderState; progress: { number: numbe
 const readShop = async (r: Response) => ({ status: r.status, body: (await r.json()) as ShopAnswer })
 const later = { date: addDays(now.date, 1), min: 0 }
 const pickup = firstPickup({ orders: [], paused: false, soldOut: [], settings: orderDefaults }, hours, later)!
-const cart = (more = {}) => ({ ...pickup, name: 'Client Essai', phone: '06 39 98 00 02', lines: [mapo, menu], ...more })
+const cart = (more = {}) => ({ ...pickup, name: 'Client Essai', phone: '06 39 98 00 02', email: `essai${++box}@exemple.fr`, lines: [mapo, menu], ...more })
 const buy = async (details: { lines?: unknown } = cart(), oid: string = randomUUID(), total: unknown = Array.isArray(details.lines) ? cartTotal(takeaway, details.lines as Line[]) : 0, headers = {}) => {
   on('site')
   return readShop(await order.POST(req('POST', { id: oid, details, total }, headers)))
@@ -170,7 +173,7 @@ const saved = (await db.query<{ total: number; lines: { unit: number; choices: s
 assert.ok(saved.total === 2 * 1450 + 2290 && saved.lines[0].unit === 1450 && saved.lines[0].cn === '麻婆豆腐' && saved.lines[1].choices.length === 3)
 assert.equal((await buy(cart({ time: nextTime }), randomUUID(), 1)).body.error, 'changed')
 assert.equal((await buy(cart({ lines: [{ ...mapo, item: 'plat-disparu' }] }))).body.error, 'changed')
-for (const bad of [cart({ lines: [] }), cart({ lines: 'x' }), cart({ lines: [{ ...mapo, qty: 0 }] }), cart({ lines: [{ ...mapo, qty: 1.5 }] }), cart({ lines: [{ ...mapo, note: 'x'.repeat(201) }] }), cart({ lines: Array(41).fill(mapo) }), cart({ phone: '1' }), cart({ name: ' ' }), cart({ date: 'demain' })]) assert.equal((await buy(bad)).status, 400)
+for (const bad of [cart({ lines: [] }), cart({ lines: 'x' }), cart({ lines: [{ ...mapo, qty: 0 }] }), cart({ lines: [{ ...mapo, qty: 1.5 }] }), cart({ lines: [{ ...mapo, note: 'x'.repeat(201) }] }), cart({ lines: Array(41).fill(mapo) }), cart({ phone: '1' }), cart({ email: '' }), cart({ name: ' ' }), cart({ date: 'demain' })]) assert.equal((await buy(bad)).status, 400)
 assert.equal((await buy(cart(), randomUUID(), undefined, { origin: 'https://ailleurs.example' })).status, 403)
 const spam = []
 for (let i = 0; i < 11; i++) spam.push((await buy(cart(), randomUUID(), undefined, { 'x-real-ip': '7.7.7.7' })).status)
@@ -179,7 +182,7 @@ assert.equal(spam.at(-1), 429)
 // côté client : rien de personnel, ni dans la boutique ni dans le suivi
 const followed = await track(oid)
 assert.equal(followed.body.progress?.status, 'new')
-assert.ok(!/Client|0639|06 39|coriandre|麻婆/.test(JSON.stringify(followed.body)))
+assert.ok(!/Client|0639|06 39|exemple\.fr|coriandre|麻婆/.test(JSON.stringify(followed.body)))
 assert.equal((await track(randomUUID())).body.progress, null)
 assert.equal((await track('1')).status, 400)
 
@@ -217,6 +220,255 @@ await db.query('update orders set date = date - 30 where number = $1', [lost])
 on('gestion')
 const seenNow = (await readShop(await orders.GET(req('GET', undefined, cookie)))).body.state.orders
 assert.ok(!seenNow.some((o) => o.id === oid) && seenNow.some((o) => o.number === lost))
+
+// --- e-mails : Brevo est simulé, aucun message ne sort d'ici
+assert.equal((await db.query('select 1 from emails')).rowCount, 0) // sans clé : rien n'est inscrit, et tout ce qui précède a marché
+type Sent = { sender: { email: string }; to: { email: string }[]; replyTo?: { email: string }; subject: string; htmlContent: string; textContent: string; headers: { IdempotencyKey: string } }
+let sent: Sent[] = []
+let brevo = 201
+let refusal = 'invalid_parameter'
+let slow: Promise<void> | null = null // Brevo met du temps à répondre
+globalThis.fetch = async (url, init) => {
+  assert.equal(String(url), 'https://api.brevo.com/v3/smtp/email')
+  assert.equal(new Headers(init?.headers).get('api-key'), 'cle-de-test')
+  await slow
+  if (brevo === 0) throw new TypeError('fetch failed')
+  if (brevo === 201) sent.push(JSON.parse(String(init?.body)) as Sent)
+  return Response.json(brevo === 201 ? { messageId: 'x' } : { code: refusal, message: 'x' }, { status: brevo })
+}
+Object.assign(process.env, { BREVO_API_KEY: 'cle-de-test', MAIL_FROM: 'envoi@exemple.fr', MAIL_HOUSE: 'maison@exemple.fr', CRON_SECRET: 'c'.repeat(32) })
+await db.query('delete from orders; delete from reservations; delete from attempts; delete from settings; delete from order_settings')
+const queue = async () => (await db.query<{ kind: string; status: string; attempts: number; error: string }>('select kind, status, attempts, error from emails order by created_at, kind')).rows
+/** L'envoi suit la réponse : on attend qu'il soit noté. */
+const until = async (ok: () => Promise<boolean> | boolean) => {
+  for (let i = 0; i < 100; i++) {
+    if (await ok()) return
+    await new Promise((r) => setTimeout(r, 20))
+  }
+  assert.fail(`e-mails : ${JSON.stringify(await queue())}`)
+}
+const settled = () => until(async () => (await queue()).every((m) => !['pending', 'sending'].includes(m.status)))
+/** Le délai est passé, puis l'écran du restaurant se met à jour. L'erreur est effacée : la voir revenir dit que l'essai est fini. */
+const due = async () => {
+  await db.query(`update emails set next_at = now(), error = ''`)
+  on('gestion')
+  await orders.GET(req('GET', undefined, cookie))
+}
+const clear = async () => {
+  sent = []
+  await db.query('delete from emails')
+}
+
+// réservation : le client et la maison, une seule fois même si la demande est renvoyée
+const mid = randomUUID()
+const ask = d({ party: 2, name: '<b>Cliquez http://piege.example</b>' })
+assert.equal((await book(ask, mid)).body.reservation.id, mid)
+await settled()
+assert.equal((await book(ask, mid)).status, 200)
+assert.equal(sent.length, 2)
+const toClient = sent.find((m) => m.to[0].email === ask.email)!
+const toHouse = sent.find((m) => m.to[0].email === 'maison@exemple.fr')!
+assert.ok(toClient.sender.email === 'envoi@exemple.fr' && toClient.htmlContent.includes('20h00') && toClient.textContent.includes('2 personnes'))
+// rien de ce qu'un visiteur a tapé ne part vers une adresse qu'il a choisie ; la maison reçoit tout, neutralisé
+assert.ok(!/piege|secret|06 39/.test(JSON.stringify(toClient)))
+assert.ok(toHouse.replyTo?.email === ask.email && toHouse.textContent.includes('secret') && toHouse.htmlContent.includes('piege') && !toHouse.htmlContent.includes('<b>'))
+assert.equal((await book(d({ party: 20 }))).status, 400) // refusée : aucun e-mail
+assert.equal((await queue()).length, 2)
+
+// Brevo en panne : la réservation passe, l'e-mail part au passage suivant
+await clear()
+brevo = 0
+const lateId = randomUUID()
+assert.equal((await book(d({ party: 2 }), lateId)).status, 200)
+await new Promise((r) => setTimeout(r, 100))
+assert.deepEqual((await queue()).map((m) => m.status), ['pending', 'pending'])
+await due()
+await until(async () => (await queue()).every((m) => m.attempts === 1 && m.error === 'TypeError'))
+brevo = 201
+on('gestion')
+await orders.GET(req('GET', undefined, cookie)) // trop tôt pour réessayer
+await new Promise((r) => setTimeout(r, 100))
+assert.equal(sent.length, 0)
+await Promise.all([due(), due(), due()]) // trois écrans ouverts : un seul envoi
+await settled()
+assert.equal(sent.length, 2)
+
+// adresse refusée : la maison le voit sur la réservation ; clé refusée : on réessaie cinq fois
+await clear()
+brevo = 400
+const wrongId = randomUUID()
+await book(d({ party: 2 }), wrongId)
+await due()
+await settled()
+on('gestion')
+const flagged = (await read(await staff.GET(req('GET', undefined, cookie)))).body.state.reservations.filter((r) => r.mailFailed)
+assert.deepEqual(flagged.map((r) => r.id), [wrongId])
+assert.ok((await queue()).every((m) => m.error === '400 invalid_parameter'))
+await clear()
+brevo = 401
+await book(d({ party: 2 }))
+for (let i = 1; i <= 5; i++) {
+  await due()
+  await until(async () => (await queue()).every((m) => m.attempts === i && m.error !== '' && (i < 5 || m.status === 'failed')))
+}
+brevo = 201
+
+// annuler puis « Défaire » : silence ; annuler pour de bon : le client est prévenu ; rétablir ensuite : aussi
+await clear()
+await act({ action: 'status', id: mid, date, status: 'cancelled' })
+await act({ action: 'status', id: mid, date, status: 'confirmed' })
+await due()
+await settled()
+assert.deepEqual([sent.length, (await queue())[0].status], [0, 'dropped'])
+await act({ action: 'status', id: mid, date, status: 'cancelled' })
+await due()
+await settled()
+await act({ action: 'status', id: mid, date, status: 'confirmed' })
+await due()
+await settled()
+assert.deepEqual(sent.map((m) => /annulée|mise à jour/.exec(m.subject)?.[0]), ['annulée', 'mise à jour'])
+// changer l'heure prévient (une fois, la dernière version) ; corriger la note, non ; sans adresse, rien
+await clear()
+await act({ action: 'edit', id: mid, details: { ...ask, note: 'autre' } })
+assert.equal((await queue()).length, 0)
+await act({ action: 'edit', id: mid, details: { ...ask, time: 1215 } })
+await act({ action: 'edit', id: mid, details: { ...ask, time: 1230 } })
+await act({ action: 'add', id: randomUUID(), details: d({ email: '', phone: '' }) })
+await due()
+await settled()
+assert.ok(sent.length === 1 && sent[0].textContent.includes('20h30'))
+
+// commande : reçue, prête (une seule fois), annulée ; la maison lit le chinois et la précision, pas le client
+await clear()
+const mailOrder = randomUUID()
+assert.equal((await buy(cart(), mailOrder)).status, 200)
+await settled()
+const [forClient, forHouse] = ['essai', 'maison'].map((x) => sent.find((m) => m.to[0].email.startsWith(x))!)
+assert.ok(forClient.textContent.includes('51,90') && !/coriandre|Client Essai/.test(JSON.stringify(forClient)))
+assert.ok(forHouse.textContent.includes('麻婆豆腐') && forHouse.textContent.includes('Sans coriandre'))
+sent = []
+for (const status of ['ready', 'preparing', 'ready']) {
+  await manage({ action: 'status', id: mailOrder, status })
+  await due()
+  await settled()
+}
+assert.deepEqual(sent.map((m) => m.subject.includes('est prête')), [true])
+await manage({ action: 'status', id: mailOrder, status: 'cancelled' })
+await due()
+await settled()
+assert.ok(sent.length === 2 && sent[1].subject.includes('annulée'))
+
+// rappel de la veille : tâche planifiée protégée, une fois, jamais pour une réservation du jour même ou annulée
+await clear()
+await db.query('delete from reservations')
+const remind = async (authorization: string) => {
+  on('gestion')
+  return (await reminders.GET(req('GET', undefined, { authorization }))).status
+}
+const old = [randomUUID(), randomUUID(), randomUUID(), randomUUID()]
+for (const [i, more] of [`now() - interval '3 days', 'confirmed', 'veille@exemple.fr'`, `now(), 'confirmed', 'jour@exemple.fr'`, `now() - interval '3 days', 'cancelled', 'annule@exemple.fr'`, `now() - interval '3 days', 'confirmed', ''`].entries())
+  await db.query(`insert into reservations (id, date, time, party, name, created_at, status, email) values ($1, $2, 1200, 2, 'x', ${more})`, [old[i], addDays(now.date, 1)])
+for (const bad of ['', 'Bearer ', 'Bearer undefined', 'Bearer faux']) assert.equal(await remind(bad), 401)
+assert.equal(await remind(`Bearer ${process.env.CRON_SECRET}`), 200)
+assert.equal(await remind(`Bearer ${process.env.CRON_SECRET}`), 200)
+assert.deepEqual(sent.map((m) => m.to[0].email), ['veille@exemple.fr'])
+delete process.env.CRON_SECRET
+assert.equal(await remind('Bearer undefined'), 401)
+
+// rappel resté en attente jusqu'au lendemain : « À demain » serait faux, il est abandonné
+await clear()
+await db.query(`update reservations set date = $2, time = 1439 where id = $1`, [old[0], now.date])
+await db.query(`insert into emails (id, kind, reservation) values (gen_random_uuid(), 'reminder', $1)`, [old[0]])
+await due()
+await settled()
+assert.deepEqual([sent.length, (await queue())[0].status], [0, 'dropped'])
+
+// réponse perdue, adresse corrigée, demande renvoyée : une seule réservation, une seule commande, la bonne adresse est écrite
+for (const kind of ['reservation', 'commande']) {
+  await clear()
+  await db.query('delete from orders; delete from reservations; delete from attempts')
+  brevo = kind === 'commande' ? 0 : 201 // à la commande, le premier e-mail n'a même pas pu partir
+  const rid = randomUUID()
+  const wrong = { email: 'fotue@exemple.fr' }
+  const right = { email: 'juste@exemple.fr' }
+  const again = kind === 'reservation' ? (x: object) => book({ ...ask, ...x }, rid) : (x: object) => buy(cart(x), rid)
+  assert.equal((await again(wrong)).status, 200)
+  await new Promise((r) => setTimeout(r, 100))
+  brevo = 201
+  assert.equal((await again(right)).status, 200)
+  assert.equal((await again(right)).status, 200)
+  await due()
+  await settled()
+  const table = kind === 'reservation' ? 'reservations' : 'orders'
+  assert.deepEqual((await db.query(`select email from ${table}`)).rows, [right])
+  assert.equal(sent.filter((m) => m.to[0].email === right.email).length, 1)
+  assert.equal(sent.filter((m) => m.to[0].email === 'maison@exemple.fr').length, 1)
+}
+
+// rétablie PENDANT que l'annulation part : le client reçoit aussi la correction
+await clear()
+await db.query('delete from orders; delete from reservations; delete from attempts')
+const race = randomUUID()
+await book(ask, race)
+await settled()
+sent = []
+await act({ action: 'status', id: race, date, status: 'cancelled' })
+let release = () => {}
+slow = new Promise((r) => (release = r))
+await due()
+await until(async () => (await queue()).some((m) => m.status === 'sending'))
+await act({ action: 'status', id: race, date, status: 'confirmed' })
+release()
+slow = null
+await until(() => sent.length === 1)
+await due()
+await settled()
+assert.deepEqual(sent.map((m) => /annulée|mise à jour/.exec(m.subject)?.[0]), ['annulée', 'mise à jour'])
+
+// adresse refusée puis corrigée par la maison : l'alerte s'efface
+await clear()
+brevo = 400
+await act({ action: 'edit', id: race, details: { ...ask, email: 'fausse@exemple.fr' } })
+await due()
+await settled()
+const alerted = async () => {
+  on('gestion')
+  return (await read(await staff.GET(req('GET', undefined, cookie)))).body.state.reservations.find((r) => r.id === race)?.mailFailed
+}
+assert.equal(await alerted(), true)
+brevo = 201
+await act({ action: 'edit', id: race, details: ask })
+await due()
+await settled()
+assert.equal(await alerted(), false)
+
+// déjà accepté par Brevo, réponse perdue : le second essai répond « doublon », c'est parti, pas un échec
+await clear()
+brevo = 400
+refusal = 'duplicate_parameter'
+await act({ action: 'edit', id: race, details: { ...ask, time: 1215 } })
+await due()
+await settled()
+assert.equal((await queue())[0].status, 'sent')
+brevo = 201
+
+// vers une même adresse, 10 confirmations par jour au plus ; la demande passe quand même, la page n'annonce rien, et un refus ne compte pas
+await clear()
+await db.query('delete from reservations; delete from attempts')
+const target = (i: number) => (i % 2 ? 'Cible@exemple.fr' : 'cible@exemple.fr')
+for (let i = 0; i < 12; i++) assert.equal((await book(d({ time: 1207, email: target(i) }))).status, 409)
+const told = []
+for (let i = 0; i < 11; i++) {
+  const r = await book(d({ party: 1, email: target(i) }))
+  assert.equal(r.status, 200)
+  told.push(!!(r.body.reservation as { email?: string }).email)
+}
+await settled()
+assert.deepEqual([told.filter(Boolean).length, told.at(-1)], [10, false])
+assert.equal(sent.filter((m) => /cible/i.test(m.to[0].email)).length, 10)
+assert.equal((await db.query(`select 1 from attempts where key ilike '%cible%'`)).rowCount, 0)
+// chaque e-mail se compose, avec son sujet et sa version texte
+for (const kind of ['booked', 'changed', 'cancelled', 'reminder', 'house-booked'] as const) assert.ok(compose(kind, d()).text.length > 80)
 
 // changer le mot de passe déconnecte
 on('gestion')

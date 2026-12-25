@@ -1,4 +1,4 @@
-import { addDays, isPhone, type Now, parisNow, servicesOn, STEP } from './booking.ts'
+import { addDays, isEmail, isPhone, type Now, parisNow, servicesOn, STEP } from './booking.ts'
 import type { HoursRow } from './openStatus.ts'
 
 /**
@@ -13,10 +13,10 @@ export type OrderSection = { id: string; label: string; items: OrderItem[] }
 /** Une ligne du panier. `choices` : le choix de chaque étape d'un menu, dans l'ordre. */
 export type Line = { item: string; choices: number[]; note: string; qty: number }
 export type OrderStatus = 'new' | 'preparing' | 'ready' | 'collected' | 'cancelled'
-export type OrderDetails = { date: string; time: number; name: string; phone: string; lines: Line[] }
+export type OrderDetails = { date: string; time: number; name: string; phone: string; email: string; lines: Line[] }
 /** Noms et prix figés à la commande : changer la carte ensuite ne change pas ce que le client doit. */
 export type PlacedLine = { name: string; cn?: string; choices: string[]; note: string; qty: number; unit: number }
-export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number }
+export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean }
 export type OrderSettings = {
   /** Temps de préparation annoncé (minutes). */
   prep: number
@@ -93,7 +93,7 @@ export const validLine = (menu: OrderSection[], l: Line) => {
 /** Contrôle refait au moment d'enregistrer : plat épuisé ou heure prise entre-temps. */
 export function checkOrder(state: ShopState, menu: OrderSection[], hours: HoursRow[], d: OrderDetails, now: Now = parisNow()): OrderRefusal | null {
   if (state.paused) return 'paused'
-  if (!d.name.trim() || !isPhone(d.phone) || d.lines.length === 0 || d.lines.length > MAX_LINES || !d.lines.every((l) => validLine(menu, l))) return 'invalid'
+  if (!d.name.trim() || !isPhone(d.phone) || !isEmail(d.email) || d.lines.length === 0 || d.lines.length > MAX_LINES || !d.lines.every((l) => validLine(menu, l))) return 'invalid'
   if (d.lines.some((l) => state.soldOut.includes(l.item))) return 'soldout'
   if (cartTotal(menu, d.lines) < state.settings.minimum * 100) return 'minimum'
   return pickupTimes(state, hours, d.date, now).includes(d.time) ? null : 'unavailable'

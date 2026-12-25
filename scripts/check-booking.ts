@@ -7,7 +7,7 @@ const hours = [
   { days: 'Lundi', slots: ['Fermé'] },
 ]
 const H = (h: number, m = 0) => h * 60 + m
-const r = (time: number, party: number, more: Partial<Reservation> = {}): Reservation => ({ id: `${time}-${party}`, date: '2026-12-15', time, party, name: 'A', phone: '0639980000', note: '', status: 'confirmed', source: 'site', ...more })
+const r = (time: number, party: number, more: Partial<Reservation> = {}): Reservation => ({ id: `${time}-${party}`, date: '2026-12-15', time, party, name: 'A', phone: '0639980000', email: '', note: '', status: 'confirmed', source: 'site', ...more })
 const state = (reservations: Reservation[] = [], closures: string[] = []): BookingState => ({ reservations, closures, settings: { seats: 10, duration: 90, lastArrival: 45, maxParty: 8, notice: 30 } })
 const now = { date: '2026-12-15', min: H(9) } // mardi
 const free = (s: BookingState, party = 2, date = '2026-12-15', n = now) => slotsOn(s, hours, date, party, n).filter((x) => x.state === 'free').map((x) => x.time)
@@ -31,7 +31,7 @@ assert.ok(free(state([], ['2026-12-15:soir'])).every((t) => t < H(16)))
 // prochain jour libre : saute le lundi
 assert.equal(nextFreeDay(state(), hours, '2026-12-21', 2, now), '2026-12-22')
 // contrôle à l'enregistrement
-const ask = { date: '2026-12-15', time: H(20), party: 2, name: 'A', phone: '06 39 98 00 00', note: '' }
+const ask = { date: '2026-12-15', time: H(20), party: 2, name: 'A', phone: '06 39 98 00 00', email: 'a@exemple.fr', note: '' }
 assert.equal(checkOnline(state(), hours, ask, now), null)
 assert.equal(checkOnline(busy, hours, ask, now), 'unavailable')
 assert.equal(checkOnline(state(), hours, { ...ask, time: H(20, 7) }, now), 'unavailable')

@@ -46,6 +46,7 @@ function Row({ r, onEdit }: { r: Reservation; onEdit: () => void }) {
         <p className={`text-base font-medium break-words ${off}`}>{r.name}</p>
         {r.note && <p className="break-words text-muted-foreground">{r.note}</p>}
         {r.phone && <Phone phone={r.phone} className="inline-flex min-h-8 items-center text-muted-foreground md:hidden" />}
+        {r.mailFailed && <p className="font-medium text-destructive">{staff.mailFailed}</p>}
         {!waiting && <Badge variant={BADGE[r.status]} className="mt-1 flex sm:hidden">{staff.status[r.status]}</Badge>}
       </TableCell>
       <TableCell className={`text-right text-base tabular-nums ${off}`}>{r.party}</TableCell>

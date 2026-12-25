@@ -15,7 +15,7 @@ function samples(): BookingState {
   const days: string[] = []
   const empty: BookingState = { reservations: [], closures: [], settings: bookingDefaults }
   for (let d = now.date; days.length < 3; d = addDays(d, 1)) if (isBookableDay(empty, invitation.hours, d, now)) days.push(d)
-  return { ...empty, reservations: bookingSamples.map(({ day, ...r }) => ({ ...r, id: crypto.randomUUID(), date: days[day], status: 'confirmed' })) }
+  return { ...empty, reservations: bookingSamples.map(({ day, ...r }) => ({ ...r, email: '', id: crypto.randomUUID(), date: days[day], status: 'confirmed' })) }
 }
 
 function read(): BookingState | null {
@@ -72,7 +72,7 @@ export async function book(details: Details): Promise<BookResult> {
   }
   const reservation: Reservation = { ...details, name: details.name.trim(), phone: details.phone.trim(), note: details.note.trim(), id: crypto.randomUUID(), status: 'confirmed', source: 'site' }
   commit({ ...s, reservations: [...s.reservations, reservation] })
-  return { ok: true, reservation }
+  return { ok: true, reservation: { ...reservation, email: '' } } // rien n'est envoyé : la page n'annonce pas d'e-mail
 }
 
 /** Côté restaurant : pas de contrôle de capacité, la maison décide (le formulaire signale les créneaux complets). */

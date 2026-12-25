@@ -6,7 +6,7 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 |---|---|---|
 | Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
 | Root Directory | vide | `gestion` |
-| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/session.ts` |
+| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts` |
 | Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
 Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
@@ -49,7 +49,9 @@ Les aperçus Vercel demandent en principe une connexion : pour les gérants, cr�
 
 ## Mettre à jour la base
 
-Quand `db/schema.sql` change : le recoller en entier dans Neon → SQL Editor → Run, **avant** de fusionner. Les données et les mots de passe restent. Sans cela, l'onglet Commandes affiche « Le serveur ne répond pas » ; les réservations, elles, continuent.
+Quand `db/schema.sql` change : le recoller en entier dans Neon → SQL Editor → Run, **avant** de fusionner. Les données et les mots de passe restent. Sans cela, le back-office en ligne affiche « Le serveur ne répond pas ».
+
+E-mails : variables et réglages dans `docs/emails.md`.
 
 ## Comment ça marche
 
@@ -67,4 +69,4 @@ Quand `db/schema.sql` change : le recoller en entier dans Neon → SQL Editor �
 
 ## Avant une vraie mise en ligne
 
-E-mails (confirmation, rappel, alerte au restaurant), un compte par personne avec double vérification, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.
+Un compte par personne avec double vérification, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.

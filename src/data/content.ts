@@ -1,6 +1,6 @@
 // Textes issus de docs/copywriting_complet_l_hirondelle.md — ne rien inventer ici.
 
-import { hours } from './hours'
+import { hours, restaurant } from './hours'
 import { menu, secretMenu, type MenuSection as CarteSection } from './menu'
 
 export type HeroContent = {
@@ -31,9 +31,9 @@ export const hero: HeroContent = {
 export type Phone = { display: string; tel: string }
 
 export const contact: { phone: Phone | null; mapsHref: string } = {
-  // numéro du restaurant (donné par le propriétaire) : active tous les liens tel: (header, barre mobile, footer)
-  phone: { display: '05 56 44 37 34', tel: '+33556443734' },
-  mapsHref: "https://www.google.com/maps/search/?api=1&query=L'Hirondelle%2C+43+Quai+Richelieu%2C+33000+Bordeaux",
+  // numéro du restaurant (hours.ts, donné par le propriétaire) : active tous les liens tel: (header, barre mobile, footer)
+  phone: restaurant.phone,
+  mapsHref: restaurant.mapsHref,
 }
 
 /** Photo du shooting : sans `src`, un emplacement « Photo à venir » marqué s'affiche (jamais une fausse photo). */
@@ -206,7 +206,7 @@ export const invitation: InvitationContent = {
   navLabel: 'Navigation',
   text: 'À deux pas du Pont de Pierre, face à la Garonne.',
   addressLabel: 'Adresse',
-  address: { street: '43 Quai Richelieu', city: '33000 Bordeaux' },
+  address: { street: restaurant.street, city: restaurant.city },
   hoursLabel: 'Horaires',
   hours,
   accessLabel: 'Accès',
@@ -307,12 +307,14 @@ export const booking = {
   detailsTitle: 'À quel nom ?',
   name: 'Nom',
   phone: 'Téléphone',
+  email: 'E-mail',
   note: 'Un mot pour la maison (facultatif)',
   privacy: 'Vos coordonnées servent uniquement à cette réservation.',
   submit: 'Réserver',
   unavailable: 'Cette table vient d’être prise. Choisissez une autre heure.',
-  invalid: 'Vérifiez le nom et le numéro de téléphone (10 chiffres).',
+  invalid: 'Vérifiez le nom, le téléphone (10 chiffres) et l’e-mail.',
   doneTitle: 'C’est réservé',
+  mailTo: (address: string) => `Un e-mail de confirmation part à ${address}. Rien reçu ? Regardez dans les indésirables.`,
   doneText: 'Un empêchement ? Appelez-nous.',
   another: 'Autre réservation',
   demo: testServer ? 'Version de test : cette réservation ne compte pas. Pour réserver vraiment :' : 'Démonstration : rien n’est envoyé au restaurant. Pour réserver vraiment :',
@@ -375,6 +377,8 @@ export const staff = {
   },
   saved: 'Réglages enregistrés.',
   note: 'Note',
+  emailOptional: 'E-mail (facultatif)',
+  mailFailed: 'E-mail non parti : appelez le client',
   demo: testServer ? 'Version de test : réservations d’essai.' : 'Démonstration : réservations fictives, gardées dans ce navigateur. Pas de mot de passe.',
   loginTitle: 'Gestion des réservations',
   password: 'Mot de passe',

@@ -8,7 +8,7 @@ import { call, codeOf, remoteStore, requestIds } from './remote'
 /** Commandes sur le serveur de test (api/order.ts, gestion/api/orders.ts). Le client ne reçoit que les retraits pris et le suivi de sa commande. */
 type Progress = { number: number; status: OrderStatus; date: string; time: number }
 type Shop = ShopState & { progress: Progress | null }
-type Answer = { state: ShopState; progress: Progress | null }
+type Answer = { state: ShopState; progress: Progress | null; /** Un e-mail de confirmation part. */ mail?: boolean }
 
 const empty = { orders: [], paused: false, soldOut: [], settings: orderDefaults }
 
@@ -41,20 +41,23 @@ const REFUSALS: OrderRefusal[] = ['invalid', 'unavailable', 'soldout', 'paused',
 export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   const name = d.name.trim()
   const phone = d.phone.trim()
+  // sans l'adresse : corrigée après une coupure, elle remplace la première au lieu de créer une seconde commande ;
   // sans l'heure : après une coupure, le premier créneau libre a pu changer, mais c'est toujours la même commande
   const id = ids.of({ name, phone, lines: d.lines })
   try {
     let placed: Progress | null = null
+    let email = ''
     await shop.change(async () => {
-      const { state, progress } = await call<Answer>('order', 'POST', { id, details: { ...d, name, phone }, total: cartTotal(takeaway, d.lines) })
+      const { state, progress, mail } = await call<Answer>('order', 'POST', { id, details: { ...d, name, phone }, total: cartTotal(takeaway, d.lines) })
       placed = progress
+      email = mail ? d.email : ''
       tracked = id
       return { ...state, progress }
     })
     if (!placed) return { ok: false, reason: 'network' }
     ids.done()
     const lines = placeLines(takeaway, d.lines)
-    return { ok: true, order: { ...(placed as Progress), id, name, phone, lines, total: placedTotal(lines) } }
+    return { ok: true, order: { ...(placed as Progress), id, name, phone, email, lines, total: placedTotal(lines) } }
   } catch (e) {
     const reason = REFUSALS.find((r) => r === codeOf(e))
     if (reason) await shop.refresh() // on montre l'état réel avant de redemander

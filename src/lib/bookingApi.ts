@@ -24,12 +24,14 @@ export function connect(next: View) {
 }
 
 const ids = requestIds()
+/** Sans l'adresse : corrigée après une coupure, elle remplace la première au lieu de créer une seconde réservation. */
+const idOf = (d: Details) => ids.of({ ...d, email: '' })
 
 export async function book(details: Details): Promise<BookResult> {
   try {
     let reservation: Reservation | null = null
     await store.change(async () => {
-      const result = await call<{ reservation: Reservation; state: BookingState }>('booking', 'POST', { id: ids.of(details), details })
+      const result = await call<{ reservation: Reservation; state: BookingState }>('booking', 'POST', { id: idOf(details), details })
       reservation = result.reservation
       return result.state
     })

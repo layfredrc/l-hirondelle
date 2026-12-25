@@ -26,7 +26,7 @@ assert.equal(pickupTimes(state, hours, '2026-12-24', thursday).at(-1), 22 * 60 +
 assert.deepEqual(firstPickup(state, hours, { date: '2026-12-27', min: 23 * 60 }), { date: '2026-12-29', time: 750 }) // lundi fermé
 assert.ok(!pickupDays(state, hours, thursday).includes('2026-12-28'))
 
-const d = { date: '2026-12-24', time: 765, name: 'Exemple', phone: '06 39 98 00 01', lines: [duck] }
+const d = { date: '2026-12-24', time: 765, name: 'Exemple', phone: '06 39 98 00 01', email: 'a@exemple.fr', lines: [duck] }
 const check = (s: Partial<OrderState> = {}, more = {}) => checkOrder({ ...state, ...s }, menu, hours, { ...d, ...more }, thursday)
 assert.equal(check(), null)
 const full = Array.from({ length: 4 }, () => ({ date: d.date, time: d.time, status: 'new' }) as Order)
@@ -37,5 +37,5 @@ assert.equal(check({ soldOut: ['menu'] }), 'soldout')
 assert.equal(check({ settings: { ...orderDefaults, minimum: 25 } }), 'minimum')
 assert.equal(check({ settings: { ...orderDefaults, minimum: 22 } }), null)
 assert.equal(check({}, { time: 720 }), 'unavailable')
-for (const bad of [{ lines: [] }, { lines: [{ ...duck, choices: [] }] }, { lines: [{ ...duck, choices: [9] }] }, { lines: [{ ...riz, qty: -1 }] }, { lines: [{ ...riz, item: 'x' }] }, { phone: '1' }, { name: ' ' }]) assert.equal(check({}, bad), 'invalid')
+for (const bad of [{ lines: [] }, { lines: [{ ...duck, choices: [] }] }, { lines: [{ ...duck, choices: [9] }] }, { lines: [{ ...riz, qty: -1 }] }, { lines: [{ ...riz, item: 'x' }] }, { phone: '1' }, { email: 'a@b' }, { name: ' ' }]) assert.equal(check({}, bad), 'invalid')
 console.log('order OK')

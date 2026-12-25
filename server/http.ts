@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { type Details, isDate } from '../src/lib/booking.ts'
+import { type Details, isDate, isEmail } from '../src/lib/booking.ts'
 
 /** Refus prévu, avec son code pour l'écran ; toute autre erreur devient un 500 sans détail. */
 export class Refused extends Error {
@@ -71,14 +71,22 @@ export const text = (v: unknown, max: number) => {
   if (s === null || s.length > max) throw new Refused(400, 'invalid')
   return s
 }
+/** Adresse facultative ici ; le site l'exige (checkOnline, checkOrder). */
+export const email = (v: unknown) => {
+  const s = text(v ?? '', 254)
+  if (s && !isEmail(s)) throw new Refused(400, 'invalid')
+  return s
+}
 export function details(v: unknown): Details {
   if (!v || typeof v !== 'object') throw new Refused(400, 'invalid')
   const d = v as Record<string, unknown>
   const name = text(d.name, 80)
   if (!name) throw new Refused(400, 'invalid')
-  return { date: day(d.date), time: whole(d.time, 0, 1439), party: whole(d.party, 1, 99), name, phone: text(d.phone, 24), note: text(d.note, 300) }
+  return { date: day(d.date), time: whole(d.time, 0, 1439), party: whole(d.party, 1, 99), name, phone: text(d.phone, 24), email: email(d.email), note: text(d.note, 300) }
 }
 
+const hashed = (kind: string, value: string) => `${kind}:${createHmac('sha256', process.env.DATABASE_URL ?? '').update(value).digest('hex').slice(0, 32)}`
 /** Clé d'essais par visiteur : l'IP y est hachée. x-real-ip est posée par Vercel, le visiteur ne peut pas la choisir. */
-export const visitor = (request: Request, kind: string) => 
-  `${kind}:${createHmac('sha256', process.env.DATABASE_URL ?? '').update(request.headers.get('x-real-ip') ?? 'local').digest('hex').slice(0, 32)}`
+export const visitor = (request: Request, kind: string) => hashed(kind, request.headers.get('x-real-ip') ?? 'local')
+/** Clé d'essais par destinataire, hachée aussi : le site ne doit pas servir à inonder la boîte de quelqu'un. */
+export const recipient = (address: string) => hashed('mail', address.toLowerCase())
