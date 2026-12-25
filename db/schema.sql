@@ -157,12 +157,22 @@ create table if not exists printer (
   problem text not null default '' check (problem in ('', 'paper', 'cover', 'error'))
 );
 
+-- Clients importés d'un fichier (gestion/server/customers.ts). `key` : téléphone ou e-mail, règle de customerKey (src/lib/customers.ts).
+create table if not exists customers (
+  key text primary key check (length(key) between 1 and 254),
+  name text not null default '' check (length(name) <= 80),
+  phone text not null default '' check (length(phone) <= 24),
+  email text not null default '' check (length(email) <= 254),
+  note text not null default '' check (length(note) <= 300),
+  updated_at timestamptz not null default now()
+);
+
 -- Deux accès séparés. Le mot de passe de chacun se choisit à part (docs/reservation-serveur.md), jamais dans ce fichier.
 do $$ begin
   if not exists (select from pg_roles where rolname = 'hirondelle_site') then create role hirondelle_site login; end if;
   if not exists (select from pg_roles where rolname = 'hirondelle_gestion') then create role hirondelle_gestion login; end if;
 end $$;
-revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails, tickets, printer from public, hirondelle_site, hirondelle_gestion;
+revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails, tickets, printer, customers from public, hirondelle_site, hirondelle_gestion;
 revoke all on function same_request, count_attempt, order_progress, same_order, email_sent, correct_email from public;
 grant usage on schema public to hirondelle_site, hirondelle_gestion;
 
@@ -190,6 +200,9 @@ grant select, insert, delete on sold_out to hirondelle_gestion;
 grant insert (id, kind, reservation, order_id, next_at) on emails to hirondelle_site;
 grant execute on function email_sent, correct_email to hirondelle_site;
 grant select, insert, update, delete on emails to hirondelle_gestion;
+
+-- clients importés : la gestion seulement ; un client peut demander à en être retiré
+grant select, insert, update, delete on customers to hirondelle_gestion;
 
 -- impression : la gestion seulement
 grant select, insert, update, delete on tickets to hirondelle_gestion;

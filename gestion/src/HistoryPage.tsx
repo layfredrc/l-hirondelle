@@ -1,18 +1,17 @@
-import { Fragment, type ReactNode, useDeferredValue, useEffect, useState } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, UsersIcon } from 'lucide-react'
-import { booking, staff, staffHistory, staffOrders } from '../../src/data/content'
-import { formatDate, parisNow } from '../../src/lib/booking'
-import { type HistoryPage as Page, type HistoryQuery, ORDER_STATUSES, PAGE, STATUSES } from '../../src/lib/history'
+import { Fragment, useState } from 'react'
+import { ChevronDownIcon, ReceiptTextIcon, SearchIcon, UsersIcon } from 'lucide-react'
+import { booking, receipt, staff, staffHistory, staffOrders } from '../../src/data/content'
+import { type HistoryQuery, ORDER_STATUSES, type PastOrder, STATUSES } from '../../src/lib/history'
 import { loadOrders, loadReservations } from '../../src/lib/historyStore'
 import { fmt } from '../../src/lib/openStatus'
 import { euros } from '../../src/lib/order'
-import { queries } from './attempt'
 import { PageHeader } from './PageHeader'
+import { Paged } from './Paged'
+import { shortDate, usePage, useSettled } from './paging'
 import { Phone } from './Phone'
+import { ReceiptDialog } from './ReceiptDialog'
 import { BookingStatus, OrderStatusBadge } from './Status'
 import { Button } from './ui/button'
-import { Card } from './ui/card'
 import { Input } from './ui/input'
 import { Segmented } from './ui/segmented'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
@@ -20,30 +19,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 
 type Kind = 'orders' | 'reservations'
 const ALL = 'all'
-/** L'année seulement quand ce n'est pas la nôtre. */
-const shortDate = (date: string) => formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', ...(date.slice(0, 4) === parisNow().date.slice(0, 4) ? {} : { year: 'numeric' }) })
-
-/** La frappe attend une courte pause avant d'interroger le serveur. */
-function useSettled(value: string) {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setSettled(value), 250)
-    return () => clearTimeout(id)
-  }, [value])
-  return settled
-}
-
-/** Page affichée ; la suivante est déjà demandée, et l'ancienne reste visible en attendant. */
-function usePage<T>(kind: Kind, load: (query: HistoryQuery) => Promise<Page<T>>, query: HistoryQuery) {
-  const options = (page: number) => ({ queryKey: ['historique', kind, query.q, query.status, page], queryFn: () => load({ ...query, page }) })
-  const result = useQuery({ ...options(query.page), placeholderData: keepPreviousData })
-  const more = !!result.data && (query.page + 1) * PAGE < result.data.total
-  const { q, status, page } = query
-  useEffect(() => {
-    if (more) void queries.prefetchQuery({ queryKey: ['historique', kind, q, status, page + 1], queryFn: () => load({ q, status, page: page + 1 }) })
-  }, [more, kind, load, q, status, page])
-  return result
-}
 
 /** Tout ce qui est passé, commandes ou réservations, du plus récent au plus ancien. */
 export default function HistoryPage() {
@@ -83,37 +58,13 @@ export default function HistoryPage() {
 
 type ListProps = { query: HistoryQuery; onPage: (page: number) => void; onClear: (() => void) | null }
 
-/** Tableau, états vides et pagination, communs aux deux historiques. */
-function Paged({ result, query, onPage, onClear, children }: ListProps & { result: { data?: { total: number }; isError: boolean; isPlaceholderData: boolean; refetch: () => unknown }; children: ReactNode }) {
-  const total = result.data?.total
-  const waiting = useDeferredValue(result.isPlaceholderData)
-  if (total === undefined)
-    return result.isError ? (
-      <Card role="alert" className="items-start gap-3 px-6"><p>{staff.offline}</p><Button variant="outline" onClick={() => void result.refetch()}>{staff.retry}</Button></Card>
-    ) : (
-      <div role="status" className="h-96 rounded-xl bg-muted motion-safe:animate-pulse"><span className="sr-only">{staff.loading}</span></div>
-    )
-  if (total === 0) return <Card className="items-center gap-3 px-6 py-12 text-muted-foreground"><p role="status">{staffHistory.none}</p>{onClear && <Button variant="outline" onClick={onClear}>{staffHistory.clear}</Button>}</Card>
-  const last = Math.ceil(total / PAGE) - 1
-  return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div aria-busy={waiting} className={`px-2 transition-opacity ${waiting ? 'opacity-60' : ''}`}>{children}</div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
-        <p role="status" className="text-sm text-muted-foreground tabular-nums">{staffHistory.range(query.page * PAGE + 1, Math.min(total, (query.page + 1) * PAGE), total)}</p>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={query.page === 0} onClick={() => onPage(query.page - 1)}><ChevronLeftIcon />{staffHistory.prev}</Button>
-          <Button variant="outline" size="sm" disabled={query.page >= last} onClick={() => onPage(query.page + 1)}>{staffHistory.next}<ChevronRightIcon /></Button>
-        </div>
-      </div>
-    </Card>
-  )
-}
-
 function PastOrders(props: ListProps) {
   const result = usePage('orders', loadOrders, props.query)
   const [open, setOpen] = useState<string | null>(null)
+  const [ticket, setTicket] = useState<PastOrder | null>(null)
   return (
-    <Paged {...props} result={result}>
+    <Paged onPage={props.onPage} onClear={props.onClear} page={props.query.page} result={result}>
+      {ticket && <ReceiptDialog meal={{ order: ticket }} onClose={() => setTicket(null)} />}
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -156,6 +107,7 @@ function PastOrders(props: ListProps) {
                         </li>
                       ))}
                     </ul>
+                    {o.status !== 'cancelled' && <Button variant="outline" size="sm" className="mt-3" onClick={() => setTicket(o)}><ReceiptTextIcon />{receipt.action}</Button>}
                   </TableCell>
                 </TableRow>
               )}
@@ -170,7 +122,7 @@ function PastOrders(props: ListProps) {
 function PastReservations(props: ListProps) {
   const result = usePage('reservations', loadReservations, props.query)
   return (
-    <Paged {...props} result={result}>
+    <Paged onPage={props.onPage} onClear={props.onClear} page={props.query.page} result={result}>
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

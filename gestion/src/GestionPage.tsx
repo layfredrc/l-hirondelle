@@ -7,19 +7,20 @@ import Agenda from './Agenda'
 import { queries } from './attempt'
 import { useBookingNews } from './bookingNews'
 import { useArrivals } from './chime'
+import Clients from './Clients'
 import HistoryPage from './HistoryPage'
 import Home from './Home'
 import Orders from './Orders'
 import { type ScreenId, Shell } from './Shell'
 import { StaffGate } from './StaffGate'
 
-const SCREENS: Record<ScreenId, ComponentType> = { accueil: Home, commandes: Orders, reservations: Agenda, historique: HistoryPage }
+const SCREENS: Record<ScreenId, ComponentType> = { accueil: Home, commandes: Orders, reservations: Agenda, clients: Clients, historique: HistoryPage }
 const current = (): ScreenId => {
   const id = window.location.hash.slice(1).split('/')[0]
   return id in SCREENS ? (id as ScreenId) : 'accueil'
 }
 
-/** Back-office, en shadcn/ui : accueil et chiffres, commandes à emporter, réservations, historique. */
+/** Back-office, en shadcn/ui : accueil et chiffres, commandes à emporter, réservations, clients, historique. */
 export function GestionPage() {
   return (
     <QueryClientProvider client={queries}>

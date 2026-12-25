@@ -1,11 +1,14 @@
 // node --experimental-strip-types scripts/check-order.ts
 import assert from 'node:assert/strict'
 import { hours, orderDefaults } from '../src/data/hours.ts'
+import { amount } from '../src/lib/customers.ts'
 import { addLine, cartTotal, cents, checkOrder, choice, firstPickup, type Line, type Order, type OrderSection, type OrderState, pickupDays, pickupTimes, placedTotal, placeLines } from '../src/lib/order.ts'
 
 assert.deepEqual([cents('20,90 €'), cents('18,00 €'), cents('2 €'), cents(undefined), cents('Prix à venir')], [2090, 1800, 200, null, null])
 assert.deepEqual(choice('Canard au curry rouge (+ 2 €)'), { label: 'Canard au curry rouge', extra: 200 })
 assert.deepEqual(choice('Coupe de glace (deux parfums)'), { label: 'Coupe de glace (deux parfums)', extra: 0 })
+// montant d'une note de repas, tapé à la main
+assert.deepEqual(['42', '42,5', '42.50 €', '0', '4,567', 'abc', ''].map(amount), [4200, 4250, 4250, null, null, null, null])
 
 const menu: OrderSection[] = [{ id: 's', label: 'S', items: [
   { id: 'riz', name: 'Riz', price: 220, courses: [] },

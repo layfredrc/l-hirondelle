@@ -1,12 +1,13 @@
 # Back-office (`gestion/`)
 
-React, shadcn/ui, TanStack Query. Quatre écrans, un cadre commun (`Shell.tsx`) : barre latérale, onglets en bas sur téléphone.
+React, shadcn/ui, TanStack Query. Cinq écrans, un cadre commun (`Shell.tsx`) : barre latérale, onglets en bas sur téléphone.
 
 | Écran | Contenu |
 |---|---|
 | Accueil | À accepter, commandes et réservations du jour, prochains retraits et arrivées, chiffres sur 7 jours, 30 jours ou 3 mois |
 | Commandes | Trois colonnes, temps restant avant le retrait ; ticket à glisser d'une colonne à l'autre, retour à l'étape d'avant |
 | Réservations | La journée, service par service ; aujourd'hui, le service en cours d'abord |
+| Clients | Répertoire, 20 par page : recherche (nom, téléphone, e-mail), tri (récents, habitués, A à Z), fiche avec commandes, réservations et tickets ; import et export Excel ou CSV |
 | Historique | Commandes ou réservations, 20 par page, recherche (nom, téléphone, n°) et statut |
 
 ## Les chiffres
@@ -14,6 +15,27 @@ React, shadcn/ui, TanStack Query. Quatre écrans, un cadre commun (`Shell.tsx`) 
 - **Réservations et couverts** : attendus ou arrivés ; les tables pas venues et les annulations sont à part.
 - Aujourd'hui compte dans la période ; la comparaison porte sur la période de même durée juste avant.
 - Les essais comptent comme le reste : vider les tables avant l'ouverture.
+
+## Le répertoire client
+- Il se déduit des commandes et des réservations, complétées par les clients importés (`src/lib/customers.ts`, `gestion/server/customers.ts`, table `customers`).
+- Un client = un téléphone, écrit avec 0, 33 ou +33 ; à défaut, un e-mail. Sans l'un ni l'autre, pas de fiche : la réservation reste dans l'historique.
+- Nom et coordonnées : ceux de la dernière demande. Les annulations ne comptent pas, les absences sont signalées.
+- Données personnelles : la durée de conservation à fixer avant l'ouverture (`reservation-serveur.md`) vaut aussi pour lui.
+
+## Importer et exporter des clients
+- **Avant la mise en ligne** : rejouer `db/schema.sql` dans Neon (table `customers`), sinon l'écran « Clients » ne répond pas.
+- Import (`ImportDialog.tsx`, `src/lib/customerFile.ts`) : `.xlsx` ou CSV (virgule, point-virgule, tabulation, UTF-8 ou Windows), 10 000 lignes et 5 Mo au plus, première feuille seulement. Le fichier est lu dans le navigateur ; les colonnes sont reconnues, puis corrigées à la main, avec un aperçu.
+- Un téléphone ou un e-mail par ligne, sinon elle est ignorée et signalée. Un client déjà connu est complété : la case remplie du fichier l'emporte, la case vide n'efface rien. Un 0 perdu par Excel est remis.
+- Après l'import, on peut retirer les nouveaux d'un coup ; sur une fiche, « Retirer les informations importées » (demande d'un client). Ses commandes et réservations restent.
+- Export : tout le répertoire. Les fichiers exportés se réimportent. En CSV, une apostrophe protège les textes qu'Excel prendrait pour une formule.
+- Bibliothèques `read-excel-file` et `write-excel-file`, chargées à la demande, version sans « worker » (interdits par la CSP).
+- Ces fichiers contiennent des données personnelles : n'importer que des clients informés, et ne rien leur envoyer sans leur accord.
+
+## Le ticket client
+- `ReceiptDialog.tsx`, ouvert depuis une fiche, une commande (menu du ticket, « Terminées ») ou l'historique : **plats**, **note de repas**, ou **les deux** (deux feuilles).
+- Repas en salle : les plats et l'addition ne sont pas dans la base. Seule la note est possible, et la maison recopie le montant de la caisse ; il n'est pas enregistré.
+- Imprimé par le navigateur, sur l'imprimante de l'appareil (rouleau de 80 mm ou A4). L'imprimante de cuisine (`impression.md`) n'est pas utilisée.
+- Ni SIRET ni TVA tant que la maison ne les a pas donnés : le ticket dit qu'il ne remplace pas celui de la caisse. « ESSAI » disparaît avec `TEST` (`src/data/emails.ts`).
 
 ## Changer l'étape d'une commande
 - **Glisser le ticket** (`OrderDrag.tsx`, `@dnd-kit/core`) vers n'importe quelle étape, dans les deux sens : tout de suite à la souris, après un court appui au doigt. Pendant le geste, une barre en bas propose « Remise », et toutes les étapes sur téléphone. Annuler reste dans le menu.

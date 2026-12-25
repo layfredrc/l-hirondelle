@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { BellIcon, BellOffIcon, BirdIcon, CalendarDaysIcon, ExternalLinkIcon, HistoryIcon, LayoutDashboardIcon, LogOutIcon, RotateCcwIcon, ShoppingBagIcon, TriangleAlertIcon, Volume2Icon } from 'lucide-react'
-import { bookingHref, orderHref, staff, staffHistory, staffHome, staffOrders } from '../../src/data/content'
+import { BellIcon, BellOffIcon, BirdIcon, CalendarDaysIcon, ExternalLinkIcon, HistoryIcon, LayoutDashboardIcon, LogOutIcon, RotateCcwIcon, ShoppingBagIcon, TriangleAlertIcon, UsersIcon, Volume2Icon } from 'lucide-react'
+import { bookingHref, orderHref, staff, staffClients, staffHistory, staffHome, staffOrders } from '../../src/data/content'
 import { logout, resetDemo, useConnection } from '../../src/lib/bookingStore'
+import { resetCustomers } from '../../src/lib/historyStore'
 import { resetOrders, useBoard, useBoardConnection } from '../../src/lib/orderStore'
 import { attempt } from './attempt'
 import { setSound, useSound } from './chime'
@@ -12,6 +13,7 @@ const NAV = [
   { id: 'accueil', label: staffHome.title, Icon: LayoutDashboardIcon },
   { id: 'commandes', label: staffOrders.title, Icon: ShoppingBagIcon },
   { id: 'reservations', label: staff.title, Icon: CalendarDaysIcon },
+  { id: 'clients', label: staffClients.title, Icon: UsersIcon },
   { id: 'historique', label: staffHistory.title, Icon: HistoryIcon },
 ] as const
 export type ScreenId = (typeof NAV)[number]['id']
@@ -55,7 +57,7 @@ export function Shell({ current, waiting, news, children }: { current: ScreenId;
             <>
               <Button variant="ghost" className="justify-start max-xl:hidden" asChild><a href={bookingHref} target="_blank"><ExternalLinkIcon />{staffHome.siteBooking}<span className="sr-only"> (nouvel onglet)</span></a></Button>
               <Button variant="ghost" className="justify-start max-xl:hidden" asChild><a href={orderHref} target="_blank"><ExternalLinkIcon />{staffHome.siteOrder}<span className="sr-only"> (nouvel onglet)</span></a></Button>
-              <Button variant="ghost" className={tool} onClick={() => void attempt(async () => { await resetDemo?.(); await resetOrders?.() })}><RotateCcwIcon /><Text>{staff.reset}</Text></Button>
+              <Button variant="ghost" className={tool} onClick={() => void attempt(async () => { await resetDemo?.(); await resetOrders?.(); await resetCustomers?.() })}><RotateCcwIcon /><Text>{staff.reset}</Text></Button>
             </>
           )}
           <Button variant="ghost" className={tool} onClick={() => setSound(sound === 'off')}>{sound === 'off' ? <BellOffIcon className="text-destructive" /> : <BellIcon />}<Text>{sound === 'off' ? staffOrders.soundOff : staffOrders.soundOn}</Text></Button>
