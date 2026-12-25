@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { BellIcon, BellOffIcon, BirdIcon, CalendarDaysIcon, ExternalLinkIcon, HistoryIcon, LayoutDashboardIcon, LogOutIcon, RotateCcwIcon, ShoppingBagIcon, TriangleAlertIcon, Volume2Icon } from 'lucide-react'
-import { bookingHref, orderHref, staff, staffHistory, staffHome, staffOrders } from '../../src/data/content'
+import { BellIcon, BellOffIcon, BirdIcon, CalendarDaysIcon, ExternalLinkIcon, HistoryIcon, LayoutDashboardIcon, LogOutIcon, RotateCcwIcon, ShoppingBagIcon, TriangleAlertIcon, UsersIcon, Volume2Icon } from 'lucide-react'
+import { bookingHref, orderHref, staff, staffClients, staffHistory, staffHome, staffOrders } from '../../src/data/content'
 import { logout, resetDemo, useConnection } from '../../src/lib/bookingStore'
 import { resetOrders, useBoard, useBoardConnection } from '../../src/lib/orderStore'
 import { attempt } from './attempt'
@@ -12,6 +12,7 @@ const NAV = [
   { id: 'accueil', label: staffHome.title, Icon: LayoutDashboardIcon },
   { id: 'commandes', label: staffOrders.title, Icon: ShoppingBagIcon },
   { id: 'reservations', label: staff.title, Icon: CalendarDaysIcon },
+  { id: 'clients', label: staffClients.title, Icon: UsersIcon },
   { id: 'historique', label: staffHistory.title, Icon: HistoryIcon },
 ] as const
 export type ScreenId = (typeof NAV)[number]['id']

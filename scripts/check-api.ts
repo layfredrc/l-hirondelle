@@ -17,6 +17,8 @@ import { compose } from '../server/mail.ts'
 import { hours, orderDefaults } from '../src/data/hours.ts'
 import { takeaway } from '../src/data/takeaway.ts'
 import { addDays, type BookingState, type Details, nextFreeDay, parisNow } from '../src/lib/booking.ts'
+import { type Customer, customerKey, type CustomerVisits } from '../src/lib/customers.ts'
+import type { HistoryPage } from '../src/lib/history.ts'
 import { cartTotal, firstPickup, type Line, type OrderState, pickupTimes } from '../src/lib/order.ts'
 
 const url = process.env.TEST_DATABASE_URL
@@ -671,6 +673,33 @@ assert.equal(parcel.name, 'Emporté 3')
 assert.ok((await find('orders', `n° ${parcel.number}`)).rows.some((r) => r.id === parcel.id))
 assert.ok((await find('reservations', '')).rows.every((r) => r.date <= now.date))
 for (const bad of [{ view: 'x' }, { view: 'orders', page: -1, q: '', status: '' }, { view: 'orders', page: 0, q: '', status: "x' or 1=1" }, { view: 'days', from: 'x', to: longAgo }]) assert.equal((await past(bad)).status, 400)
+
+// répertoire : un client par téléphone, quelle que soit l'écriture, sinon par e-mail
+const client = (table: string, more: string, phone: string, email: string, on: string, status: string, name = 'Répertoire Un') =>
+  db.query(`insert into ${table} (id, date, time, name, phone, email, status, created_at, ${more.split('|')[0]}) values (gen_random_uuid(), $1, 1200, $2, $3, $4, $5, $1::date, ${more.split('|')[1]})`, [on, name, phone, email, status])
+const [dish, two] = [`lines, total|'[{"name":"Riz","choices":[],"note":"","qty":1,"unit":250}]', 250`, 'party|2']
+await client('orders', dish, '+33 7 55 44 33 22', '', longAgo, 'collected')
+await client('orders', dish, '07 55 44 33 22', '', longAgo, 'cancelled')
+await client('reservations', two, '0033755443322', 'un@exemple.fr', addDays(longAgo, 1), 'seated', 'Répertoire Nouveau')
+await client('reservations', two, '07.55.44.33.22', '', addDays(longAgo, -1), 'noshow')
+await client('reservations', two, '0755443322', '', addDays(now.date, 5), 'confirmed', 'Répertoire Nouveau')
+await client('reservations', two, '', 'Deux@Exemple.fr', longAgo, 'seated', 'Répertoire Deux')
+await client('reservations', two, '', '', longAgo, 'seated', 'Répertoire Inconnu')
+const clients = async (q: string, sort = 'recent', page = 0) => (await past({ view: 'customers', page, q, sort })).body as unknown as HistoryPage<Customer>
+const one: Customer = { key: customerKey('07 55 44 33 22', ''), name: 'Répertoire Nouveau', phone: '0755443322', email: 'un@exemple.fr', orders: 1, spent: 250, bookings: 2, noshow: 1, last: addDays(longAgo, 1), next: addDays(now.date, 5) }
+assert.deepEqual(await clients('+33 7 55 44'), { rows: [one], total: 1 })
+assert.deepEqual((await clients('répertoire', 'name')).rows.map((c) => [c.name, c.key]), [['Répertoire Deux', customerKey('', 'Deux@Exemple.fr')], ['Répertoire Nouveau', one.key]]) // sans coordonnées : pas de fiche
+assert.equal((await clients('UN@exemple')).total, 1)
+const loyal = (await clients('', 'loyal')).rows.map((c) => c.orders + c.bookings)
+assert.ok(loyal[0] > 1 && loyal.every((n, i) => i === 0 || n <= loyal[i - 1]))
+assert.equal(new Set([...(await clients('passée', 'name')).rows, ...(await clients('passée', 'name', 1)).rows].map((c) => c.key)).size, 40)
+const sheet = (await past({ view: 'customer', key: one.key })).body as unknown as CustomerVisits
+assert.deepEqual([sheet.orders.length, sheet.orders[0].lines[0].name, sheet.reservations.map((r) => r.date)], [2, 'Riz', [addDays(now.date, 5), addDays(longAgo, 1), addDays(longAgo, -1)]])
+assert.equal((await past({ view: 'customers', page: 0, q: '', sort: 'recent' }, {})).status, 401)
+assert.equal((await past({ view: 'customer', key: one.key }, {})).status, 401)
+for (const bad of [{ view: 'customers', page: 0, q: '', sort: 'name; drop' }, { view: 'customers', page: -1, q: '', sort: 'name' }, { view: 'customer', key: '' }]) assert.equal((await past(bad)).status, 400)
+await db.query(`delete from orders where name like 'Répertoire%'`)
+await db.query(`delete from reservations where name like 'Répertoire%'`)
 await db.query(`delete from orders where name like 'Emporté%'`)
 await db.query(`delete from reservations where date <= $1`, [longAgo])
 

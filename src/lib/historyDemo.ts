@@ -1,6 +1,7 @@
 import { bookingSamples, invitation, orderSamples } from '../data/content'
 import { takeaway } from '../data/takeaway'
 import { addDays, parisNow, type Reservation, servicesOn } from './booking'
+import { type Customer, customerKey, type CustomerQuery, type CustomerVisits, VISITS } from './customers'
 import { type Day, type HistoryPage, type HistoryQuery, NONE, PAGE, type PastOrder, type PastReservation, searchTerms } from './history'
 import { type OrderState, placedTotal, placeLines } from './order'
 
@@ -76,3 +77,54 @@ function page<T extends { date: string; time: number; name: string; phone: strin
 }
 export const loadOrders = async (query: HistoryQuery): Promise<HistoryPage<PastOrder>> => page(orders(), query)
 export const loadReservations = async (query: HistoryQuery): Promise<HistoryPage<PastReservation>> => page(reservations(), query)
+
+// --- répertoire client : mêmes règles que gestion/server/customers.ts
+type Contact = { phone: string; email?: string }
+const keyOf = (x: Contact) => customerKey(x.phone, x.email ?? '')
+
+function directory(): Customer[] {
+  const today = parisNow().date
+  const all = new Map<string, Customer>()
+  const meet = (x: Contact & { name: string; date: string }, active: boolean) => {
+    const key = keyOf(x)
+    if (!key) return null
+    const c = all.get(key) ?? { key, name: '', phone: '', email: '', orders: 0, spent: 0, bookings: 0, noshow: 0, last: null, next: null }
+    all.set(key, c)
+    Object.assign(c, { name: x.name, phone: x.phone || c.phone, email: x.email || c.email })
+    if (active && x.date <= today && (!c.last || x.date > c.last)) c.last = x.date
+    if (active && x.date > today && (!c.next || x.date < c.next)) c.next = x.date
+    return c
+  }
+  for (const o of orders()) {
+    const c = meet(o, o.status !== 'cancelled')
+    if (!c || o.status === 'cancelled') continue
+    c.orders++
+    c.spent += o.total
+  }
+  for (const r of reservations()) {
+    const active = r.status === 'confirmed' || r.status === 'seated'
+    const c = meet(r, active)
+    if (!c) continue
+    if (active) c.bookings++
+    if (r.status === 'noshow') c.noshow++
+  }
+  return [...all.values()]
+}
+
+const ORDER: Record<CustomerQuery['sort'], (a: Customer, b: Customer) => number> = {
+  recent: (a, b) => (b.last ?? b.next ?? '').localeCompare(a.last ?? a.next ?? ''),
+  loyal: (a, b) => b.orders + b.bookings - a.orders - a.bookings,
+  name: () => 0,
+}
+export async function loadCustomers({ page, q, sort }: CustomerQuery): Promise<HistoryPage<Customer>> {
+  const { name, phone } = searchTerms(q)
+  const rows = directory()
+    .filter((c) => !name || c.name.toLowerCase().includes(name) || c.email.toLowerCase().includes(name) || (phone !== '' && c.phone !== '' && c.key.includes(phone)))
+    .sort((a, b) => ORDER[sort](a, b) || a.name.localeCompare(b.name, 'fr'))
+  return { rows: rows.slice(page * PAGE, (page + 1) * PAGE), total: rows.length }
+}
+export async function loadCustomer(key: string): Promise<CustomerVisits> {
+  const mine = <T extends Contact & { date: string; time: number }>(all: T[]) =>
+    all.filter((x) => keyOf(x) === key).sort((a, b) => b.date.localeCompare(a.date) || b.time - a.time).slice(0, VISITS)
+  return { orders: mine(orders()), reservations: mine(reservations()) }
+}

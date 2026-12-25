@@ -1,4 +1,4 @@
 /** Chiffres et historique de la maison : serveur de test, ou démo dans le navigateur (comme bookingStore.ts). */
 const store = import.meta.env.VITE_BOOKING === 'api' ? await import('./historyApi') : await import('./historyDemo')
 
-export const { loadDays, loadOrders, loadReservations } = store
+export const { loadCustomer, loadCustomers, loadDays, loadOrders, loadReservations } = store
