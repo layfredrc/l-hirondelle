@@ -70,6 +70,13 @@ export function servicesOn(hours: HoursRow[], date: string): { id: ServiceId; st
   return slots.map(([start, end]) => ({ id: serviceOf(start), start, end }))
 }
 
+/** Service fini, et un autre à suivre le même jour : l'écran passe au suivant. Le dernier reste en cours jusqu'à minuit. */
+export function isOver(hours: HoursRow[], date: string, service: ServiceId, now: Now) {
+  const services = servicesOn(hours, date)
+  const end = services.find((s) => s.id === service)?.end
+  return date === now.date && end !== undefined && end <= now.min && services.some((s) => s.end > end)
+}
+
 /** Couverts assis à un instant donné. */
 const seatedAt = (state: BookingState, date: string, t: number, ignoreId?: string) =>
   state.reservations.reduce((n, r) => (r.date === date && r.id !== ignoreId && isActive(r) && r.time <= t && t < r.time + state.settings.duration ? n + r.party : n), 0)
