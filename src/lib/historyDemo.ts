@@ -1,7 +1,7 @@
 import { bookingSamples, invitation, orderSamples } from '../data/content'
 import { takeaway } from '../data/takeaway'
 import { addDays, parisNow, type Reservation, servicesOn } from './booking'
-import { type Customer, customerKey, type CustomerQuery, type CustomerVisits, VISITS } from './customers'
+import { type Contact, type Customer, customerKey, type CustomerQuery, type CustomerVisits, VISITS } from './customers'
 import { type Day, type HistoryPage, type HistoryQuery, NONE, PAGE, type PastOrder, type PastReservation, searchTerms } from './history'
 import { type OrderState, placedTotal, placeLines } from './order'
 
@@ -79,16 +79,19 @@ export const loadOrders = async (query: HistoryQuery): Promise<HistoryPage<PastO
 export const loadReservations = async (query: HistoryQuery): Promise<HistoryPage<PastReservation>> => page(reservations(), query)
 
 // --- répertoire client : mêmes règles que gestion/server/customers.ts
-type Contact = { phone: string; email?: string }
-const keyOf = (x: Contact) => customerKey(x.phone, x.email ?? '')
+const IMPORTED = 'hirondelle:clients-demo'
+const imported = () => stored<Contact>(IMPORTED, (list: Contact[]) => list)
+const keep = (list: Contact[]) => localStorage.setItem(IMPORTED, JSON.stringify(list))
+type Person = { phone: string; email?: string }
+const keyOf = (x: Person) => customerKey(x.phone, x.email ?? '')
 
 function directory(): Customer[] {
   const today = parisNow().date
   const all = new Map<string, Customer>()
-  const meet = (x: Contact & { name: string; date: string }, active: boolean) => {
+  const meet = (x: Person & { name: string; date: string }, active: boolean) => {
     const key = keyOf(x)
     if (!key) return null
-    const c = all.get(key) ?? { key, name: '', phone: '', email: '', orders: 0, spent: 0, bookings: 0, noshow: 0, last: null, next: null }
+    const c = all.get(key) ?? { key, name: '', phone: '', email: '', note: '', imported: false, orders: 0, spent: 0, bookings: 0, noshow: 0, last: null, next: null }
     all.set(key, c)
     Object.assign(c, { name: x.name, phone: x.phone || c.phone, email: x.email || c.email })
     if (active && x.date <= today && (!c.last || x.date > c.last)) c.last = x.date
@@ -108,6 +111,10 @@ function directory(): Customer[] {
     if (active) c.bookings++
     if (r.status === 'noshow') c.noshow++
   }
+  for (const x of imported()) {
+    const c = meet({ ...x, name: x.name || all.get(keyOf(x))?.name || '', date: '' }, false)
+    if (c) Object.assign(c, { note: x.note, imported: true })
+  }
   return [...all.values()]
 }
 
@@ -124,7 +131,21 @@ export async function loadCustomers({ page, q, sort }: CustomerQuery): Promise<H
   return { rows: rows.slice(page * PAGE, (page + 1) * PAGE), total: rows.length }
 }
 export async function loadCustomer(key: string): Promise<CustomerVisits> {
-  const mine = <T extends Contact & { date: string; time: number }>(all: T[]) =>
+  const mine = <T extends Person & { date: string; time: number }>(all: T[]) =>
     all.filter((x) => keyOf(x) === key).sort((a, b) => b.date.localeCompare(a.date) || b.time - a.time).slice(0, VISITS)
   return { orders: mine(orders()), reservations: mine(reservations()) }
 }
+export const loadDirectory = async (): Promise<Customer[]> => directory().sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+export async function importCustomers(contacts: Contact[], progress: (done: number) => void = () => undefined) {
+  const all = new Map(imported().map((c) => [keyOf(c), c]))
+  for (const c of contacts) {
+    const old = all.get(keyOf(c))
+    all.set(keyOf(c), { name: c.name || old?.name || '', phone: c.phone || old?.phone || '', email: c.email || old?.email || '', note: c.note || old?.note || '' })
+  }
+  keep([...all.values()])
+  progress(contacts.length)
+}
+export async function removeCustomers(keys: string[]) {
+  keep(imported().filter((c) => !keys.includes(keyOf(c))))
+}
+export const resetCustomers: (() => Promise<void>) | null = async () => keep([])

@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg'
 import { transaction } from '../../server/db.ts'
 import { day, json, oneOf, readBody, Refused, text, whole } from '../../server/http.ts'
 import { parisNow } from '../../src/lib/booking.ts'
-import { SORTS } from '../../src/lib/customers.ts'
+import { EXPORT_PAGE, SORTS } from '../../src/lib/customers.ts'
 import { type Day, NONE, ORDER_STATUSES, PAGE, type PastOrder, type PastReservation, searchTerms, STATUSES } from '../../src/lib/history.ts'
 import { customer, customers } from '../server/customers.ts'
 import { requireStaff, staffHandler } from '../server/session.ts'
@@ -55,6 +55,10 @@ export const POST = staffHandler(async (request) => {
     case 'customers': {
       const query = { page: whole(body.page, 0, 100_000), q: text(body.q, 80), sort: oneOf(body.sort, SORTS) }
       return json(await transaction((db) => customers(db, query)))
+    }
+    case 'directory': {
+      const page = whole(body.page, 0, 1000)
+      return json(await transaction((db) => customers(db, { page, q: '', sort: 'name' }, EXPORT_PAGE)))
     }
     case 'customer': {
       const key = text(body.key, 254)

@@ -1,12 +1,15 @@
 import { type ReactNode, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRightIcon, MailIcon, ReceiptTextIcon, SearchIcon } from 'lucide-react'
+import { ChevronRightIcon, MailIcon, ReceiptTextIcon, SearchIcon, Trash2Icon } from 'lucide-react'
 import { receipt, staff, staffClients } from '../../src/data/content'
 import { parisNow } from '../../src/lib/booking'
-import { type Customer, type CustomerQuery, type CustomerSort, SORTS, VISITS } from '../../src/lib/customers'
-import { loadCustomer, loadCustomers } from '../../src/lib/historyStore'
+import { type Customer, type CustomerQuery, type CustomerSort, readablePhone, SORTS, VISITS } from '../../src/lib/customers'
+import { importCustomers, loadCustomer, loadCustomers, removeCustomers } from '../../src/lib/historyStore'
 import { fmt } from '../../src/lib/openStatus'
 import { euros } from '../../src/lib/order'
+import { act } from './attempt'
+import { ExportMenu } from './ExportMenu'
+import { ImportDialog } from './ImportDialog'
 import { PageHeader } from './PageHeader'
 import { Paged } from './Paged'
 import { shortDate, usePage, useSettled } from './paging'
@@ -20,7 +23,7 @@ import { Input } from './ui/input'
 import { Segmented } from './ui/segmented'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
-/** Répertoire : une ligne par client, déduite de ses commandes et réservations (src/lib/customers.ts). */
+/** Répertoire : une ligne par client, déduite de ses commandes et réservations ou importée d'un fichier (src/lib/customers.ts). */
 export default function Clients() {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<CustomerSort>('recent')
@@ -31,11 +34,15 @@ export default function Clients() {
   return (
     <>
       <PageHeader title={staffClients.title}>
-        <Segmented label={staffClients.sort} value={sort} onChange={(s) => { setSort(s); setPage(0) }} options={SORTS.map((value) => ({ value, text: staffClients.sorts[value] }))} />
+        <ExportMenu />
+        <ImportDialog />
       </PageHeader>
-      <div className="relative mb-4 sm:max-w-sm">
-        <SearchIcon className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
-        <Input type="search" autoComplete="off" maxLength={80} aria-label={staffClients.search} placeholder={staffClients.search} value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} className="pl-9" />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-60 grow sm:max-w-sm">
+          <SearchIcon className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
+          <Input type="search" autoComplete="off" maxLength={80} aria-label={staffClients.search} placeholder={staffClients.search} value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} className="pl-9" />
+        </div>
+        <Segmented label={staffClients.sort} value={sort} onChange={(s) => { setSort(s); setPage(0) }} options={SORTS.map((value) => ({ value, text: staffClients.sorts[value] }))} />
       </div>
       <Paged page={page} onPage={setPage} onClear={q ? () => { setQ(''); setPage(0) } : null} result={result}>
         <Table>
@@ -55,7 +62,7 @@ export default function Clients() {
               // toute la ligne ouvre la fiche au doigt ; le bouton au bout sert au clavier
               <TableRow key={c.key} className="h-14 cursor-pointer" onClick={(e) => { if (!(e.target as Element).closest('a')) setOpen(c) }}>
                 <TableCell>
-                  <p className="font-medium break-words">{c.name}</p>
+                  <p className="font-medium break-words">{c.name || '–'}</p>
                   {c.phone ? <Phone phone={c.phone} className="text-muted-foreground md:hidden" /> : <span className="break-all text-muted-foreground md:hidden">{c.email}</span>}
                 </TableCell>
                 <TableCell className="max-md:hidden">{c.phone ? <Phone phone={c.phone} /> : <span className="break-all">{c.email}</span>}</TableCell>
@@ -66,7 +73,7 @@ export default function Clients() {
                 <TableCell className="text-right tabular-nums max-sm:hidden">{c.orders}</TableCell>
                 <TableCell className="text-right tabular-nums max-sm:hidden">{c.bookings}</TableCell>
                 <TableCell className="text-right font-medium tabular-nums max-lg:hidden">{euros(c.spent)}</TableCell>
-                <TableCell className="w-px"><Button variant="ghost" size="icon-sm" aria-label={`${staffClients.open} : ${c.name}`}><ChevronRightIcon /></Button></TableCell>
+                <TableCell className="w-px"><Button variant="ghost" size="icon-sm" aria-label={`${staffClients.open} : ${c.name || c.key}`}><ChevronRightIcon /></Button></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -83,6 +90,10 @@ type Visit = { id: string; date: string; time: number; title: string; text: stri
 function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
   const { data, isError, refetch } = useQuery({ queryKey: ['historique', 'client', c.key], queryFn: () => loadCustomer(c.key) })
   const [meal, setMeal] = useState<Meal | null>(null)
+  const remove = () => {
+    void act(() => removeCustomers([c.key]), staffClients.removed, () => importCustomers([{ name: c.name, phone: c.phone, email: c.email, note: c.note }]))
+    onClose()
+  }
   const today = parisNow().date
   const visits: Visit[] = [
     ...(data?.orders ?? []).map((o) => ({
@@ -104,13 +115,14 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
     <Dialog open onOpenChange={(on) => { if (!on) onClose() }}>
       <DialogContent className="sm:max-w-2xl">
         <div className="grid gap-2">
-          <DialogTitle className="text-xl leading-tight break-words">{c.name}</DialogTitle>
+          <DialogTitle className="text-xl leading-tight break-words">{c.name || readablePhone(c.phone) || c.email}</DialogTitle>
           <DialogDescription className="sr-only">{staffClients.sheet}</DialogDescription>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             {c.phone && <Phone phone={c.phone} className="inline-flex min-h-8 items-center" />}
             {c.email && <a href={`mailto:${c.email}`} className="inline-flex min-h-8 items-center gap-1.5 break-all underline-offset-4 hover:underline"><MailIcon className="size-4 shrink-0 text-muted-foreground" />{c.email}</a>}
             {c.noshow > 0 && <Badge variant="warning">{staffClients.noshow(c.noshow)}</Badge>}
           </div>
+          {c.note && <p className="text-sm break-words">{c.note}</p>}
         </div>
         <dl className="grid grid-cols-3 divide-x rounded-lg border">
           {facts.map((f) => <div key={f.label} className="grid content-between gap-0.5 p-2.5 sm:p-3"><dt className="text-xs text-muted-foreground sm:text-sm">{f.label}</dt><dd className="font-semibold tabular-nums sm:text-lg">{f.value}</dd></div>)}
@@ -123,6 +135,7 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
             <div role="status" className="mt-3 h-48 rounded-lg bg-muted motion-safe:animate-pulse"><span className="sr-only">{staff.loading}</span></div>
           ) : (
             <ul className="divide-y">
+              {visits.length === 0 && <li className="py-3 text-sm text-muted-foreground">{staffClients.noVisit}</li>}
               {visits.map((v) => (
                 <li key={v.id} className="flex items-center gap-3 py-3 text-sm">
                   <div className="grid min-w-0 grow gap-1">
@@ -137,6 +150,7 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
           )}
           {data && Math.max(data.orders.length, data.reservations.length) === VISITS && <p className="border-t pt-3 text-sm text-muted-foreground">{staffClients.recentOnly}</p>}
         </section>
+        {c.imported && <Button variant="ghost" size="sm" className="w-fit text-destructive" onClick={remove}><Trash2Icon />{staffClients.remove}</Button>}
         {meal && <ReceiptDialog meal={meal} onClose={() => setMeal(null)} />}
       </DialogContent>
     </Dialog>

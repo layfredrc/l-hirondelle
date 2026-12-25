@@ -6,7 +6,7 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 |---|---|---|
 | Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
 | Root Directory | vide | `gestion` |
-| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
+| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/customers.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
 | Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
 Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
