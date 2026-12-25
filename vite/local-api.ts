@@ -5,7 +5,7 @@ export function localApi(env: Record<string, string>): Plugin {
   return {
     name: 'local-api',
     configureServer(server) {
-      for (const key of ['VITE_BOOKING', 'DATABASE_URL', 'STAFF_PASSWORD', 'SESSION_SECRET', 'BREVO_API_KEY', 'MAIL_FROM', 'MAIL_HOUSE', 'CRON_SECRET']) if (env[key]) process.env[key] ??= env[key]
+      for (const key of ['DATABASE_URL', 'STAFF_PASSWORD', 'SESSION_SECRET', 'BREVO_API_KEY', 'MAIL_FROM', 'MAIL_HOUSE', 'CRON_SECRET']) if (env[key]) process.env[key] ??= env[key]
       server.middlewares.use((req, res, next) => {
         const name = /^\/api\/([a-z]+)(?:\?|$)/.exec(req.url ?? '')?.[1]
         if (!name) return next()

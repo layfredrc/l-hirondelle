@@ -410,12 +410,10 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={primaryAction.href}
-                {...(primaryAction.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="inline-flex h-12 items-center gap-3 border border-paper px-5 text-base uppercase tracking-[0.06em] transition-colors duration-300 hover:bg-paper hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
               >
                 {primaryAction.label}
                 <span aria-hidden="true">→</span>
-                {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
               </a>
               <a
                 href={nav.menuHref}

@@ -9,11 +9,11 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 | Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
 | Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
-Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
+Un seul comportement partout (26/12/2026) : le site publié et ses aperçus réservent et commandent en ligne, sans interrupteur. Sans `DATABASE_URL`, les pages renvoient vers le téléphone. Tant que la maison n'est pas prête, un bandeau « Version de test » reste en haut de `/reservation/` et `/commander/`.
 
 ## Mise en route (une fois)
 
-Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas le dossier `gestion`. Le site publié ne change pas.
+Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas le dossier `gestion`.
 
 1. **Base.** Sur **neon.com** directement, créer un projet, région **Francfort**. Ne pas passer par Vercel → Storage : l'intégration donnerait au site l'accès du propriétaire de la base (le serveur le refuse).
 2. **Tables et accès.** Neon → SQL Editor → coller tout `db/schema.sql` → Run.
@@ -25,11 +25,10 @@ Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas
    ```
 
 4. **Adresses de connexion.** Neon → Connect → choisir le rôle, garder « Connection pooling » → copier. Une adresse par rôle. Si le mot de passe y est masqué ou absent, le mettre soi-même : `postgresql://ROLE:MOT_DE_PASSE@…`.
-5. **Site.** Vercel → `l-hirondelle` → Settings → Environment Variables, environnement **Preview seulement** :
+5. **Site.** Vercel → `l-hirondelle` → Settings → Environment Variables, environnements **Production et Preview** :
 
    | Nom | Valeur |
    |---|---|
-   | `VITE_BOOKING` | `api` |
    | `DATABASE_URL` | l'adresse de `hirondelle_site` |
 
 6. **Back-office.** Vercel → Add New → Project → le même dépôt. Nom `l-hirondelle-gestion`, **Root Directory `gestion`**, et ces variables :
@@ -67,8 +66,8 @@ E-mails : variables et réglages dans `docs/emails.md`.
 ## Vérifier
 
 - `TEST_DATABASE_URL=postgres://…@localhost/… node --experimental-strip-types scripts/check-api.ts` : base **locale et jetable**, ses tables sont effacées.
-- En local : `npm run dev:api` (site, variables dans `.env.local`) et `npm run dev:gestion` (back-office, variables dans `gestion/.env.local`) ; jamais commités.
+- En local : `npm run dev` (site, variables dans `.env.local`) et `npm run dev:gestion` (back-office, variables dans `gestion/.env.local`) ; jamais commités.
 
-## Avant une vraie mise en ligne
+## Avant l'ouverture aux vrais clients
 
-Un compte par personne avec double vérification, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.
+Retirer le bandeau de test (`booking.demo`, `order.demo` dans `src/data/content.ts`), `TEST` à `false` dans `src/data/emails.ts`, effacer les réservations et commandes d'essai. Un compte par personne avec double vérification, durée de conservation et suppression automatique des données, retour en arrière de 7 jours (offre Neon payante), chiffres réels des gérants.
