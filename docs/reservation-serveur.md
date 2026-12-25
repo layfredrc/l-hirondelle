@@ -6,7 +6,7 @@ Un seul dépôt, **deux projets Vercel**, une base Neon (Postgres) avec un accè
 |---|---|---|
 | Projet Vercel | `l-hirondelle` (existant) | `l-hirondelle-gestion` (à créer) |
 | Root Directory | vide | `gestion` |
-| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
+| Fonctions | `api/booking.ts`, `api/order.ts` | `gestion/api/staff.ts`, `gestion/api/orders.ts`, `gestion/api/history.ts`, `gestion/api/session.ts`, `gestion/api/reminders.ts`, `gestion/api/printer.ts` |
 | Accès à la base | `hirondelle_site` : places prises, ajout d'une réservation ; aucun nom ni téléphone lisible (pareil pour les commandes) | `hirondelle_gestion` : l'agenda et les commandes |
 
 Sans `VITE_BOOKING=api`, le site ne contient ni la page ni le bouton, et `api/booking` répond 404 : on réserve par téléphone.
@@ -46,6 +46,8 @@ Avant : la branche doit être fusionnée dans `main`, sinon Vercel ne trouve pas
 Les aperçus Vercel demandent en principe une connexion : pour les gérants, créer un lien de partage.
 
 « Le serveur ne répond pas » à l'écran : regarder les Logs du projet Vercel, le message dit quelle variable vérifier.
+
+Les fonctions tournent à **Francfort** (`regions: fra1` dans `vercel.json` et `gestion/vercel.json`), à côté de la base. Si la base est créée ailleurs, changer cette région : chaque action fait plusieurs allers-retours.
 
 ## Mettre à jour la base
 

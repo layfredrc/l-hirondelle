@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { hours, orderDefaults } from '../data/hours'
 import { takeaway } from '../data/takeaway'
 import { cartTotal, inService, type OrderDetails, type OrderRefusal, type OrderResult, type OrderSettings, type OrderState, type OrderStatus, placedTotal, placeLines, type ShopState } from './order'
+import { orderChange } from './changes'
 import { call, codeOf, remoteStore, requestIds } from './remote'
 
 /** Commandes sur le serveur de test (api/order.ts, gestion/api/orders.ts). Le client ne reçoit que les retraits pris et le suivi de sa commande. */
@@ -73,17 +74,17 @@ const board = remoteStore<OrderState>({
     waiting = state.orders.some((o) => o.status === 'new')
     return state
   },
-  every: () => 20_000,
+  every: () => 10_000,
   cleared: (s) => ({ ...s, orders: [] }),
   whenHidden: () => waiting || inService(hours),
 })
 export const { use: useBoard, useConnection: useBoardConnection, connect: connectBoard } = board
 
 /** Action de la maison ; lève une erreur si elle n'a pas été enregistrée. */
-const act = (body: Record<string, unknown>) => board.change(async () => (await call<{ state: OrderState }>('orders', 'POST', body)).state)
-export const setOrderStatus = (id: string, status: OrderStatus) => act({ action: 'status', id, status })
+const act = (body: Record<string, unknown>, effect?: (s: OrderState) => OrderState) => board.change(async () => (await call<{ state: OrderState }>('orders', 'POST', body)).state, effect)
+export const setOrderStatus = (id: string, status: OrderStatus) => act({ action: 'status', id, status }, orderChange.status(id, status))
 export const reprintTicket = (id: string) => act({ action: 'reprint', id })
-export const setPaused = (paused: boolean) => act({ action: 'paused', paused })
-export const setSoldOut = (item: string, soldOut: boolean) => act({ action: 'soldout', item, soldOut })
-export const saveOrderSettings = (settings: OrderSettings) => act({ action: 'settings', settings })
+export const setPaused = (paused: boolean) => act({ action: 'paused', paused }, orderChange.paused(paused))
+export const setSoldOut = (item: string, soldOut: boolean) => act({ action: 'soldout', item, soldOut }, orderChange.soldOut(item, soldOut))
+export const saveOrderSettings = (settings: OrderSettings) => act({ action: 'settings', settings }, orderChange.settings(settings))
 export const resetOrders: (() => Promise<void>) | null = null

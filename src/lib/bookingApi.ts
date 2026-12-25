@@ -1,6 +1,7 @@
 import { bookingDefaults } from '../data/hours'
 import type { BookingState, BookResult, Details, Reservation, ServiceId, Settings, Status } from './booking'
 import type { LoginResult } from './bookingStore'
+import { bookingChange } from './changes'
 import { call, codeOf, remoteStore, requestIds } from './remote'
 
 /**
@@ -46,15 +47,15 @@ export async function book(details: Details): Promise<BookResult> {
 }
 
 /** Action de la maison ; lève une erreur si elle n'a pas été enregistrée. */
-const act = (body: Record<string, unknown>) => store.change(async () => (await call<{ state: BookingState }>('staff', 'POST', body)).state)
+const act = (body: Record<string, unknown>, effect?: (s: BookingState) => BookingState) => store.change(async () => (await call<{ state: BookingState }>('staff', 'POST', body)).state, effect)
 
 export async function saveByStaff(details: Details, id?: string) {
   await act({ action: id ? 'edit' : 'add', id: id ?? ids.of(details), details })
   if (!id) ids.done()
 }
-export const setStatus = ({ id, date }: Reservation, status: Status) => act({ action: 'status', id, date, status })
-export const setClosed = (date: string, service: ServiceId, closed: boolean) => act({ action: 'closed', date, service, closed })
-export const saveSettings = (settings: Settings) => act({ action: 'settings', settings })
+export const setStatus = ({ id, date }: Reservation, status: Status) => act({ action: 'status', id, date, status }, bookingChange.status(id, status))
+export const setClosed = (date: string, service: ServiceId, closed: boolean) => act({ action: 'closed', date, service, closed }, bookingChange.closed(date, service, closed))
+export const saveSettings = (settings: Settings) => act({ action: 'settings', settings }, bookingChange.settings(settings))
 
 export async function login(password: string): Promise<LoginResult> {
   try {

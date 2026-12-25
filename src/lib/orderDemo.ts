@@ -3,6 +3,7 @@ import { invitation, orderSamples } from '../data/content'
 import { orderDefaults } from '../data/hours'
 import { takeaway } from '../data/takeaway'
 import { parisNow } from './booking'
+import { orderChange } from './changes'
 import type { Connection } from './bookingStore'
 import { checkOrder, type Line, type Order, type OrderDetails, type OrderResult, type OrderSettings, type OrderState, type OrderStatus, pickupDays, pickupTimes, placedTotal, placeLines, type ShopState } from './order'
 
@@ -83,22 +84,20 @@ export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   return { ok: true, order: { ...order, email: '' } } // rien n'est envoyé : la page n'annonce pas d'e-mail
 }
 export async function setOrderStatus(id: string, status: OrderStatus) {
-  const s = latest()
-  commit({ ...s, orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })
+  commit(orderChange.status(id, status)(latest()))
 }
 /** Pas d'imprimante en démo : `printer` absent, le bouton ne s'affiche pas. */
 export async function reprintTicket(id: string) {
   void id
 }
 export async function setPaused(paused: boolean) {
-  commit({ ...latest(), paused })
+  commit(orderChange.paused(paused)(latest()))
 }
 export async function setSoldOut(item: string, soldOut: boolean) {
-  const s = latest()
-  commit({ ...s, soldOut: [...s.soldOut.filter((i) => i !== item), ...(soldOut ? [item] : [])] })
+  commit(orderChange.soldOut(item, soldOut)(latest()))
 }
 export async function saveOrderSettings(settings: OrderSettings) {
-  commit({ ...latest(), settings })
+  commit(orderChange.settings(settings)(latest()))
 }
 export const resetOrders: (() => Promise<void>) | null = async () => {
   commit(samples())
