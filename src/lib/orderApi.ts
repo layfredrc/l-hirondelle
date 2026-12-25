@@ -82,6 +82,7 @@ export const { use: useBoard, useConnection: useBoardConnection, connect: connec
 /** Action de la maison ; lève une erreur si elle n'a pas été enregistrée. */
 const act = (body: Record<string, unknown>) => board.change(async () => (await call<{ state: OrderState }>('orders', 'POST', body)).state)
 export const setOrderStatus = (id: string, status: OrderStatus) => act({ action: 'status', id, status })
+export const reprintTicket = (id: string) => act({ action: 'reprint', id })
 export const setPaused = (paused: boolean) => act({ action: 'paused', paused })
 export const setSoldOut = (item: string, soldOut: boolean) => act({ action: 'soldout', item, soldOut })
 export const saveOrderSettings = (settings: OrderSettings) => act({ action: 'settings', settings })

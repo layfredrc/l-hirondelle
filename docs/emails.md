@@ -52,9 +52,4 @@ Avec une adresse Gmail comme expéditeur, les messages risquent les indésirable
 
 ## Imprimer les commandes toutes seules
 
-Une page web ouverte normalement ne peut pas imprimer sans clic. Deux voies possibles, à choisir selon l'imprimante du restaurant :
-
-- **Imprimante de tickets « cloud »** (par exemple Epson avec Server Direct Print) : elle interroge elle-même notre serveur toutes les quelques secondes et imprime, sans ordinateur allumé. Il faudrait une fonction de plus dans `gestion/api/`.
-- **Ordinateur du restaurant** : Chrome lancé avec `--kiosk-printing` imprime sans fenêtre de confirmation sur l'imprimante par défaut. Le back-office doit rester ouvert.
-
-À demander : marque et modèle de l'imprimante, réseau ou USB, ordinateur ou tablette au comptoir.
+Voir `docs/impression.md`.

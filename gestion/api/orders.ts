@@ -6,17 +6,18 @@ import { takeaway } from '../../src/data/takeaway.ts'
 import { parisNow } from '../../src/lib/booking.ts'
 import { findItem, type Order, type OrderState } from '../../src/lib/order.ts'
 import { later } from '../../server/outbox.ts'
+import { printerOn, printerState, queueTicket, ticketFor, ticketLate } from '../server/printer.ts'
 import { requireStaff, staffHandler } from '../server/session.ts'
 import { mailFailed, notify, sweep, sweepSoon, wasSent } from '../server/sweep.ts'
 
 /** Commandes d'aujourd'hui et des jours suivants, plus celles qu'on aurait oublié de clore. */
 async function board(db: PoolClient): Promise<OrderState> {
   const { rows } = await db.query<Order>(
-    `select id, number, date::text, time, name, phone, email, lines, total, status, ${mailFailed('order_id', 'orders')} from orders
+    `select id, number, date::text, time, name, phone, email, lines, total, status, ${mailFailed('order_id', 'orders')}, ${ticketLate()} from orders
      where date >= $1 or status in ('new', 'preparing', 'ready') order by date, time, number`,
     [parisNow().date],
   )
-  return { ...(await loadShop(db)), orders: rows }
+  return { ...(await loadShop(db)), orders: rows, printer: await printerState(db) }
 }
 
 export const GET = staffHandler(async (request) => {
@@ -46,6 +47,7 @@ export const POST = staffHandler(async (request) => {
         const old = rows[0]
         if (!old) throw new Refused(404, 'missing')
         await db.query('update orders set status = $2 where id = $1', [id, status])
+        await ticketFor(db, id, old.status, status)
         const ref = { order: id }
         if (old.email && old.status !== status) {
           if (status === 'cancelled') await notify(db, 'order-cancelled', ref)
@@ -57,6 +59,19 @@ export const POST = staffHandler(async (request) => {
       })
       sweepSoon()
       return json({ state })
+    }
+    case 'reprint': {
+      const id = uuid(body.id)
+      if (!printerOn()) throw new Refused(400, 'invalid')
+      return json({
+        state: await transaction(async (db) => {
+          const { rows } = await db.query<{ status: string }>('select status from orders where id = $1 for update', [id])
+          if (!rows[0]) throw new Refused(404, 'missing')
+          if (rows[0].status === 'cancelled') throw new Refused(400, 'invalid')
+          await queueTicket(db, id, 'copy')
+          return board(db)
+        }),
+      })
     }
     case 'paused':
       return run('insert into order_settings (paused, prep, per_slot, minimum) values ($1, $2, $3, $4) on conflict (only_row) do update set paused = $1', [body.paused === true, prep, perSlot, minimum])

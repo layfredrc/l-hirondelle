@@ -484,4 +484,14 @@ export const staffOrders = {
   done: 'Terminées',
   status: { new: 'Nouvelle', preparing: 'En préparation', ready: 'Prête', collected: 'Remise', cancelled: 'Annulée' },
   cancel: 'Annuler la commande',
+  reprint: 'Réimprimer le ticket',
+  reprinting: (n: number) => `Ticket n° ${n} envoyé à l’imprimante`,
+  ticketLate: 'Ticket pas encore imprimé',
+  printer: {
+    unknown: 'L’imprimante ne s’est pas encore connectée.',
+    offline: 'L’imprimante ne répond plus. Suivez les commandes sur cet écran, et vérifiez qu’elle est allumée et reliée au réseau.',
+    paper: 'Plus de papier dans l’imprimante. Les tickets en attente sortiront ensuite tout seuls.',
+    cover: 'Le capot de l’imprimante est ouvert.',
+    error: 'L’imprimante signale un problème. Suivez les commandes sur cet écran.',
+  },
 }

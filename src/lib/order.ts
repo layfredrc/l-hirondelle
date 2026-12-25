@@ -16,7 +16,7 @@ export type OrderStatus = 'new' | 'preparing' | 'ready' | 'collected' | 'cancell
 export type OrderDetails = { date: string; time: number; name: string; phone: string; email: string; lines: Line[] }
 /** Noms et prix figés à la commande : changer la carte ensuite ne change pas ce que le client doit. */
 export type PlacedLine = { name: string; cn?: string; choices: string[]; note: string; qty: number; unit: number }
-export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean }
+export type Order = Omit<OrderDetails, 'lines'> & { id: string; number: number; status: OrderStatus; lines: PlacedLine[]; total: number; /** Un e-mail au client n'a pas pu partir : la maison l'appelle. */ mailFailed?: boolean; /** Le ticket de cuisine aurait déjà dû sortir. */ ticketLate?: boolean }
 export type OrderSettings = {
   /** Temps de préparation annoncé (minutes). */
   prep: number
@@ -25,9 +25,11 @@ export type OrderSettings = {
   /** Montant minimum d'une commande (euros), 0 = aucun. */
   minimum: number
 }
-export type OrderState = { orders: Order[]; /** Commandes en ligne suspendues par la maison. */ paused: boolean; /** Plats épuisés. */ soldOut: string[]; settings: OrderSettings }
+export type OrderState = { orders: Order[]; /** Commandes en ligne suspendues par la maison. */ paused: boolean; /** Plats épuisés. */ soldOut: string[]; settings: OrderSettings; /** Absent : pas d'imprimante branchée. */ printer?: PrinterState }
+/** `unknown` : elle ne nous a encore jamais appelés. */
+export type PrinterState = 'ok' | 'unknown' | 'offline' | 'paper' | 'cover' | 'error'
 /** Ce qu'un client a le droit de savoir des commandes des autres : les retraits déjà pris, rien de plus. */
-export type ShopState = Omit<OrderState, 'orders'> & { orders: Pick<Order, 'date' | 'time' | 'status'>[] }
+export type ShopState = Omit<OrderState, 'orders' | 'printer'> & { orders: Pick<Order, 'date' | 'time' | 'status'>[] }
 /** `changed` : la carte ou un prix a changé depuis l'ouverture de la page. */
 export type OrderRefusal = 'invalid' | 'unavailable' | 'soldout' | 'paused' | 'minimum' | 'changed'
 export type OrderResult = { ok: true; order: Order } | { ok: false; reason: OrderRefusal | 'network' }

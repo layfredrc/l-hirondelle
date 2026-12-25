@@ -135,12 +135,34 @@ create or replace function correct_email(p_id uuid, p_email text) returns boolea
     return true;
   end $$;
 
+-- Tickets de cuisine (gestion/server/printer.ts). Remplie par la gestion seule, à partir des commandes.
+create table if not exists tickets (
+  job int primary key generated always as identity,
+  order_id uuid not null references orders on delete cascade,
+  kind text not null check (kind in ('order', 'copy', 'cancelled')),
+  status text not null default 'pending' check (status in ('pending', 'sending', 'printed', 'dropped')),
+  attempts smallint not null default 0,
+  unsure boolean not null default false, -- un essai est resté sans réponse : le suivant est marqué « peut-être en double »
+  next_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  printed_at timestamptz
+);
+create unique index if not exists tickets_once on tickets (order_id) where kind = 'order' and status <> 'dropped';
+create index if not exists tickets_order on tickets (order_id);
+create index if not exists tickets_waiting on tickets (next_at) where status in ('pending', 'sending');
+-- dernière question de l'imprimante, une seule ligne
+create table if not exists printer (
+  only_row boolean primary key default true check (only_row),
+  seen_at timestamptz not null default now(),
+  problem text not null default '' check (problem in ('', 'paper', 'cover', 'error'))
+);
+
 -- Deux accès séparés. Le mot de passe de chacun se choisit à part (docs/reservation-serveur.md), jamais dans ce fichier.
 do $$ begin
   if not exists (select from pg_roles where rolname = 'hirondelle_site') then create role hirondelle_site login; end if;
   if not exists (select from pg_roles where rolname = 'hirondelle_gestion') then create role hirondelle_gestion login; end if;
 end $$;
-revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails from public, hirondelle_site, hirondelle_gestion;
+revoke all on reservations, closures, settings, attempts, occupancy, orders, order_settings, sold_out, pickups, emails, tickets, printer from public, hirondelle_site, hirondelle_gestion;
 revoke all on function same_request, count_attempt, order_progress, same_order, email_sent, correct_email from public;
 grant usage on schema public to hirondelle_site, hirondelle_gestion;
 
@@ -168,3 +190,7 @@ grant select, insert, delete on sold_out to hirondelle_gestion;
 grant insert (id, kind, reservation, order_id, next_at) on emails to hirondelle_site;
 grant execute on function email_sent, correct_email to hirondelle_site;
 grant select, insert, update, delete on emails to hirondelle_gestion;
+
+-- impression : la gestion seulement
+grant select, insert, update, delete on tickets to hirondelle_gestion;
+grant select, insert, update on printer to hirondelle_gestion;

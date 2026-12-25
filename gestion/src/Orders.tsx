@@ -1,12 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { BellIcon, BellOffIcon, MoreHorizontalIcon, SettingsIcon, UtensilsIcon, XIcon } from 'lucide-react'
+import { BellIcon, BellOffIcon, MoreHorizontalIcon, PrinterIcon, SettingsIcon, UtensilsIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { orderHref, staff, staffOrders } from '../../src/data/content'
 import { takeaway } from '../../src/data/takeaway'
 import { longDate, parisNow } from '../../src/lib/booking'
 import { fmt } from '../../src/lib/openStatus'
 import { euros, type Order, type OrderSettings, type OrderStatus } from '../../src/lib/order'
-import { resetOrders, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useBoard, useBoardConnection } from '../../src/lib/orderStore'
+import { reprintTicket, resetOrders, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useBoard, useBoardConnection } from '../../src/lib/orderStore'
 import { attempt } from './attempt'
 import { setSound, useSound } from './chime'
 import { Phone } from './Phone'
@@ -30,8 +30,12 @@ async function move(o: Order, status: OrderStatus) {
   toast(`N° ${o.number}, ${o.name} : ${staffOrders.status[status].toLowerCase()}`, { action: { label: staff.undo, onClick: () => void attempt(() => setOrderStatus(o.id, o.status)) } })
 }
 
+async function reprint(o: Order) {
+  if (await attempt(() => reprintTicket(o.id))) toast(staffOrders.reprinting(o.number))
+}
+
 /** Un ticket de cuisine : quantité, nom chinois en premier (la cuisine lit le chinois), précisions bien visibles. */
-function Ticket({ o, today }: { o: Order; today: string }) {
+function Ticket({ o, today, printer }: { o: Order; today: string; printer: boolean }) {
   const status = o.status as keyof typeof NEXT
   return (
     <Card className="gap-3 py-4">
@@ -43,11 +47,15 @@ function Ticket({ o, today }: { o: Order; today: string }) {
             {o.date !== today && <span className="block text-muted-foreground first-letter:uppercase">{longDate(o.date)}</span>}
           </p>
           <Phone phone={o.phone} className="inline-flex min-h-8 items-center text-sm text-muted-foreground" />
+          {o.ticketLate && <p className="text-sm font-medium text-destructive">{staffOrders.ticketLate}</p>}
           {o.mailFailed && <p className="text-sm font-medium text-destructive">{staff.mailFailed}</p>}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`${staff.more} : n° ${o.number}`}><MoreHorizontalIcon /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end"><DropdownMenuItem variant="destructive" onSelect={() => move(o, 'cancelled')}><XIcon />{staffOrders.cancel}</DropdownMenuItem></DropdownMenuContent>
+          <DropdownMenuContent align="end">
+            {printer && <DropdownMenuItem onSelect={() => reprint(o)}><PrinterIcon />{staffOrders.reprint}</DropdownMenuItem>}
+            <DropdownMenuItem variant="destructive" onSelect={() => move(o, 'cancelled')}><XIcon />{staffOrders.cancel}</DropdownMenuItem>
+          </DropdownMenuContent>
         </DropdownMenu>
       </CardHeader>
       <CardContent className="grid gap-3 md:px-4">
@@ -146,6 +154,7 @@ export default function Orders({ views }: { views: ReactNode }) {
     <div className="min-h-svh">
       <Strip text={staffOrders.demo} onReset={resetOrders} site={orderHref} />
       {connection === 'stale' && <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">{staff.stale}</p>}
+      {state.printer && state.printer !== 'ok' && <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">{staffOrders.printer[state.printer]}</p>}
       {sound === 'blocked' && <p role="status" className="bg-foreground px-4 py-2 text-center text-sm font-medium text-background">{staffOrders.soundBlocked}</p>}
       <header className="sticky top-0 z-20 border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -169,7 +178,7 @@ export default function Orders({ views }: { views: ReactNode }) {
             return (
               <section key={c} aria-labelledby={`col-${c}`} className="grid gap-3">
                 <h2 id={`col-${c}`} aria-live={c === 'new' ? 'polite' : undefined} className="flex items-center gap-2 text-lg font-semibold">{staffOrders.columns[c]} <Badge variant={c === 'new' && list.length > 0 ? 'warning' : 'secondary'}>{list.length}</Badge></h2>
-                {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} />)}
+                {list.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{staffOrders.emptyColumn}</p> : list.map((o) => <Ticket key={o.id} o={o} today={today} printer={state.printer !== undefined} />)}
               </section>
             )
           })}
