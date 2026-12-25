@@ -33,7 +33,7 @@ En vrai (Neon) : `/commander/` sur l'aperçu Vercel du site, et l'onglet Command
 
 ## Côté restaurant
 
-Trois colonnes (Nouvelles, En préparation, Prêtes), nom chinois en premier, précisions du client surlignées, pause des commandes, plats épuisés, réglages (préparation, commandes par quart d'heure, minimum). Une nouvelle commande sonne et s'annonce aussi sur l'écran des réservations ; le son se coupe par appareil. Relecture toutes les 20 s, onglet caché compris pendant les services.
+Trois colonnes (À accepter, Acceptées, Prêtes), nom chinois en premier, précisions du client surlignées, pause des commandes, plats épuisés, réglages (préparation, commandes par quart d'heure, minimum). Une nouvelle commande sonne et s'annonce aussi sur l'écran des réservations, puis **sonne toutes les 10 s tant qu'elle n'est pas acceptée**, pendant les services et l'heure d'avant ; le son se coupe par appareil. L'écran reste allumé pendant ce temps. Relecture toutes les 20 s, onglet caché compris pendant les services.
 
 ## Règles (`src/lib/order.ts`)
 

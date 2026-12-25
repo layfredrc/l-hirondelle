@@ -3,10 +3,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { mock } from 'node:test'
 import { Pool } from 'pg'
 import * as booking from '../api/booking.ts'
 import * as order from '../api/order.ts'
 import * as orders from '../gestion/api/orders.ts'
+import * as printer from '../gestion/api/printer.ts'
 import * as reminders from '../gestion/api/reminders.ts'
 import * as session from '../gestion/api/session.ts'
 import * as staff from '../gestion/api/staff.ts'
@@ -22,7 +24,7 @@ assert.ok(url && ['localhost', '127.0.0.1'].includes(new URL(url).hostname), 'TE
 Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40), VITE_BOOKING: 'api' })
 
 const db = new Pool({ connectionString: url })
-await db.query('drop view if exists occupancy, pickups; drop table if exists emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
+await db.query('drop view if exists occupancy, pickups; drop table if exists tickets, printer, emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
 const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8')
 await db.query(schema)
 await db.query(schema) // rejouable
@@ -39,7 +41,7 @@ const denied = async (side: keyof typeof urls, sql: string) => {
   await assert.rejects(pool.query(sql), /permission denied|must be owner/, `${side} : ${sql}`)
   await pool.end()
 }
-for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', 'select email from orders', 'select email from reservations', 'select * from emails', 'delete from emails', "update emails set status = 'sent'", "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
+for (const sql of ['select name from reservations', 'select * from reservations', "update reservations set status = 'cancelled'", 'delete from reservations', 'select * from attempts', 'delete from attempts', 'update settings set seats = 1', `insert into closures values ('2030-01-01', 'soir')`, `insert into reservations (id, date, time, party, name, source) values (gen_random_uuid(), '2030-01-01', 1200, 2, 'x', 'telephone')`, 'drop table reservations', 'set role hirondelle_gestion', 'select * from orders', 'select phone from orders', 'select email from orders', 'select email from reservations', 'select * from emails', 'delete from emails', 'select * from tickets', 'insert into printer default values', "update emails set status = 'sent'", "update orders set status = 'ready'", 'delete from orders', 'update order_settings set paused = true', 'delete from sold_out', `insert into orders (id, date, time, name, phone, lines, total, status) values (gen_random_uuid(), '2030-01-01', 1200, 'x', '', '[1]', 1, 'collected')`]) await denied('site', sql)
 for (const sql of ['delete from reservations', 'select * from attempts', 'drop table reservations', 'delete from orders', 'update orders set total = 0']) await denied('gestion', sql)
 
 const HOST = 'test.local'
@@ -467,6 +469,157 @@ await settled()
 assert.deepEqual([told.filter(Boolean).length, told.at(-1)], [10, false])
 assert.equal(sent.filter((m) => /cible/i.test(m.to[0].email)).length, 10)
 assert.equal((await db.query(`select 1 from attempts where key ilike '%cible%'`)).rowCount, 0)
+// --- imprimante : Star et Epson simulées, à 12h30 le jour du retrait
+const KEY = 'k'.repeat(32)
+const at = async (time: string, run: () => Promise<void>) => {
+  mock.timers.enable({ apis: ['Date'], now: new Date(`${pickup.date}T${time}Z`) })
+  try {
+    await run()
+  } finally {
+    mock.timers.reset()
+  }
+}
+const noon = parisNow(new Date(`${pickup.date}T12:00Z`)).min === 840 ? '10:30' : '11:30' // 12h30 à Bordeaux, été comme hiver
+const ask4 = (method: 'GET' | 'POST' | 'DELETE', query = '', body?: string, type = 'application/json', key = KEY) => {
+  on('gestion')
+  return printer[method](new Request(`https://${HOST}/api/printer?key=${key}${query}`, { method, body, headers: { host: HOST, 'content-type': type } }))
+}
+type Offer = { jobReady: boolean; jobToken?: string }
+const poll = async (statusCode = '200%20OK') => (await (await ask4('POST', '', JSON.stringify({ statusCode }))).json()) as Offer
+const fetchTicket = (t = '') => ask4('GET', `&type=image/png&mac=x&token=${t}`)
+const confirm = (t = '', code = '200%20OK') => ask4('DELETE', `&token=${t}&code=${code}`)
+const form = (data: Record<string, string>) => ask4('POST', '', new URLSearchParams(data).toString(), 'application/x-www-form-urlencoded').then((r) => r.text())
+const tickets = async () => (await db.query<{ kind: string; status: string; attempts: number; unsure: boolean }>('select kind, status, attempts, unsure from tickets order by job')).rows
+const states = async () => (await tickets()).map((t) => `${t.kind} ${t.status}`)
+const soon = () => db.query(`update tickets set next_at = now() where status in ('pending', 'sending')`)
+const place = async () => {
+  const id = randomUUID()
+  assert.equal((await buy(cart({ time: 795 }), id)).status, 200) // 13h15, encore libre à 12h30
+  return id
+}
+const reset = async () => void (await db.query('delete from orders; delete from attempts; delete from printer'))
+const screen = async () => {
+  on('gestion')
+  return (await readShop(await orders.GET(req('GET', undefined, cookie)))).body.state
+}
+await reset()
+await db.query('delete from order_settings')
+delete process.env.PRINTER_KEY
+assert.equal((await ask4('POST', '', '{}')).status, 404)
+assert.equal((await screen()).printer, undefined)
+process.env.PRINTER_KEY = 'courte'
+assert.equal((await ask4('POST', '', '{}', 'application/json', 'courte')).status, 404)
+process.env.PRINTER_KEY = KEY
+for (const m of ['GET', 'POST', 'DELETE'] as const) assert.equal((await ask4(m, '', m === 'POST' ? '{}' : undefined, 'application/json', 'fausse')).status, 401)
+await place()
+await place()
+await at('02:00', async () => assert.deepEqual([await poll(), await form({ ConnectionType: 'GetRequest' })], [{ jobReady: false }, ''])) // la nuit : rien, et la base dort
+assert.equal((await tickets()).length + (await db.query('select from printer')).rowCount!, 0)
+
+await at(noon, async () => {
+  // Star : proposé, pris, confirmé ; chacun une seule fois
+  assert.equal((await screen()).printer, 'unknown')
+  const [one, twin] = await Promise.all([poll(), poll()])
+  assert.ok(one.jobReady && one.jobToken === twin.jobToken)
+  const image = await fetchTicket(one.jobToken)
+  const bytes = Buffer.from(await image.arrayBuffer())
+  assert.ok(image.headers.get('content-type') === 'image/png' && bytes.toString('latin1', 1, 4) === 'PNG' && bytes.readUInt32BE(16) === 576)
+  assert.equal((await fetchTicket(one.jobToken)).status, 200) // téléchargement coupé, redemandé
+  const two = await poll()
+  assert.notEqual(two.jobToken, one.jobToken)
+  await confirm(one.jobToken)
+  await fetchTicket(two.jobToken)
+  await confirm(two.jobToken, '200') // certaines disent juste « 200 »
+  assert.deepEqual(await poll(), { jobReady: false })
+  assert.deepEqual(await states(), ['order printed', 'order printed'])
+  assert.equal((await screen()).printer, 'ok')
+  assert.equal((await fetchTicket(one.jobToken)).status, 404)
+  assert.equal((await fetchTicket("t1a1' or 1=1")).status, 404)
+  assert.equal((await ask4('POST', '', 'pas du json')).status, 400)
+
+  // plus de papier : rien n'est proposé, l'écran le dit ; papier remis, le ticket sort sans mention « en double »
+  await reset()
+  await place()
+  assert.deepEqual(await poll('410%20Out%20of%20Paper'), { jobReady: false })
+  assert.equal((await screen()).printer, 'paper')
+  const cut = await poll()
+  await fetchTicket(cut.jobToken)
+  await confirm(cut.jobToken, '410%20Out%20of%20Paper')
+  assert.deepEqual(await poll(), { jobReady: false }) // courte attente
+  await soon()
+  const back = await poll()
+  assert.notEqual(back.jobToken, cut.jobToken)
+  await fetchTicket(back.jobToken)
+  await confirm(cut.jobToken, '410') // vieille réponse : ignorée
+  await confirm(back.jobToken)
+  assert.deepEqual(await tickets(), [{ kind: 'order', status: 'printed', attempts: 2, unsure: false }])
+
+  // sans réponse : il repart, marqué ; la réponse en retard du premier essai suffit alors
+  await reset()
+  const silent = await place()
+  const lost1 = await poll()
+  await fetchTicket(lost1.jobToken)
+  assert.deepEqual(await poll(), { jobReady: false })
+  await db.query(`update tickets set created_at = now() - interval '2 minutes'`)
+  assert.equal((await screen()).orders.find((o) => o.id === silent)?.ticketLate, true)
+  await soon()
+  const lost2 = await poll()
+  await fetchTicket(lost2.jobToken)
+  assert.equal((await tickets())[0].unsure, true)
+  await confirm(lost1.jobToken)
+  assert.equal((await tickets())[0].status, 'printed')
+  assert.equal((await screen()).orders.find((o) => o.id === silent)?.ticketLate, false)
+
+  // annulée avant l'impression : rien ne sort ; rétablie : le ticket sort
+  await reset()
+  const undone = await place()
+  const early = await poll()
+  await manage({ action: 'status', id: undone, status: 'cancelled' })
+  assert.equal((await fetchTicket(early.jobToken)).status, 404)
+  assert.deepEqual(await poll(), { jobReady: false })
+  await manage({ action: 'status', id: undone, status: 'new' })
+  const again = await poll()
+  await fetchTicket(again.jobToken)
+  await confirm(again.jobToken)
+  // annulée après : ticket « ANNULÉE », sauf si l'on défait ; rétablie ensuite : réimprimée ; et le bouton « Réimprimer »
+  await manage({ action: 'status', id: undone, status: 'cancelled' })
+  assert.deepEqual(await poll(), { jobReady: false }) // délai « Défaire »
+  await manage({ action: 'status', id: undone, status: 'new' })
+  await soon()
+  assert.deepEqual(await poll(), { jobReady: false })
+  assert.equal((await states()).at(-1), 'cancelled dropped')
+  for (const step of [{ action: 'status', status: 'cancelled' }, { action: 'status', status: 'new' }, { action: 'reprint' }]) {
+    assert.equal((await manage({ ...step, id: undone })).status, 200)
+    await soon()
+    const t = await poll()
+    assert.equal((await fetchTicket(t.jobToken)).status, 200)
+    await confirm(t.jobToken)
+  }
+  assert.deepEqual((await states()).slice(-3), ['cancelled printed', 'copy printed', 'copy printed'])
+  assert.equal((await manage({ action: 'reprint', id: randomUUID() })).status, 404)
+
+  // Epson : le ticket est dans la réponse ; échec puis succès, avec ou sans « URL Encode »
+  await reset()
+  await place()
+  const xml = await form({ ConnectionType: 'GetRequest', ID: 'cuisine' })
+  const name = /<printjobid>(t\d+a1)</.exec(xml)![1]
+  const [, w, h, b64] = /<image width="(\d+)" height="(\d+)"[^>]*>([^<]+)</.exec(xml)!
+  assert.equal(Buffer.from(b64, 'base64').length, (Number(w) / 8) * Number(h))
+  assert.equal(await form({ ConnectionType: 'GetRequest' }), '')
+  const answer = (id: string, success: boolean, code: string) => `<?xml version="1.0"?><PrintResponseInfo Version="2.00"><ePOSPrint><Parameter><devid>local_printer</devid><printjobid>${id}</printjobid></Parameter><PrintResponse><response success="${success}" code="${code}" status="0" battery="0" xmlns="x"/></PrintResponse></ePOSPrint></PrintResponseInfo>`
+  await form({ ConnectionType: 'SetResponse', ResponseFile: answer(name, false, 'EPTR_REC_EMPTY') })
+  assert.equal((await screen()).printer, 'paper')
+  await soon()
+  const retry = /<printjobid>(t\d+a2)</.exec(await form({ ConnectionType: 'GetRequest' }))![1]
+  await form({ ConnectionType: 'SetResponse', ResponseFile: encodeURIComponent(answer(retry, true, '')) })
+  assert.equal((await screen()).printer, 'ok')
+  assert.deepEqual(await tickets(), [{ kind: 'order', status: 'printed', attempts: 2, unsure: false }])
+  assert.equal(await form({ ConnectionType: 'SetStatus' }), '')
+  await db.query(`update printer set seen_at = now() - interval '5 minutes'`)
+  assert.equal((await screen()).printer, 'offline')
+})
+delete process.env.PRINTER_KEY
+
 // chaque e-mail se compose, avec son sujet et sa version texte
 for (const kind of ['booked', 'changed', 'cancelled', 'reminder', 'house-booked'] as const) assert.ok(compose(kind, d()).text.length > 80)
 

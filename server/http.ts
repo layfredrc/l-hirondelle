@@ -14,16 +14,17 @@ export const json = (data: unknown, status = 200, headers: Record<string, string
 
 /**
  * Enveloppe commune : réglages contrôlés, requêtes d'un autre site refusées, erreurs sans détail.
+ * `machine` : l'appelant n'est pas un navigateur (imprimante) ; il n'a pas d'origine, et doit prouver qui il est autrement.
  * `role` : l'accès à la base attendu. Le site branché par erreur avec l'accès du propriétaire refuse de démarrer.
  */
-export const handler = (role: string, missing: () => boolean, run: (request: Request) => Promise<Response>) => async (request: Request) => {
+export const handler = (role: string, missing: () => boolean, run: (request: Request) => Promise<Response>, machine = false) => async (request: Request) => {
   try {
     const url = process.env.DATABASE_URL
     if (!url || missing() || !URL.canParse(url) || new URL(url).username !== role) {
       console.error(`Serveur : variables à vérifier (docs/reservation-serveur.md) ; DATABASE_URL doit utiliser l'accès « ${role} »`)
       throw new Refused(503, 'config')
     }
-    if (request.method !== 'GET') {
+    if (request.method !== 'GET' && !machine) {
       const origin = request.headers.get('origin')
       if (!origin || new URL(origin).host !== request.headers.get('host')) throw new Refused(403, 'origin')
     }

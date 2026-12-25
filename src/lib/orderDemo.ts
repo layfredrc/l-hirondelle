@@ -86,6 +86,10 @@ export async function setOrderStatus(id: string, status: OrderStatus) {
   const s = latest()
   commit({ ...s, orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })
 }
+/** Pas d'imprimante en démo : `printer` absent, le bouton ne s'affiche pas. */
+export async function reprintTicket(id: string) {
+  void id
+}
 export async function setPaused(paused: boolean) {
   commit({ ...latest(), paused })
 }
