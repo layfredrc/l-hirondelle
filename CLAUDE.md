@@ -67,7 +67,7 @@ src/
 │       ├── House.tsx           # Aplat bleu « La maison de Jing & Chen » + dessins au trait, lien « À propos → » (/a-propos/)
 │       ├── Day.tsx             # PressQuote (mention presse sticky, épinglée de la journée jusqu'à Réserver) + Day (5 photos en quinconce qui passent dessus, légendes à gauche)
 │       ├── Offers.tsx          # « Ce qu'on sert » sur gris : 7 piments en quart de cercle (les bouteilles de Fleur), titre à gauche, 3 offres en diagonale
-│       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), reels du Guide Ultime et de Chi Fan Paris (code d'intégration officiel : blockquote + embed.js), avis Google (emplacements : dev seulement)
+│       ├── Reviews.tsx         # « Ils en parlent » : visuel pleine largeur en tête (salle quand elle existe, sinon montagnes à l'encre), reels du Guide Ultime, de Chi Fan Paris et de Rototo (code d'intégration officiel : blockquote + embed.js), avis Google (emplacements : dev seulement)
 │       ├── Act4SecretMenu.tsx  # Aplat cobalt : titre collé à gauche, noms chinois à droite, « Lire la carte » révèle les noms français
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, rangée téléphone / aujourd'hui / adresse + « Appeler pour réserver » (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires

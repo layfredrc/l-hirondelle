@@ -252,6 +252,13 @@ export const reviews: ReviewsContent = {
       href: 'https://www.instagram.com/reel/DdWk-sdsR0V/',
       embed: 'https://www.instagram.com/reel/DdWk-sdsR0V/embed/',
     },
+    {
+      context: 'sur L’Hirondelle',
+      author: 'Rototo',
+      source: 'Voir le reel Instagram',
+      href: 'https://www.instagram.com/reel/DezegIdA9CU/',
+      embed: 'https://www.instagram.com/reel/DezegIdA9CU/embed/',
+    },
   ],
   rating: { score: '[4,x]', count: '[N] avis', source: 'Google' },
   reviews: [

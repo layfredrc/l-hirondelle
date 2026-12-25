@@ -50,8 +50,8 @@ function ReelEmbed({ mention }: { mention: (typeof reels)[number] }) {
 }
 
 /**
- * « Ils en parlent » sur le gris (Témoignages de Fleur) : titre et lien Google à gauche, les reels Instagram (Guide Ultime, Chi Fan Paris),
- * puis les avis Google empilés. Tant que reviews.placeholderNote existe, les avis sont des emplacements visibles en dev seulement.
+ * « Ils en parlent » sur le gris (Témoignages de Fleur) : titre et lien Google à gauche (au-dessus sous `xl`, où les colonnes seraient trop étroites
+ * pour le lecteur Instagram), les trois reels (Guide Ultime, Chi Fan Paris, Rototo), puis les avis Google en dessous. Tant que reviews.placeholderNote existe, les avis sont des emplacements visibles en dev seulement.
  * En tête, le visuel pleine largeur de Fleur (1440 × 594, 390 × 231) : la salle quand elle existe, sinon les montagnes à l'encre.
  */
 export function Reviews() {
@@ -63,8 +63,8 @@ export function Reviews() {
       <div className="aspect-[390/231] w-full overflow-hidden md:aspect-[1440/594]">
         {roomPhoto.src ? <PhotoFrame photo={roomPhoto} /> : <img src={reviewsVisual.src} alt={reviewsVisual.alt} loading="lazy" decoding="async" className="block size-full object-cover object-[22%_100%] md:object-bottom" />}
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:px-6 md:pt-11 md:pb-16">
-        <div className="flex flex-col items-start gap-3">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-3 md:gap-x-6 md:px-6 md:pt-11 md:pb-16 xl:grid-cols-[0.7fr_repeat(3,1fr)] xl:gap-x-10">
+        <div className="flex flex-col items-start gap-3 md:col-span-full xl:col-span-1">
           <h2 id="avis-title" className="text-xl uppercase">
             {reviews.title}
           </h2>
@@ -90,9 +90,9 @@ export function Reviews() {
           <ReelEmbed key={mention.href} mention={mention} />
         ))}
 
-        {/* les avis Google s'empilent dans la colonne qui suit les reels */}
+        {/* les avis Google passent sous les reels, alignés sur leurs colonnes */}
         {showGoogle && (
-          <div className="flex flex-col gap-10">
+          <div className="grid gap-10 md:col-span-full md:grid-cols-3 md:gap-x-6 xl:col-start-2 xl:gap-x-10">
             {reviews.reviews.map((review, i) => (
               <figure key={i} className="max-w-[34ch]">
                 <blockquote className="leading-relaxed">« {review.text} »</blockquote>
