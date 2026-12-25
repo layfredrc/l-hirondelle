@@ -102,6 +102,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.scribble .scribble-rim {
+  stroke: var(--color-paper);
+}
 
 /* Le sceau de la Carte Secrète : pressé, puis relâché */
 @keyframes stamp {
