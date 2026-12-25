@@ -8,20 +8,20 @@ import { NavOverlay } from './NavOverlay'
 const linkClass =
   'group inline-flex h-11 items-center gap-1.5 text-sm uppercase whitespace-nowrap hover:font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current min-[1400px]:gap-2 min-[1400px]:text-base min-[1400px]:tracking-[0.08em]'
 
-/** Flèche tracée à la main, du même trait que le burger ; elle se retourne au survol (Fleur, E12). Sur petite tablette, les trois liens ne laissent pas sa place. */
+/**
+ * Flèche au pinceau, à nous : barbe fine en haut, pleine en bas, et la queue fourchue de l'hirondelle. Une forme pleine, pas un trait :
+ * c'est l'écart entre pleins et déliés qui lui donne son caractère. Elle se retourne au survol (Fleur, E12).
+ * Sur petite tablette, les trois liens ne lui laissent pas la place.
+ */
 function Arrow() {
   return (
     <svg
-      viewBox="0 0 32 18"
-      className={`w-[18px] shrink-0 transition-transform duration-200 group-hover:rotate-180 motion-reduce:transition-none min-[1400px]:w-6 ${onlineOrder ? 'max-[860px]:hidden' : ''}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="0 0 48 34"
+      className={`w-5 shrink-0 transition-transform duration-200 group-hover:rotate-180 motion-reduce:transition-none min-[1400px]:w-[26px] ${onlineOrder ? 'max-[860px]:hidden' : ''}`}
+      fill="currentColor"
       aria-hidden="true"
     >
-      <path d="M2 9.6c8-1.3 17 .5 27.4-.7M20.6 2.2c2.3 2.7 5.2 5 8.8 6.7-3.5 1.5-6.3 3.9-8.3 7" />
+      <path d="M26.2 1.6c.9-.9 2.4-.7 3.3.4 3.9 5.3 9.3 9.6 17.3 12.9l.6 3C40.5 20.8 35.2 25.5 31 32.3l-2 .5-5.4-5 .7-2.1c3-3.3 6.4-5.9 10.3-7.9C23.8 16.9 14 17.7 6.4 20.3l-5.6.4 3.3-2.5-1.9-1.9C12.7 13.5 23.7 12.7 34.4 13.3 30.7 10 28 6.6 26 3.2Z" />
     </svg>
   )
 }
