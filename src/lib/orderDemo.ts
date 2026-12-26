@@ -3,6 +3,7 @@ import { invitation, orderSamples } from '../data/content'
 import { orderDefaults } from '../data/hours'
 import { takeaway } from '../data/takeaway'
 import { parisNow } from './booking'
+import { closuresNow, useBooking } from './bookingDemo'
 import { orderChange } from './changes'
 import type { Connection } from './bookingStore'
 import { checkOrder, type Line, type Order, type OrderDetails, type OrderResult, type OrderSettings, type OrderState, type OrderStatus, pickupDays, pickupTimes, placedTotal, placeLines, type ShopState } from './order'
@@ -12,7 +13,7 @@ const KEY = 'hirondelle:commandes-demo'
 
 function samples(): OrderState {
   const now = parisNow()
-  const empty: OrderState = { orders: [], paused: false, soldOut: [], settings: orderDefaults }
+  const empty: OrderState = { orders: [], paused: false, soldOut: [], closures: [], settings: orderDefaults }
   const date = pickupDays(empty, invitation.hours, now)[0]
   const times = date ? pickupTimes(empty, invitation.hours, date, now) : []
   const items = takeaway.flatMap((s) => s.items)
@@ -63,7 +64,12 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 export const useBoard = () => useSyncExternalStore(subscribe, () => state)
-export const useShop = (): ShopState => useBoard()
+/** Les fermetures se décident dans l'agenda : elles vivent avec les réservations. */
+export function useShop(): ShopState {
+  const board = useBoard()
+  const { closures } = useBooking()
+  return { ...board, closures }
+}
 export const useProgress = (id: string | null): OrderStatus | undefined => useBoard().orders.find((o) => o.id === id)?.status
 /** Toujours prête : rien à charger. */
 export const useShopConnection = (): Connection => 'ready'
@@ -73,7 +79,7 @@ export const connectBoard = () => () => {}
 
 export async function placeOrder(d: OrderDetails): Promise<OrderResult> {
   const s = latest()
-  const reason = checkOrder(s, takeaway, invitation.hours, d)
+  const reason = checkOrder({ ...s, closures: closuresNow() }, takeaway, invitation.hours, d)
   if (reason) {
     commit(s)
     return { ok: false, reason }

@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from 'react'
-import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MoonIcon, PlusIcon, SunIcon, UsersIcon } from 'lucide-react'
+import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DoorClosedIcon, DoorOpenIcon, MoonIcon, PlusIcon, SunIcon, UsersIcon } from 'lucide-react'
 import { booking, invitation, staff } from '../../src/data/content'
 import { addDays, closureKey, isActive, isDate, isOver, longDate, peak, type Reservation, type ServiceId, serviceOf, servicesOn } from '../../src/lib/booking'
 import { setClosed, useBooking } from '../../src/lib/bookingStore'
 import { fmt } from '../../src/lib/openStatus'
-import { attempt } from './attempt'
+import { act } from './attempt'
+import { ClosedNotice } from './ClosedNotice'
 import { fromDate, toDate } from './dates'
 import { useNow } from './now'
 import { PageHeader } from './PageHeader'
@@ -72,6 +73,15 @@ export default function Agenda() {
   const dayList = state.reservations.filter((r) => r.date === date).sort((a, b) => a.time - b.time)
   const all = servicesOn(invitation.hours, date)
   const services = [false, true].flatMap((over) => all.filter((s) => isOver(invitation.hours, date, s.id, now) === over))
+  const isClosed = (id: ServiceId) => state.closures.includes(closureKey(date, id))
+  // ce qu'on peut encore fermer : les services pas finis
+  const ahead = date < today ? [] : all.filter((s) => date > today || s.end > min)
+  const dayClosed = ahead.length > 0 && ahead.every((s) => isClosed(s.id))
+  const close = (ids: ServiceId[], closed: boolean) => {
+    const set = (to: boolean) => async () => void (await Promise.all(ids.map((id) => setClosed(date, id, to))))
+    const what = `${longDate(date)}${ids.length < all.length ? `, ${ids.map((id) => booking.services[id].toLowerCase()).join(', ')}` : ''}`
+    void act(set(closed), closed ? staff.closedDone(what) : staff.reopenedDone(what), set(!closed))
+  }
   const card = state.reservations.find((r) => r.id === opened)
   const calendar = (
     <Calendar
@@ -100,7 +110,12 @@ export default function Agenda() {
           {q.trim() ? <Upcoming q={q} today={today} reservations={state.reservations} onPick={(r) => { goTo(r.date); setOpened(r.id) }} /> : <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="text-2xl font-semibold tracking-tight first-letter:uppercase">{longDate(date)}</p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {ahead.length > 0 && (
+                <Button variant="outline" className="max-sm:w-full" onClick={() => close(ahead.filter((s) => isClosed(s.id) === dayClosed).map((s) => s.id), !dayClosed)}>
+                  {dayClosed ? <DoorOpenIcon /> : <DoorClosedIcon />}{dayClosed ? staff.reopenDay : staff.closeDay}
+                </Button>
+              )}
               <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="icon" aria-label={staff.pickDay} className="min-[90rem]:hidden"><CalendarIcon /></Button>
@@ -115,11 +130,13 @@ export default function Agenda() {
 
           {services.length === 0 && <Card><CardContent className="py-8 text-center text-muted-foreground">{staff.dayOff}</CardContent></Card>}
 
+          <ClosedNotice date={date} closed={ahead.filter((s) => isClosed(s.id)).map((s) => s.id)} whole={all.every((s) => isClosed(s.id))} />
+
           {services.map((s) => {
             const list = dayList.filter((r) => serviceOf(r.time) === s.id)
             const active = list.filter(isActive)
             const top = peak(state, date, s.start, s.end)
-            const closed = state.closures.includes(closureKey(date, s.id))
+            const closed = isClosed(s.id)
             const ServiceIcon = SERVICE_ICON[s.id]
             const over = isOver(invitation.hours, date, s.id, now)
             const title = <><ServiceIcon className="size-5 text-muted-foreground" />{booking.services[s.id]}</>
@@ -139,10 +156,10 @@ export default function Agenda() {
                       {title} <span className="ml-1 text-sm font-normal text-muted-foreground tabular-nums">{fmt(s.start)} – {fmt(s.end)}</span>
                     </CardTitle>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      {date === today && s.start <= min && min < s.end && <WalkIn date={date} now={min} />}
+                      {!closed && date === today && s.start <= min && min < s.end && <WalkIn date={date} now={min} />}
                       <div className="flex items-center gap-2">
-                        <Label htmlFor={`open-${s.id}`} className="font-normal">{closed ? staff.closed : staff.open}</Label>
-                        <Switch id={`open-${s.id}`} checked={!closed} onCheckedChange={(open) => attempt(() => setClosed(date, s.id, !open))} />
+                        <Label htmlFor={`open-${s.id}`} className={closed ? 'text-destructive' : 'font-normal'}>{closed ? staff.closed : staff.open}</Label>
+                        <Switch id={`open-${s.id}`} checked={!closed} disabled={date < today} onCheckedChange={(open) => close([s.id], !open)} />
                       </div>
                     </div>
                   </div>

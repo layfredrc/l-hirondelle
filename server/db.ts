@@ -43,11 +43,11 @@ export async function loadSettings(db: PoolClient): Promise<Settings> {
 export const loadClosures = async (db: PoolClient, from: string) =>
   (await db.query<{ key: string }>(`select date::text || ':' || service as key from closures where date >= $1`, [from])).rows.map((r) => r.key)
 
-/** Pause, plats épuisés et réglages des commandes à emporter. */
-export async function loadShop(db: PoolClient): Promise<Omit<OrderState, 'orders'>> {
+/** Pause, plats épuisés, fermetures et réglages des commandes à emporter. */
+export async function loadShop(db: PoolClient, from: string): Promise<Omit<OrderState, 'orders'>> {
   const { rows } = await db.query<{ paused: boolean; prep: number; perSlot: number; minimum: number }>('select paused, prep, per_slot as "perSlot", minimum from order_settings')
   const { paused, ...settings } = rows[0] ?? { paused: false, ...orderDefaults }
-  return { paused, settings, soldOut: (await db.query<{ item: string }>('select item from sold_out order by item')).rows.map((r) => r.item) }
+  return { paused, settings, closures: await loadClosures(db, from), soldOut: (await db.query<{ item: string }>('select item from sold_out order by item')).rows.map((r) => r.item) }
 }
 
 /** Vrai si ce visiteur a dépassé `max` essais en `minutes`. L'essai est compté d'abord : des requêtes simultanées ne passent pas à côté. */

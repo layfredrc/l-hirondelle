@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { hero, heroBand, invitation, nav, primaryAction } from '../../data/content'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
-import { openStatus } from '../../lib/openStatus'
+import { openStatus } from '../../lib/closures'
+
+// à part : les fermetures viennent du serveur, le hero s'affiche sans les attendre
+const LiveStatus = lazy(() => import('../LiveStatus').catch(() => ({ default: () => openStatus([], invitation.hours) })))
+const HeroClosure = lazy(() => import('../HeroClosure').catch(() => ({ default: () => null })))
 
 /** Le vol (5 s, générée par scripts/prepare-intro.mjs) et sa dernière image, visuel fixe du hero. */
 const VIDEO_URL = '/intro/vol.mp4'
@@ -38,7 +42,7 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
   const [introRunning, setIntroRunning] = useState(playIntro)
   const [looping, setLooping] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [status] = useState(() => openStatus(invitation.hours))
+  const [status] = useState(() => openStatus([], invitation.hours))
 
   useEffect(() => {
     const section = sectionRef.current
@@ -407,6 +411,9 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
                 </span>
               ))}
             </p>
+            <Suspense>
+              <HeroClosure />
+            </Suspense>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={primaryAction.href}
@@ -422,7 +429,11 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
                 {nav.menuLabel}
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </a>
-              <span className="text-sm uppercase tracking-[0.06em] text-paper/85">{status}</span>
+              <span className="text-sm uppercase tracking-[0.06em] text-paper/85">
+                <Suspense fallback={status}>
+                  <LiveStatus />
+                </Suspense>
+              </span>
             </div>
           </div>
         </div>

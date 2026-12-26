@@ -62,6 +62,7 @@ export const refresh = async () => {}
 export const login = async (): Promise<LoginResult> => 'ok'
 export const logout: (() => Promise<void>) | null = null
 export const useBooking = () => useSyncExternalStore(subscribe, () => state)
+export const closuresNow = () => latest().closures
 
 /** Réservation en ligne : contrôlée, confirmée aussitôt. */
 export async function book(details: Details): Promise<BookResult> {

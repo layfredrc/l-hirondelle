@@ -70,6 +70,9 @@ export function servicesOn(hours: HoursRow[], date: string): { id: ServiceId; st
   return slots.map(([start, end]) => ({ id: serviceOf(start), start, end }))
 }
 
+/** Services réellement assurés ce jour-là : les horaires, moins les fermetures décidées par la maison. */
+export const openServices = (closures: string[], hours: HoursRow[], date: string) => servicesOn(hours, date).filter((s) => !closures.includes(closureKey(date, s.id)))
+
 /** Service fini, et un autre à suivre le même jour : l'écran passe au suivant. Le dernier reste en cours jusqu'à minuit. */
 export function isOver(hours: HoursRow[], date: string, service: ServiceId, now: Now) {
   const services = servicesOn(hours, date)
@@ -94,17 +97,15 @@ export function peak(state: BookingState, date: string, from: number, to: number
 /** Tous les créneaux d'un jour pour un nombre de couverts ; les services fermés n'y figurent pas. */
 export function slotsOn(state: BookingState, hours: HoursRow[], date: string, party: number, now: Now, ignoreId?: string): Slot[] {
   const { seats, duration, lastArrival, notice } = state.settings
-  return servicesOn(hours, date)
-    .filter((s) => !state.closures.includes(closureKey(date, s.id)))
-    .flatMap((s) => {
-      const slots: Slot[] = []
-      for (let time = s.start; time <= s.end - lastArrival; time += STEP) {
-        const past = date < now.date || (date === now.date && time < now.min + notice)
-        const full = peak(state, date, time, time + duration, ignoreId).covers + party > seats
-        slots.push({ time, service: s.id, state: past ? 'past' : full ? 'full' : 'free' })
-      }
-      return slots
-    })
+  return openServices(state.closures, hours, date).flatMap((s) => {
+    const slots: Slot[] = []
+    for (let time = s.start; time <= s.end - lastArrival; time += STEP) {
+      const past = date < now.date || (date === now.date && time < now.min + notice)
+      const full = peak(state, date, time, time + duration, ignoreId).covers + party > seats
+      slots.push({ time, service: s.id, state: past ? 'past' : full ? 'full' : 'free' })
+    }
+    return slots
+  })
 }
 
 /** Jour proposé dans le calendrier public : ouvert, dans la période, et encore au moins un créneau à venir (même complet). */

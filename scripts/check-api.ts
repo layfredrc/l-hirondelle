@@ -152,7 +152,7 @@ const menu: Line = { item: items.find((i) => i.courses.length > 0)!.id, choices:
 type ShopAnswer = { error?: string; state: OrderState; progress: { number: number; status: string; date: string; time: number } | null }
 const readShop = async (r: Response) => ({ status: r.status, body: (await r.json()) as ShopAnswer })
 const later = { date: addDays(now.date, 1), min: 0 }
-const pickup = firstPickup({ orders: [], paused: false, soldOut: [], settings: orderDefaults }, hours, later)!
+const pickup = firstPickup({ orders: [], paused: false, soldOut: [], closures: [], settings: orderDefaults }, hours, later)!
 const cart = (more = {}) => ({ ...pickup, name: 'Client Essai', phone: '06 39 98 00 02', email: `essai${++box}@exemple.fr`, lines: [mapo, menu], ...more })
 const buy = async (details: { lines?: unknown } = cart(), oid: string = randomUUID(), total: unknown = Array.isArray(details.lines) ? cartTotal(takeaway, details.lines as Line[]) : 0, headers = {}) => {
   on('site')
@@ -173,7 +173,7 @@ const won = rushed.filter((r) => r.status === 200)
 assert.equal(won.length, orderDefaults.perSlot)
 assert.equal(new Set(won.map((r) => r.body.progress!.number)).size, won.length)
 assert.ok(rushed.filter((r) => r.status !== 200).every((r) => r.status === 409 && r.body.error === 'unavailable'))
-const nextTime = pickupTimes({ orders: [], paused: false, soldOut: [], settings: orderDefaults }, hours, pickup.date, later)[1]
+const nextTime = pickupTimes({ orders: [], paused: false, soldOut: [], closures: [], settings: orderDefaults }, hours, pickup.date, later)[1]
 
 // renvoyée après une coupure, même avec une autre heure : la première compte, une seule fois
 const oid = randomUUID()
@@ -214,6 +214,13 @@ await manage({ action: 'soldout', item: mapo.item, soldOut: true })
 assert.equal((await buy(cart({ time: nextTime }))).body.error, 'soldout')
 assert.deepEqual((await manage({ action: 'soldout', item: mapo.item, soldOut: false })).body.state.soldOut, [])
 assert.equal((await manage({ action: 'soldout', item: 'x', soldOut: true })).status, 400)
+// service fermé par la maison : plus de Click & Collect à cette heure-là, et la boutique le sait
+const service = nextTime < 16 * 60 ? 'midi' : 'soir'
+await act({ action: 'closed', date: pickup.date, service, closed: true })
+assert.equal((await buy(cart({ time: nextTime }))).body.error, 'unavailable')
+on('site')
+assert.deepEqual((await readShop(await order.GET(req('GET')))).body.state.closures, [`${pickup.date}:${service}`])
+await act({ action: 'closed', date: pickup.date, service, closed: false })
 await manage({ action: 'paused', paused: true })
 assert.equal((await buy(cart({ time: nextTime }))).body.error, 'paused')
 const rules = { prep: 20, perSlot: 1, minimum: 60 }
@@ -397,6 +404,11 @@ const old = [randomUUID(), randomUUID(), randomUUID(), randomUUID()]
 for (const [i, more] of [`now() - interval '3 days', 'confirmed', 'veille@exemple.fr'`, `now(), 'confirmed', 'jour@exemple.fr'`, `now() - interval '3 days', 'cancelled', 'annule@exemple.fr'`, `now() - interval '3 days', 'confirmed', ''`].entries())
   await db.query(`insert into reservations (id, date, time, party, name, created_at, status, email) values ($1, $2, 1200, 2, 'x', ${more})`, [old[i], addDays(now.date, 1)])
 for (const bad of ['', 'Bearer ', 'Bearer undefined', 'Bearer faux']) assert.equal(await remind(bad), 401)
+// service fermé : pas de « À demain »
+await db.query("insert into closures (date, service) values ($1, 'soir')", [addDays(now.date, 1)])
+assert.equal(await remind(`Bearer ${process.env.CRON_SECRET}`), 200)
+assert.equal(sent.length, 0)
+await db.query('delete from closures')
 assert.equal(await remind(`Bearer ${process.env.CRON_SECRET}`), 200)
 assert.equal(await remind(`Bearer ${process.env.CRON_SECRET}`), 200)
 assert.deepEqual(sent.map((m) => m.to[0].email), ['veille@exemple.fr'])

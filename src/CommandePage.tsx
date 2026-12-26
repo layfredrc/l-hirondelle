@@ -12,6 +12,7 @@ import { SpiceGauge } from './components/SpiceGauge'
 import { booking, contact, invitation, order, type SpiceLevel } from './data/content'
 import { takeaway } from './data/takeaway'
 import { parisNow } from './lib/booking'
+import { closedToday } from './lib/closures'
 import { fmt } from './lib/openStatus'
 import { addLine, cartCount, cartTotal, euros, findItem, firstPickup, type Line, MAX_QTY, NOTE_MAX, type Order, type OrderItem, pickupTimes } from './lib/order'
 import { type Pickup, pickupLabel } from './lib/pickup'
@@ -173,6 +174,7 @@ function Commande() {
   const pickup = kept ?? first
   const timeGone = chosen !== null && kept === null
   const closed = pickup === null
+  const closedNow = closedToday(state.closures, invitation.hours, now)
   const count = cartCount(lines)
   const total = cartTotal(takeaway, lines)
   const missing = state.settings.minimum * 100 - total
@@ -231,7 +233,7 @@ function Commande() {
               ) : (
                 <>
                   <p className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
-                    <span className="flex items-center gap-2"><span aria-hidden="true" className="size-2.5 rounded-full bg-cobalt" />{order.open}</span>
+                    <span className="flex items-center gap-2">{closedNow ? <strong>{closedNow}</strong> : <><span aria-hidden="true" className="size-2.5 rounded-full bg-cobalt" />{order.open}</>}</span>
                     {state.settings.minimum > 0 && <span className="tabular-nums">{order.minimum(euros(state.settings.minimum * 100))}</span>}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-10">
