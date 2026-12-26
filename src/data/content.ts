@@ -53,12 +53,13 @@ export const heroBand = {
 /** L'aplat bleu « la maison » (dessins au trait + Jing & Chen). */
 export const house = {
   title: 'La maison de Jing & Chen',
-  text: "Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Le piment se dose à la demande, du doux au très relevé.",
+  text: "Jing et Chen étaient chimistes. Contre l'avis de leurs familles, ils ont tout lâché pour ouvrir leur table au bord de la Garonne. Une grande partie des épices vient directement du Hunan. Le piment se dose à la demande, du doux au très relevé.",
   link: 'À propos',
 }
 
 /**
- * Page « À propos » (/a-propos/), structure de la page About de Fleur. Tout est repris mot pour mot : sous-titre, premier
+ * Page « À propos » (/a-propos/), structure de la page About de Fleur. Tout est repris mot pour mot, complété par l'introduction de la
+ * carte papier (26/12/2026 : épices importées, vinaigre, piment réduit ou enlevé) : sous-titre, premier
  * paragraphe et textes « piment » / « à partager » de l'Acte 2 du copywriting, second paragraphe de `house`, intitulés de
  * la troisième phrase de `heroBand` (« piment franc, riz blanc, plats à partager »), riz de `secretMenu.reflex`.
  */
@@ -68,7 +69,7 @@ export const about = {
   title: "À propos de L'Hirondelle",
   subtitle: 'Du Hunan à Bordeaux, le goût sans détour.',
   text: [
-    'Derrière la devanture bleue du 43 Quai Richelieu, Jing et Chen perpétuent la cuisine vive et généreuse de leur province natale : le Hunan.',
+    'Derrière la devanture bleue du 43 Quai Richelieu, Jing et Chen perpétuent la cuisine vive et généreuse de leur province natale : le Hunan. Une cuisine traditionnelle et innovante, avec différentes variétés de piments, des légumes et du vinaigre chinois.',
     house.text,
   ],
   // en attendant le portrait de Jing & Chen : la porte ouverte, recadrée dans la photo de la devanture (sans la plaque du voisin)
@@ -267,7 +268,7 @@ export const aboutKitchen = {
   blocks: [
     {
       name: 'Piment franc',
-      text: "Ici, le piment n'est pas là pour masquer, mais pour réveiller. Frais, séché ou fermenté, il dialogue avec l'ail, le gingembre et les bouillons longuement mijotés.",
+      text: "Ici, le piment n'est pas là pour masquer, mais pour réveiller. Frais, séché ou fermenté, il dialogue avec l'ail, le gingembre et les bouillons longuement mijotés. Rouge, vert ou blanc, le chef l'importe lui-même du Hunan. Sur simple demande, le piment se réduit ou s'enlève.",
     },
     { name: 'Riz blanc', text: secretMenu.reflex.text },
     { name: 'Plats à partager', text: 'Une table de cœur, où chaque plat arrive fumant au centre, prêt à être partagé.' },
