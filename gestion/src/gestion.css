@@ -64,12 +64,18 @@
 }
 
 /* ticket client (ReceiptDialog.tsx) : à l'impression, lui seul sort ; un second ticket part sur sa propre feuille */
-#impression { display: none; }
+#impression, #bon { display: none; }
 @page { margin: 4mm; }
+/* sans marge, le navigateur n'a pas la place d'ajouter la date et l'adresse de la page */
+@page bon { margin: 0; }
 @media print {
   body:has(#impression) { overflow: visible !important; background: #fff; }
   body:has(#impression) > :not(#impression) { display: none !important; }
   #impression { display: block; }
   #impression .ticket-client { margin-inline: auto; padding: 0; }
   #impression .ticket-client + .ticket-client { break-before: page; }
+  /* bon de cuisine automatique (autoPrint.ts) : il passe avant un ticket client ouvert à l'écran */
+  body:has(#bon) { overflow: visible !important; background: #fff; }
+  body:has(#bon) > :not(#bon) { display: none !important; }
+  #bon { display: block; page: bon; width: 100%; max-width: 80mm; margin-inline: auto; padding: 4mm; }
 }

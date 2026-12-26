@@ -1,5 +1,21 @@
 # Impression automatique des commandes
 
+Deux façons, au choix (jamais les deux ensemble : chaque commande sortirait deux fois) :
+- **imprimante USB branchée sur un ordinateur** (celle du restaurant, Tysso PRP-085IIIT) : section suivante ;
+- **imprimante réseau** Star ou Epson qui interroge le serveur : le reste de ce document.
+
+## Imprimante USB, par le navigateur
+
+`gestion/src/autoPrint.ts` (file et réglage), `Bon` dans `Slips.tsx`, réglage dans Commandes → « Impression auto » (`AutoPrintDialog.tsx`).
+
+- **Réglage par appareil**, éteint par défaut : seul le PC de l'imprimante l'active. L'activer imprime un essai ; les commandes déjà à l'écran ne sortent pas.
+- Une nouvelle commande sort dans les 10 s, un bon à la fois. Acceptée entre-temps sur un autre appareil, elle sort quand même.
+- L'appareil retient les commandes imprimées (`localStorage`) : recharger ne réimprime rien ; celles arrivées page fermée sortent à la réouverture. Deux onglets ne font pas de doublon.
+- **Sans fenêtre de confirmation** : le navigateur doit être lancé avec `--kiosk-printing`, dans un profil à part ; la ligne à coller dans Windows + R est donnée par l'écran. Il imprime alors sur l'imprimante par défaut de Windows.
+- Limites : le PC doit rester allumé, connecté, la fenêtre ouverte. Le navigateur ne sait pas si le papier manque ; « Imprimer le bon » (menu de la commande) en ressort un, marqué « COPIE ». Une annulation ne sort pas de bon.
+
+## Imprimante réseau
+
 Prototype, éteint tant que `PRINTER_KEY` n'existe pas. Vérifié avec des imprimantes simulées (Star et Epson), **jamais sur une vraie**.
 
 ## Principe

@@ -528,6 +528,34 @@ export const staffOrders = {
   },
 }
 
+/** Impression automatique du bon de cuisine, depuis l'ordinateur relié à l'imprimante. */
+export const staffPrint = {
+  off: 'Impression auto',
+  on: 'Impression auto activée',
+  title: 'Impression automatique',
+  text: 'Un bon sort à chaque nouvelle commande, sur l’imprimante de cet appareil. À activer sur un seul appareil.',
+  setupTitle: 'Sur le PC de l’imprimante',
+  steps: [
+    'Dans Windows, choisir l’imprimante à tickets comme imprimante par défaut.',
+    'Copier la ligne ci-dessous.',
+    'Appuyer sur Windows + R, coller, puis Entrée.',
+    'Dans la fenêtre qui s’ouvre, se connecter et activer l’impression ici.',
+  ],
+  copy: 'Copier la ligne',
+  copied: 'Ligne copiée',
+  shortcut: 'Pour les jours suivants : clic droit sur le bureau, Nouveau, Raccourci, et coller la même ligne. Sans elle, une fenêtre d’impression s’ouvre à chaque commande.',
+  elsewhere: 'Ouvrez cette fenêtre sur le PC relié à l’imprimante : la marche à suivre s’y affiche.',
+  switch: 'Imprimer les nouvelles commandes sur cet appareil',
+  test: 'Imprimer un essai',
+  reprint: 'Imprimer le bon',
+  testTitle: 'Essai d’impression',
+  testBody: 'Les prochaines commandes sortiront ici.',
+  copyMark: 'COPIE',
+  order: (n: number) => `À emporter n° ${n}`,
+  total: 'Total',
+  legal: 'À régler au retrait. Bon de commande, pas un ticket de caisse.',
+}
+
 /** Back-office : cadre commun, accueil et historique. */
 export const staffHome = {
   title: 'Accueil',

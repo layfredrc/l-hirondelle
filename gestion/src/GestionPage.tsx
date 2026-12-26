@@ -5,6 +5,7 @@ import { refresh } from '../../src/lib/bookingStore'
 import { useBoardConnection } from '../../src/lib/orderStore'
 import Agenda from './Agenda'
 import { queries } from './attempt'
+import { useAutoPrinting } from './autoPrint'
 import { useBookingNews } from './bookingNews'
 import { useArrivals } from './chime'
 import Clients from './Clients'
@@ -12,6 +13,7 @@ import HistoryPage from './HistoryPage'
 import Home from './Home'
 import Orders from './Orders'
 import { type ScreenId, Shell } from './Shell'
+import { Bon } from './Slips'
 import { StaffGate } from './StaffGate'
 
 const SCREENS: Record<ScreenId, ComponentType> = { accueil: Home, commandes: Orders, reservations: Agenda, clients: Clients, historique: HistoryPage }
@@ -46,8 +48,9 @@ function Screens() {
     if (connection === 'login') void refresh() // session finie : la réservation le constate aussi, et la connexion s'affiche
   }, [connection])
   const waiting = useArrivals(id === 'commandes')
+  useAutoPrinting()
   const news = useBookingNews(id === 'reservations')
   const Screen = SCREENS[id]
   // `visit` : « Voir » ouvre le jour demandé même si l'agenda est déjà à l'écran
-  return <Shell current={id} waiting={waiting} news={news}><Screen key={visit} /></Shell>
+  return <Shell current={id} waiting={waiting} news={news}><Screen key={visit} /><Bon /></Shell>
 }
