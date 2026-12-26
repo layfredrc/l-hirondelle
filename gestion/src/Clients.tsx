@@ -29,6 +29,7 @@ export default function Clients() {
   const [sort, setSort] = useState<CustomerSort>('recent')
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState<Customer | null>(null)
+  const [meal, setMeal] = useState<Meal | null>(null)
   const query: CustomerQuery = { page, q: useSettled(q).trim(), sort }
   const result = usePage('clients', loadCustomers, query)
   return (
@@ -36,6 +37,7 @@ export default function Clients() {
       <PageHeader title={staffClients.title}>
         <ExportMenu />
         <ImportDialog />
+        <Button onClick={() => setMeal({ client: '' })}><ReceiptTextIcon />{receipt.create}</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-60 grow sm:max-w-sm">
@@ -80,6 +82,7 @@ export default function Clients() {
         </Table>
       </Paged>
       <p className="mt-3 text-sm text-muted-foreground">{staffClients.note}</p>
+      {meal && <ReceiptDialog meal={meal} onClose={() => setMeal(null)} />}
       {open && <Sheet c={open} onClose={() => setOpen(null)} />}
     </>
   )
@@ -128,7 +131,10 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
           {facts.map((f) => <div key={f.label} className="grid content-between gap-0.5 p-2.5 sm:p-3"><dt className="text-xs text-muted-foreground sm:text-sm">{f.label}</dt><dd className="font-semibold tabular-nums sm:text-lg">{f.value}</dd></div>)}
         </dl>
         <section aria-labelledby="visits" className="min-w-0">
-          <h3 id="visits" className="font-semibold">{staffClients.visits}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="visits" className="font-semibold">{staffClients.visits}</h3>
+            <Button variant="outline" size="sm" onClick={() => setMeal({ client: c.name })}><ReceiptTextIcon />{receipt.create}</Button>
+          </div>
           {isError && !data ? (
             <div role="alert" className="grid justify-items-start gap-3 py-4"><p>{staff.offline}</p><Button variant="outline" onClick={() => void refetch()}>{staff.retry}</Button></div>
           ) : !data ? (

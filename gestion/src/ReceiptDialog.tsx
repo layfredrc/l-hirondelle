@@ -4,18 +4,19 @@ import { PrinterIcon } from 'lucide-react'
 import { receipt, staffHome } from '../../src/data/content'
 import { TEST } from '../../src/data/emails'
 import { restaurant } from '../../src/data/hours'
-import { formatDate } from '../../src/lib/booking'
+import { formatDate, parisNow } from '../../src/lib/booking'
 import { amount } from '../../src/lib/customers'
 import type { PastOrder, PastReservation } from '../../src/lib/history'
 import { fmt } from '../../src/lib/openStatus'
 import { euros } from '../../src/lib/order'
+import { ClientPicker } from './ClientPicker'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from './ui/dialog'
 import { Input, Label } from './ui/input'
 import { Segmented } from './ui/segmented'
 
-/** Une commande (plats et total connus) ou un repas en salle (la base n'en connaît que les couverts). */
-export type Meal = { order: PastOrder; reservation?: undefined } | { reservation: PastReservation; order?: undefined }
+/** Une commande (plats et total connus), un repas en salle (la base n'en connaît que les couverts), ou une fiche repas remplie à la main, au nom d'un client ou vide. */
+export type Meal = { order: PastOrder; reservation?: undefined } | { reservation: PastReservation; order?: undefined } | { client: string; order?: undefined; reservation?: undefined }
 type Kind = keyof typeof receipt.kinds
 const KINDS = Object.keys(receipt.kinds) as Kind[]
 
@@ -23,8 +24,11 @@ const KINDS = Object.keys(receipt.kinds) as Kind[]
 export function ReceiptDialog({ meal, onClose }: { meal: Meal; onClose: () => void }) {
   const { order, reservation } = meal
   const visit = order ?? reservation
+  const today = parisNow().date
   const [chosen, setKind] = useState<Kind>('dishes')
-  const [name, setName] = useState(visit.name)
+  const [name, setName] = useState('client' in meal ? meal.client : (meal.order ?? meal.reservation).name)
+  const [picking, setPicking] = useState(false)
+  const [date, setDate] = useState(visit?.date ?? today)
   const [count, setCount] = useState(String(reservation?.party ?? 1))
   const [typed, setTyped] = useState('')
   const kind: Kind = order ? chosen : 'meal'
@@ -32,7 +36,7 @@ export function ReceiptDialog({ meal, onClose }: { meal: Meal; onClose: () => vo
   const slips = (
     <>
       {order && kind !== 'meal' && <Dishes o={order} />}
-      {kind !== 'dishes' && <MealNote visit={visit} takeaway={!!order} number={order?.number ?? 0} name={name} count={count} total={total} />}
+      {kind !== 'dishes' && <MealNote date={date} place={order ? receipt.takeaway : reservation ? receipt.dineIn : receipt.meals} number={order?.number ?? 0} name={name} count={count} total={total} />}
     </>
   )
   const print = (e: FormEvent) => {
@@ -41,18 +45,19 @@ export function ReceiptDialog({ meal, onClose }: { meal: Meal; onClose: () => vo
   }
   return (
     <Dialog open onOpenChange={(on) => { if (!on) onClose() }}>
-      <DialogContent className="grid-cols-[minmax(0,1fr)]">
+      <DialogContent className="grid-cols-[minmax(0,1fr)]" onEscapeKeyDown={(e) => { if (picking) { e.preventDefault(); setPicking(false) } }}>
         <div className="grid gap-2">
-          <DialogTitle>{receipt.action}</DialogTitle>
-          <DialogDescription>{order ? receipt.text : receipt.noDishes}</DialogDescription>
+          <DialogTitle>{visit ? receipt.action : receipt.create}</DialogTitle>
+          <DialogDescription>{order ? receipt.text : reservation ? receipt.noDishes : receipt.createText}</DialogDescription>
         </div>
         <form onSubmit={print} className="grid gap-5">
           {order && <div className="w-fit max-w-full"><Segmented label={receipt.kind} value={kind} onChange={setKind} options={KINDS.map((value) => ({ value, text: receipt.kinds[value] }))} /></div>}
           {kind !== 'dishes' && (
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 grid gap-2"><Label htmlFor="r-name">{receipt.name}</Label><Input id="r-name" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></div>
+              <div className="col-span-2 grid gap-2"><Label htmlFor="r-name">{receipt.name}</Label>{visit ? <Input id="r-name" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /> : <ClientPicker id="r-name" value={name} onChange={setName} open={picking} onOpen={setPicking} />}</div>
+              {!visit && <div className="col-span-2 grid gap-2"><Label htmlFor="r-date">{receipt.date}</Label><Input id="r-date" type="date" required max={today} value={date} onChange={(e) => setDate(e.target.value)} /></div>}
               <div className="grid content-start gap-2"><Label htmlFor="r-count">{receipt.meals}</Label><Input id="r-count" type="number" required min={1} max={99} value={count} onChange={(e) => setCount(e.target.value)} /></div>
-              {reservation && <div className="grid content-start gap-2"><Label htmlFor="r-amount">{receipt.amount}</Label><Input id="r-amount" inputMode="decimal" autoComplete="off" required value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="r-hint" /><p id="r-hint" className="text-xs text-muted-foreground">{receipt.amountHint}</p></div>}
+              {!order && <div className="grid content-start gap-2"><Label htmlFor="r-amount">{receipt.amount}</Label><Input id="r-amount" inputMode="decimal" autoComplete="off" required value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="r-hint" /><p id="r-hint" className="text-xs text-muted-foreground">{receipt.amountHint}</p></div>}
             </div>
           )}
           <section aria-label={receipt.preview} className="grid justify-items-center gap-4 rounded-lg bg-muted p-4">{slips}</section>
@@ -102,14 +107,14 @@ function Dishes({ o }: { o: PastOrder }) {
   )
 }
 
-function MealNote({ visit, takeaway, number, name, count, total }: { visit: { date: string }; takeaway: boolean; number: number; name: string; count: string; total: number | null }) {
+function MealNote({ date, place, number, name, count, total }: { date: string; place: string; number: number; name: string; count: string; total: number | null }) {
   return (
     <Slip title={receipt.mealTitle}>
       <dl className="mt-2 grid gap-1">
-        <Line label="Date">{fullDate(visit.date)}</Line>
+        <Line label="Date">{date ? fullDate(date) : '–'}</Line>
         {number > 0 && <Line label="Commande">n° {number}</Line>}
         {name.trim() && <Line label={receipt.name}>{name}</Line>}
-        <Line label={takeaway ? receipt.takeaway : receipt.dineIn}>{count || '–'} repas</Line>
+        <Line label={place}>{count || '–'}{place !== receipt.meals && ' repas'}</Line>
       </dl>
       <Total total={total} />
     </Slip>

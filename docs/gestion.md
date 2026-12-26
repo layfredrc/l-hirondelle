@@ -34,6 +34,7 @@ React, shadcn/ui, TanStack Query. Cinq écrans, un cadre commun (`Shell.tsx`) : 
 ## Le ticket client
 - `ReceiptDialog.tsx`, ouvert depuis une fiche, une commande (menu du ticket, « Terminées ») ou l'historique : **plats**, **note de repas**, ou **les deux** (deux feuilles).
 - Repas en salle : les plats et l'addition ne sont pas dans la base. Seule la note est possible, et la maison recopie le montant de la caisse ; il n'est pas enregistré.
+- **Nouvelle fiche repas** (écran « Clients » et fiche d'un client) : note de repas sans commande ni réservation. Client cherché dans le répertoire (`ClientPicker.tsx`) ou nom tapé à la main, puis date, nombre de repas et montant. Rien n'est enregistré, et un nom tapé ne crée pas de client.
 - Imprimé par le navigateur, sur l'imprimante de l'appareil (rouleau de 80 mm ou A4). L'imprimante de cuisine (`impression.md`) n'est pas utilisée.
 - Ni SIRET ni TVA tant que la maison ne les a pas donnés : le ticket dit qu'il ne remplace pas celui de la caisse. « ESSAI » disparaît avec `TEST` (`src/data/emails.ts`).
 

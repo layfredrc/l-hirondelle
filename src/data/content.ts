@@ -634,6 +634,11 @@ export const clientImport = {
 export const receipt = {
   action: 'Ticket client',
   text: 'Choisissez ce que le client emporte.',
+  create: 'Nouvelle fiche repas',
+  createText: 'Choisissez un client du répertoire ou tapez un nom. La fiche s’imprime, elle n’est pas enregistrée.',
+  pick: 'Chercher un client ou taper un nom',
+  known: 'Clients du répertoire',
+  date: 'Date du repas',
   kind: 'Contenu du ticket',
   kinds: { dishes: 'Plats', meal: 'Note de repas', both: 'Les deux' },
   noDishes: 'Les plats pris en salle ne sont pas connus ici : seule la note de repas est possible.',
