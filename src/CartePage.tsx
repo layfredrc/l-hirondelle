@@ -9,42 +9,37 @@ import { fullMenu, type MenuItem, order, orderHref } from './data/content'
 const sections = fullMenu.sections.filter((section) => section.items.length > 0)
 const photos = sections.flatMap((section) => (section.photo ? [section.photo] : []))
 
-/** Une rangée : nom, description, prix à droite ; sur mobile le prix passe sous la description (comme Fleur). */
+/** Une rangée : nom en gras et prix sur la même ligne (mobile compris), chinois dessous, puis la description, plus claire. */
 function DishRow({ item }: { item: MenuItem }) {
   return (
-    <li className="md:grid md:grid-cols-[1fr_auto] md:gap-x-4 md:py-4">
-      <div>
-        <h3 className="font-sans text-base leading-[1.4] uppercase">
-          {item.name}
-          {item.cn && (
-            <>
-              {' '}
-              <span lang="zh-Hans" className="font-cn text-xl leading-[0] whitespace-nowrap text-cobalt">
-                {item.cn}
-              </span>
-            </>
-          )}
-        </h3>
-        {item.note && <p className="mt-3 leading-[1.4]">{item.note}</p>}
-        {item.courses?.map((course) => (
-          <div key={course.label} className="mt-3 leading-[1.4]">
-            <p className="text-ink-soft">{course.label}</p>
-            <ul>
-              {course.choices.map((choice) => (
-                <li key={choice}>{choice}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        {item.spice !== undefined && (
-          <div className={item.spice > 0 ? 'mt-3' : undefined}>
-            <SpiceGauge level={item.spice} className="h-5" />
-          </div>
-        )}
+    <li>
+      <div className="flex items-baseline justify-between gap-x-5">
+        <h3 className="font-sans text-base leading-[1.4] font-bold uppercase">{item.name}</h3>
+        <p className={`shrink-0 whitespace-nowrap tabular-nums ${item.price ? 'leading-[1.4] font-bold' : 'text-sm leading-[1.6] text-ink-soft'}`}>
+          {item.price ?? fullMenu.priceTbc}
+        </p>
       </div>
-      <p className={`whitespace-nowrap tabular-nums max-md:mt-3 ${item.price ? 'leading-[1.4]' : 'text-sm leading-[1.6] text-ink-soft'}`}>
-        {item.price ?? fullMenu.priceTbc}
-      </p>
+      {item.cn && (
+        <p lang="zh-Hans" className="mt-1 font-cn text-xl leading-[1.3] text-cobalt">
+          {item.cn}
+        </p>
+      )}
+      {item.note && <p className="mt-1.5 leading-[1.4] text-ink-soft lg:pr-24">{item.note}</p>}
+      {item.courses?.map((course) => (
+        <div key={course.label} className="mt-5 leading-[1.5]">
+          <p className="text-sm leading-[1.6] tracking-[0.06em] text-cobalt uppercase">{course.label}</p>
+          <ul className="mt-1">
+            {course.choices.map((choice) => (
+              <li key={choice}>{choice}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {item.spice !== undefined && (
+        <div className={item.spice > 0 ? 'mt-2' : undefined}>
+          <SpiceGauge level={item.spice} className="h-5" />
+        </div>
+      )}
     </li>
   )
 }
@@ -53,7 +48,8 @@ function DishRow({ item }: { item: MenuItem }) {
  * La carte (/carte/), page Menu de Fleur : écran partagé, photos collées à gauche (une seule chez Fleur ; ici chacune
  * glisse sur la précédente, CSS seul), carte à droite, sur gris. Mobile : chaque photo passe au-dessus du titre de sa
  * section (Fleur n'en a pas). Aucune animation (Fleur n'en a pas ici).
- * Mesures : docs/fleur-audit.md §3.
+ * Mesures : docs/fleur-audit.md §3, sauf la hiérarchie des textes, plus contrastée que Fleur (demande du client, 26/12/2026) :
+ * grand titre de section souligné d'un filet, noms et prix en gras, descriptions plus claires.
  */
 export function CartePage() {
   return (
@@ -71,12 +67,12 @@ export function CartePage() {
           </div>
         </div>
         <div className="px-5 pt-5 pb-15 md:px-10 md:pb-[50px]">
-          <h1 className="text-[28px] leading-[1.25] uppercase md:text-[33px]">{fullMenu.title}</h1>
-          <p className="mt-1 text-sm leading-[1.4] md:text-base md:leading-[1.4]">{fullMenu.lede}</p>
+          <h1 className="text-[44px] leading-[1.1] uppercase md:text-[clamp(48px,4.4vw,72px)]">{fullMenu.title}</h1>
+          <p className="mt-3 text-sm leading-[1.4] md:text-base md:leading-[1.4]">{fullMenu.lede}</p>
           <a href={orderHref} className="mt-3 inline-flex min-h-11 items-center uppercase tracking-[0.06em] text-cobalt underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt">
             {order.link}&nbsp;<span aria-hidden="true">→</span>
           </a>
-          <div className="mt-10 space-y-15 md:space-y-[30px]">
+          <div className="mt-10 space-y-20 md:mt-14 md:space-y-24">
             {sections.map((section) => (
               <section key={section.id} id={section.id} aria-labelledby={`${section.id}-titre`}>
                 {section.photo && (
@@ -84,10 +80,10 @@ export function CartePage() {
                     <PhotoFrame photo={section.photo} />
                   </div>
                 )}
-                <h2 id={`${section.id}-titre`} className="text-base leading-[1.4] uppercase md:text-xl md:leading-[1.25]">
+                <h2 id={`${section.id}-titre`} className="border-b border-ink pb-3 text-[clamp(24px,7.6vw,32px)] leading-[1.15] uppercase md:text-[clamp(28px,2.8vw,44px)]">
                   {section.label}
                 </h2>
-                <ul className="mt-5 max-md:space-y-[42px]">
+                <ul className="mt-7 space-y-9">
                   {section.items.map((item) => (
                     <DishRow key={`${item.name} ${item.price}`} item={item} />
                   ))}
