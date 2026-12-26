@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { reviews, reviewsVisual, roomPhoto } from '../../data/content'
 import { PhotoFrame } from '../PhotoFrame'
-import { floatIn, useMotion } from '../../lib/motion'
+import { floatIn, revealIn, useMotion } from '../../lib/motion'
 
 const showGoogle = import.meta.env.DEV || !reviews.placeholderNote
 const reels = reviews.mentions.filter((m) => m.embed)
@@ -50,22 +50,25 @@ function ReelEmbed({ mention }: { mention: (typeof reels)[number] }) {
 }
 
 /**
- * « Ils en parlent » sur le gris (Témoignages de Fleur) : titre et lien Google à gauche, les reels Instagram (Guide Ultime, Chi Fan Paris),
- * puis les avis Google empilés. Tant que reviews.placeholderNote existe, les avis sont des emplacements visibles en dev seulement.
+ * « Ils en parlent » sur le gris (Témoignages de Fleur) : titre et lien Google sur une ligne, les quatre reels dessous
+ * (Guide Ultime, Chi Fan Paris, Rototo, Alicia Dorey ; deux par deux sous `xl`, le lecteur Instagram a besoin de place), puis les avis Google en dessous. Tant que reviews.placeholderNote existe, les avis sont des emplacements visibles en dev seulement.
  * En tête, le visuel pleine largeur de Fleur (1440 × 594, 390 × 231) : la salle quand elle existe, sinon les montagnes à l'encre.
  */
 export function Reviews() {
   const ref = useRef<HTMLElement>(null)
   // E9 : les colonnes montent ensemble, lentement, après un temps
-  useMotion(ref, (root) => floatIn(root.querySelectorAll('figure'), root, { duration: 1.2, delay: 0.4 }))
+  useMotion(ref, (root) => {
+    revealIn(root.querySelector('h2')!) // E7, comme « Ce qu'on sert » et la Carte Secrète
+    floatIn(root.querySelectorAll('figure'), root, { duration: 1.2, delay: 0.4 })
+  })
   return (
     <section ref={ref} id="avis" aria-labelledby="avis-title" className="relative bg-mist text-ink">
       <div className="aspect-[390/231] w-full overflow-hidden md:aspect-[1440/594]">
         {roomPhoto.src ? <PhotoFrame photo={roomPhoto} /> : <img src={reviewsVisual.src} alt={reviewsVisual.alt} loading="lazy" decoding="async" className="block size-full object-cover object-[22%_100%] md:object-bottom" />}
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-[0.7fr_repeat(3,1fr)] md:px-6 md:pt-11 md:pb-16">
-        <div className="flex flex-col items-start gap-3">
-          <h2 id="avis-title" className="text-xl uppercase">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-2 md:gap-x-6 md:px-6 md:pt-11 md:pb-16 xl:grid-cols-4">
+        <div className="flex flex-col items-start gap-3 md:col-span-full md:flex-row md:flex-wrap md:items-baseline md:justify-between">
+          <h2 id="avis-title" className="text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] uppercase">
             {reviews.title}
           </h2>
           {showGoogle && (
@@ -90,9 +93,9 @@ export function Reviews() {
           <ReelEmbed key={mention.href} mention={mention} />
         ))}
 
-        {/* les avis Google s'empilent dans la colonne qui suit les reels */}
+        {/* les avis Google passent sous les reels, alignés sur leurs colonnes */}
         {showGoogle && (
-          <div className="flex flex-col gap-10">
+          <div className="grid gap-10 md:col-span-full md:grid-cols-2 md:gap-x-6 xl:grid-cols-4">
             {reviews.reviews.map((review, i) => (
               <figure key={i} className="max-w-[34ch]">
                 <blockquote className="leading-relaxed">« {review.text} »</blockquote>

@@ -3,7 +3,6 @@ name: L'Hirondelle · « Bistro bleu »
 description: Bistro du quai en bleu devanture. Structure du template Wix « Fleur » (aplats bord à bord, capitales, photos en quinconce, dessins au trait), typo de Fleur (Helvetica Neue Light + Courier Prime), chinois au pinceau.
 colors:
   paper: '#FFFFFF'
-  cream: '#FFF6E3'
   mist: '#F8F8F8'
   cobalt: '#2238A8'
   ink: '#1B1E27'
@@ -95,7 +94,7 @@ Le fichier produit par l'outil (`@designmdcc/cli`) **ne décrit pas Fleur** : il
 
 | Valeur générée | Ce que Fleur utilise réellement | Ce qu'on en fait |
 |---|---|---|
-| Accent `#3910ED` (violet) | Introuvable. L'accent est un **jaune `#F6C138`**, avec une crème `#FFF6E3`, un gris `#F8F8F8` et un brun `#524013`. | Le jaune devient **le bleu de la devanture**. La crème devient `cream` (citation et photos qui défilent seulement), le gris devient `mist`. |
+| Accent `#3910ED` (violet) | Introuvable. L'accent est un **jaune `#F6C138`**, avec une crème `#FFF6E3`, un gris `#F8F8F8` et un brun `#524013`. | Le jaune devient **le bleu de la devanture**. La crème est retirée (client, 26/12/2026), le gris devient `mist`. |
 | Police `Madefor` partout | Madefor est la police de l'interface Wix. Fleur met ses titres en **Helvetica Light (~62 px)** et son texte courant en **Courier New**. | **Repris tel quel** : Helvetica Neue Light + Courier Prime, le chinois restant au pinceau (§3). |
 | Focus `#116DFF` | C'est le bleu du bandeau Wix, pas celui du template. | Le focus utilise le cobalt (outline natif). |
 | Ombres multi-couches violettes, cartes à ombre | Aucune ombre dans le template. | **Aucune ombre.** |
@@ -121,17 +120,16 @@ Un bistro du quai, en bleu devanture. Le site se lit comme une carte de bistro :
 | Token | Hex | Rôle |
 |---|---|---|
 | `paper` | `#FFFFFF` | Fond de page, header et footer, à plat. Le canvas du hero s'y fond en `multiply`, le texte sur le bleu est en blanc. |
-| `cream` | `#FFF6E3` | La crème de la citation de Fleur : uniquement sous la citation épinglée et les photos de la journée. |
-| `mist` | `#F8F8F8` | Gris neutre des sections « Ce qu'on sert » et « Ils en parlent » : le seul fond sans couleur, comme chez Fleur. |
+| `mist` | `#F8F8F8` | Gris neutre de la citation épinglée, des photos de la journée et de « Ils en parlent ». |
 | `cobalt` | `#2238A8` | Le bleu de la devanture (mesuré sur la façade). Aplats bord à bord (bandeau du hero, La maison), liens et actions sur fond clair. |
 | `ink` / `ink-soft` | `#1B1E27` / `#3D4150` | Texte et dessins au trait sur fond clair. |
 | `vermilion` | `#B8352A` | Piment, mentions « Exemple ». **Jamais un bouton**, jamais un fond. |
 
 Sur le bleu, le texte et les dessins sont en `paper`. La sélection de texte est en cobalt sur papier.
 
-**Contrastes (WCAG) :** ink/paper 16,6 · ink/cream 15,5 · cobalt/paper et paper/cobalt 9,5 · cobalt/cream 8,9 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,9 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
+**Contrastes (WCAG) :** ink/paper 16,6 · cobalt/paper et paper/cobalt 9,5 · ink-soft/mist 8,7 · cobalt/mist 8,2 · vermilion/paper 5,9 · vermilion/mist 5,0. Tous les couples passent le niveau AA, texte courant compris.
 
-**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → crème (citation épinglée et La journée) → gris (Ce qu'on sert) → gris (Ils en parlent) → bleu (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
+**Rythme des fonds :** papier (hero) → bandeau bleu → bleu (La maison) → gris (citation épinglée et La journée) → papier (Ce qu'on sert) → gris (Ils en parlent) → bleu (Carte Secrète) → papier (Réserver) → papier (footer, séparé par un filet `ink` à 15 %). Deux sections voisines ne partagent un fond que si un titre les sépare nettement.
 
 ---
 
