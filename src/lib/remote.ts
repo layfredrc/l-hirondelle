@@ -109,8 +109,16 @@ export function remoteStore<S>({ initial, load, every, cleared = (s) => s, whenH
     return result
   }
 
-  /** Premier chargement puis mise à jour régulière. */
+  /** Premier chargement puis mise à jour régulière, partagés par tous les blocs de la page qui lisent cet état. */
+  let users = 0
+  let stop = () => {}
   function connect() {
+    if (users++ === 0) stop = start()
+    return () => {
+      if (--users === 0) stop()
+    }
+  }
+  function start() {
     void refresh()
     const tick = () => {
       if (connection !== 'login' && (document.visibilityState === 'visible' || whenHidden())) void refresh()

@@ -14,7 +14,7 @@ type Progress = { number: number; status: OrderStatus; date: string; time: numbe
 /** Retraits pris, pause, plats épuisés : rien de personnel. */
 async function shop(db: PoolClient, from: string): Promise<ShopState> {
   const { rows } = await db.query<{ date: string; time: number }>('select date::text, time from pickups where date >= $1', [from])
-  return { ...(await loadShop(db)), orders: rows.map((r) => ({ ...r, status: 'new' })) }
+  return { ...(await loadShop(db, from)), orders: rows.map((r) => ({ ...r, status: 'new' })) }
 }
 const progress = async (db: PoolClient, id: string) =>
   (await db.query<Progress>('select number, status, date::text, time from order_progress($1)', [id])).rows[0] ?? null

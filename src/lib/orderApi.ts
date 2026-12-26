@@ -10,7 +10,7 @@ type Progress = { number: number; status: OrderStatus; date: string; time: numbe
 type Shop = ShopState & { progress: Progress | null }
 type Answer = { state: ShopState; progress: Progress | null; /** Un e-mail de confirmation part. */ mail?: boolean }
 
-const empty = { orders: [], paused: false, soldOut: [], settings: orderDefaults }
+const empty = { orders: [], paused: false, soldOut: [], closures: [], settings: orderDefaults }
 
 let tracked: string | null = null
 const shop = remoteStore<Shop>({

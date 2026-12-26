@@ -97,6 +97,7 @@ export const queueReminders = (tomorrow: string) =>
       `insert into emails (id, kind, reservation, next_at)
        select gen_random_uuid(), 'reminder', r.id, now() from reservations r
        where r.date = $1 and r.status = 'confirmed' and r.email <> ''
+         and not exists (select from closures c where c.date = r.date and c.service = case when r.time < 16 * 60 then 'midi' else 'soir' end) -- fermé : pas de « À demain »
          and (r.created_at at time zone 'Europe/Paris')::date < (now() at time zone 'Europe/Paris')::date
          and not exists (select from emails e where e.reservation = r.id and e.kind = 'reminder' and e.created_at > now() - interval '20 hours')`,
       [tomorrow],

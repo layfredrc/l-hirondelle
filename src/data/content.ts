@@ -176,6 +176,8 @@ export type InvitationContent = {
   address: { street: string; city: string }
   hoursLabel: string
   hours: { days: string; slots: string[] }[]
+  closureLabel: string
+  closuresLabel: string
   accessLabel: string
   access: string[]
   secondaryCta: { label: string; href: string }
@@ -194,6 +196,8 @@ export const invitation: InvitationContent = {
   address: { street: restaurant.street, city: restaurant.city },
   hoursLabel: 'Horaires',
   hours,
+  closureLabel: 'Fermeture exceptionnelle',
+  closuresLabel: 'Fermetures exceptionnelles',
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A
   access: ['Tram A & C — Porte de Bourgogne', 'Tram C — Place de la Bourse'],
@@ -374,8 +378,16 @@ export const staff = {
   newBooking: (name: string, day: string, time: string, covers: string) => `Nouvelle réservation : ${name}, ${day} à ${time}, ${covers}`,
   newBookings: (n: number) => `${n} nouvelles réservations`,
   see: 'Voir',
-  open: 'Ouvert en ligne',
-  closed: 'Fermé en ligne',
+  open: 'Ouvert',
+  closed: 'Fermé',
+  closeDay: 'Fermer la journée',
+  reopenDay: 'Rouvrir la journée',
+  closedDone: (what: string) => `${what} : fermé, le site l’affiche`,
+  reopenedDone: (what: string) => `${what} : rouvert`,
+  closedTitle: { all: 'Fermé toute la journée', midi: 'Fermé le midi', soir: 'Fermé le soir' },
+  closedText: 'Le site l’affiche, et ne prend plus ni réservation ni Click & Collect pour ce moment-là.',
+  toWarn: 'À prévenir : ces demandes ne sont pas annulées toutes seules.',
+  orderNumber: (n: number) => `Commande n° ${n}`,
   peak: (covers: number, seats: number, time: string) => `Au plus fort : ${covers} sur ${seats} à ${time}`,
   calendarHint: 'Sous chaque jour : couverts attendus',
   sourceLabel: 'Origine',
@@ -421,7 +433,7 @@ export const order = {
   text: 'Commandez ici, retirez au restaurant. Vous payez sur place.',
   link: 'Commander à emporter',
   open: 'Commandes ouvertes',
-  paused: 'Commandes en ligne suspendues.',
+  paused: 'Le Click & Collect est fermé pour le moment.',
   minimum: (euros: string) => `Minimum : ${euros}`,
   pickup: 'Retrait',
   address: 'Adresse',
@@ -489,8 +501,8 @@ export const staffOrders = {
   soundOn: 'Couper le son',
   soundOff: 'Activer le son',
   soundBlocked: 'Le navigateur bloque le son. Touchez l’écran pour l’activer.',
-  accepting: 'Commandes ouvertes',
-  pausedLabel: 'Commandes suspendues',
+  accepting: 'Click & Collect ouvert',
+  pausedLabel: 'Click & Collect fermé',
   dishes: 'Plats épuisés',
   dishesText: 'Un plat épuisé reste affiché sur le site, sans pouvoir être commandé.',
   settingsText: 'Ils décident des heures de retrait proposées aux clients.',

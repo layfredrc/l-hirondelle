@@ -1,4 +1,4 @@
-import { addDays, isEmail, isPhone, type Now, parisNow, servicesOn, STEP } from './booking.ts'
+import { addDays, isEmail, isPhone, type Now, openServices, parisNow, servicesOn, STEP } from './booking.ts'
 import type { HoursRow } from './openStatus.ts'
 
 /**
@@ -25,7 +25,7 @@ export type OrderSettings = {
   /** Montant minimum d'une commande (euros), 0 = aucun. */
   minimum: number
 }
-export type OrderState = { orders: Order[]; /** Commandes en ligne suspendues par la maison. */ paused: boolean; /** Plats épuisés. */ soldOut: string[]; settings: OrderSettings; /** Absent : pas d'imprimante branchée. */ printer?: PrinterState }
+export type OrderState = { orders: Order[]; /** Commandes en ligne suspendues par la maison. */ paused: boolean; /** Plats épuisés. */ soldOut: string[]; /** Services fermés par la maison, « date:service » : ni table, ni retrait. */ closures: string[]; settings: OrderSettings; /** Absent : pas d'imprimante branchée. */ printer?: PrinterState }
 /** `unknown` : elle ne nous a encore jamais appelés. */
 export type PrinterState = 'ok' | 'unknown' | 'offline' | 'paper' | 'cover' | 'error'
 /** Ce qu'un client a le droit de savoir des commandes des autres : les retraits déjà pris, rien de plus. */
@@ -74,7 +74,7 @@ export function addLine(lines: Line[], line: Line): Line[] {
 /** Heures de retrait encore libres un jour donné. Dernier retrait : la fin du service. */
 export function pickupTimes(state: ShopState, hours: HoursRow[], date: string, now: Now): number[] {
   if (state.paused || date < now.date || date >= addDays(now.date, ORDER_DAYS)) return []
-  return servicesOn(hours, date).flatMap((s) => {
+  return openServices(state.closures, hours, date).flatMap((s) => {
     const times: number[] = []
     for (let t = s.start + Math.ceil(state.settings.prep / STEP) * STEP; t <= s.end; t += STEP) {
       const taken = state.orders.filter((o) => o.date === date && o.time === t && o.status !== 'cancelled').length

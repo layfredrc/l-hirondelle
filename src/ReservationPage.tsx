@@ -8,6 +8,7 @@ import { borderedPaper, Field, fieldClass, Select } from './components/booking/f
 import { booking, contact, invitation } from './data/content'
 import { addDays, HORIZON, isBookableDay, isDate, longDate, nextFreeDay, parisNow, type Reservation, slotsOn } from './lib/booking'
 import { book, resetDemo, useBooking } from './lib/bookingStore'
+import { closedToday } from './lib/closures'
 import { fmt, toMin } from './lib/openStatus'
 
 const textLink = 'inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current'
@@ -139,6 +140,7 @@ function Booking({ search = window.location.search }: { search?: string }) {
           {step === 'slot' && (
             <form onSubmit={toDetails}>
               <p className="mt-4 text-center">{booking.text}</p>
+              <p role="status" className="mt-2 text-center font-bold empty:hidden">{closedToday(state.closures, invitation.hours, now)}</p>
               <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-4">
                 <Field label={booking.party}>
                   <Select value={party} onChange={(e) => setParty(Number(e.target.value))}>
