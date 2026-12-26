@@ -71,6 +71,7 @@ src/
 │       ├── Reserve.tsx         # « Réserver » (section 7 de Fleur) : titre centré, barre de réservation en ligne (#reserver)
 │       └── Act5Footer.tsx      # Footer 4 colonnes : nom + hirondelle, navigation, adresse et accès (#acces), horaires
 ├── lib/scribble.ts             # Transition entre les pages (« Blue scribble ») : trait cobalt DrawSVG, bordé d'un liseré papier (visible sur les fonds cobalt), qui couvre puis s'efface (tracé `WIDE` en paysage, `TALL` en portrait, jamais étiré) ; clé sessionStorage lue aussi en tête des trois index.html ; rien sous mouvement réduit
+├── lib/closures.ts             # Ouvert ou fermé : horaires + fermetures décidées dans la gestion (hero via LiveStatus, footer via ClosureNotice, chargés à part)
 ├── lib/page.ts                 # Type Page + sectionHref (#section sur l'accueil, /#section ailleurs)
 ├── data/content.ts             # Tous les textes (source de vérité, cf. docs/copywriting_complet_l_hirondelle.md)
 ├── data/menu.ts                # Plats, prix et Carte Secrète, réexportés par content.ts ; lus aussi par le serveur : aucun import ici

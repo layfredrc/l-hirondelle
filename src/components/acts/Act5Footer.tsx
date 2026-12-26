@@ -1,8 +1,11 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { about, bookingHref, contact, hero, invitation, nav, orderHref, secretMenu } from '../../data/content'
 import { loopDrawings, useMotion } from '../../lib/motion'
 import { type Page, sectionHref } from '../../lib/page'
 import { Swallow } from '../Doodles'
+
+// à part : les fermetures viennent du serveur, le footer ne les attend pas
+const ClosureNotice = lazy(() => import('../ClosureNotice').catch(() => ({ default: () => null })))
 
 const labelClass = 'text-sm uppercase tracking-[0.08em] text-ink'
 const linkClass = 'inline-flex min-h-11 items-center uppercase tracking-[0.06em] transition-colors duration-200 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt'
@@ -81,6 +84,9 @@ export function Act5Footer({ page }: { page: Page }) {
               </div>
             ))}
           </dl>
+          <Suspense>
+            <ClosureNotice />
+          </Suspense>
           {contact.phone && (
             <a href={`tel:${contact.phone.tel}`} className={`${linkClass} mt-4 tabular-nums`}>
               {contact.phone.display}

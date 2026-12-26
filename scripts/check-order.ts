@@ -22,12 +22,16 @@ assert.equal(addLine([riz], riz)[0].qty, 4)
 assert.equal(addLine([duck], { ...duck, choices: [0] }).length, 2)
 assert.equal(addLine([{ ...riz, qty: 19 }], riz)[0].qty, 20)
 
-const state: OrderState = { orders: [], paused: false, soldOut: [], settings: orderDefaults }
+const state: OrderState = { orders: [], paused: false, soldOut: [], closures: [], settings: orderDefaults }
 const thursday = { date: '2026-12-24', min: 12 * 60 + 5 }
 assert.deepEqual(firstPickup(state, hours, thursday), { date: '2026-12-24', time: 765 }) // 12h45
 assert.equal(pickupTimes(state, hours, '2026-12-24', thursday).at(-1), 22 * 60 + 30)
 assert.deepEqual(firstPickup(state, hours, { date: '2026-12-27', min: 23 * 60 }), { date: '2026-12-29', time: 750 }) // lundi fermé
 assert.ok(!pickupDays(state, hours, thursday).includes('2026-12-28'))
+
+// fermé par la maison : plus de retrait à ce service, ni ce jour-là si les deux le sont
+assert.deepEqual(firstPickup({ ...state, closures: ['2026-12-24:midi'] }, hours, thursday), { date: '2026-12-24', time: 1170 })
+assert.equal(firstPickup({ ...state, closures: ['2026-12-24:midi', '2026-12-24:soir'] }, hours, thursday)?.date, '2026-12-25')
 
 const d = { date: '2026-12-24', time: 765, name: 'Exemple', phone: '06 39 98 00 01', email: 'a@exemple.fr', lines: [duck] }
 const check = (s: Partial<OrderState> = {}, more = {}) => checkOrder({ ...state, ...s }, menu, hours, { ...d, ...more }, thursday)
@@ -35,6 +39,7 @@ assert.equal(check(), null)
 const full = Array.from({ length: 4 }, () => ({ date: d.date, time: d.time, status: 'new' }) as Order)
 assert.equal(check({ orders: full }), 'unavailable')
 assert.equal(check({ orders: full.map((o) => ({ ...o, status: 'cancelled' })) }), null)
+assert.equal(check({ closures: ['2026-12-24:midi'] }), 'unavailable')
 assert.equal(check({ paused: true }), 'paused')
 assert.equal(check({ soldOut: ['menu'] }), 'soldout')
 assert.equal(check({ settings: { ...orderDefaults, minimum: 25 } }), 'minimum')

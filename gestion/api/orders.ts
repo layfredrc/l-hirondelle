@@ -12,12 +12,13 @@ import { mailFailed, notify, readySent, sweep, sweepSoon, wasSent } from '../ser
 
 /** Commandes d'aujourd'hui et des jours suivants, plus celles qu'on aurait oublié de clore. */
 async function board(db: PoolClient): Promise<OrderState> {
+  const today = parisNow().date
   const { rows } = await db.query<Order>(
     `select id, number, date::text, time, name, phone, email, lines, total, status, ${mailFailed('order_id', 'orders')}, ${readySent}, ${ticketLate()} from orders
      where date >= $1 or status in ('new', 'preparing', 'ready') order by date, time, number`,
-    [parisNow().date],
+    [today],
   )
-  return { ...(await loadShop(db)), orders: rows, printer: await printerState(db) }
+  return { ...(await loadShop(db, today)), orders: rows, printer: await printerState(db) }
 }
 
 export const GET = staffHandler(async (request) => {
