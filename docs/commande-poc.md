@@ -50,6 +50,7 @@ Retrait pendant les services, tous les quarts d'heure, après le temps de prépa
 
 ## À demander à la maison
 
+0. Desserts, boissons et vins sont servis en salle seulement (`dineIn` dans `menu.ts`) : en proposer certains à emporter ?
 1. Quels plats partent à emporter (plaque chauffante, bar entier vapeur) ? Au même prix, menus compris ?
 2. Temps de préparation (30 min ici), commandes par quart d'heure (4), montant minimum (aucun) : chiffres d'essai.
 3. Paiement sur place ou en ligne ? En ligne protège des commandes jamais retirées, mais ajoute un prestataire et des frais.
