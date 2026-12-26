@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRightIcon, CheckIcon, HandCoinsIcon, MoreHorizontalIcon, PrinterIcon, ReceiptTextIcon, SettingsIcon, StickyNoteIcon, Undo2Icon, UtensilsIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { receipt, staff, staffOrders } from '../../src/data/content'
+import { receipt, staff, staffOrders, staffPrint } from '../../src/data/content'
 import { takeaway } from '../../src/data/takeaway'
 import { longDate } from '../../src/lib/booking'
 import { fmt } from '../../src/lib/openStatus'
 import { euros, previousStatus, type Order, type OrderSettings, type OrderStatus } from '../../src/lib/order'
 import { reprintTicket, saveOrderSettings, setOrderStatus, setPaused, setSoldOut, useBoard } from '../../src/lib/orderStore'
 import { act, attempt } from './attempt'
+import { printSlip, useAutoPrint } from './autoPrint'
+import { AutoPrintDialog } from './AutoPrintDialog'
 import { Due } from './Due'
 import { useNow } from './now'
 import { DragCard, DropColumn, OrderDrag } from './OrderDrag'
@@ -49,6 +51,7 @@ async function reprint(o: Order) {
 function Ticket({ o, today, min, printer, onReceipt }: { o: Order; today: string; min: number; printer: boolean; onReceipt: (o: Order) => void }) {
   const status = o.status as keyof typeof NEXT
   const NextIcon = NEXT_ICON[status]
+  const auto = useAutoPrint()
   return (
     <DragCard order={o} className={`gap-3 py-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${status === 'new' ? 'border-amber-400 ring-2 ring-amber-200' : ''}`}>
       <CardHeader className="flex items-start justify-between gap-2 md:px-4">
@@ -71,6 +74,7 @@ function Ticket({ o, today, min, printer, onReceipt }: { o: Order; today: string
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => onReceipt(o)}><ReceiptTextIcon />{receipt.action}</DropdownMenuItem>
             {printer && <DropdownMenuItem onSelect={() => reprint(o)}><PrinterIcon />{staffOrders.reprint}</DropdownMenuItem>}
+            {auto && <DropdownMenuItem onSelect={() => printSlip({ order: o, copy: true })}><PrinterIcon />{staffPrint.reprint}</DropdownMenuItem>}
             <DropdownMenuItem variant="destructive" onSelect={() => move(o, 'cancelled')}><XIcon />{staffOrders.cancel}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -174,6 +178,7 @@ export default function Orders() {
           <Switch id="accept" checked={!state.paused} onCheckedChange={(on) => void attempt(() => setPaused(!on))} />
           <Label htmlFor="accept" className={state.paused ? 'text-destructive' : ''}>{state.paused ? staffOrders.pausedLabel : staffOrders.accepting}</Label>
         </div>
+        <AutoPrintDialog />
         <SoldOutDialog soldOut={state.soldOut} />
         <OrderSettingsDialog settings={state.settings} />
       </PageHeader>
