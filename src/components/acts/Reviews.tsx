@@ -68,7 +68,7 @@ export function Reviews() {
       </div>
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-10 pb-14 md:grid-cols-2 md:gap-x-6 md:px-6 md:pt-11 md:pb-16 xl:grid-cols-4">
         <div className="flex flex-col items-start gap-3 md:col-span-full md:flex-row md:flex-wrap md:items-baseline md:justify-between">
-          <h2 id="avis-title" className="text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.05] uppercase">
+          <h2 id="avis-title" className="text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] uppercase">
             {reviews.title}
           </h2>
           {showGoogle && (
