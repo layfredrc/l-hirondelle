@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { about, bookingHref, hero, nav, onlineOrder, orderHref, primaryAction } from '../data/content'
+import { about, bookingHref, hero, nav, orderHref, primaryAction } from '../data/content'
 import type { Page } from '../lib/page'
 import { NavOverlay } from './NavOverlay'
 
@@ -16,9 +16,6 @@ function Underline() {
     />
   )
 }
-
-/** Lien externe (itinéraire) : nouvel onglet annoncé. */
-const externalProps = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 /** « Jusqu'en bas » : une position hors d'atteinte. `end: 'max'` s'arrêtait à la fin du déclencheur (barre d'action jamais affichée) et se désactivait à la butée. */
 const PAGE_END = 1e6
@@ -112,20 +109,16 @@ export function Nav({ page }: { page: Page }) {
             {hero.title}
           </a>
           <div className="col-start-3 row-start-1 flex items-center gap-4 justify-self-end max-md:hidden lg:gap-8">
-            {onlineOrder && (
-              <a href={orderHref} aria-current={page === 'commander' ? 'page' : undefined} className={linkClass}>
-                {nav.orderLabel}
-                <Underline />
-              </a>
-            )}
+            <a href={orderHref} aria-current={page === 'commander' ? 'page' : undefined} className={linkClass}>
+              {nav.orderLabel}
+              <Underline />
+            </a>
             <a
               href={primaryAction.href}
-              {...(primaryAction.external ? externalProps : {})}
               aria-current={page === 'reservation' ? 'page' : undefined}
               className={linkClass}
             >
-              {primaryAction.external ? 'Venir' : primaryAction.label}
-              {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
+              {primaryAction.label}
               <Underline />
             </a>
           </div>
@@ -145,11 +138,9 @@ export function Nav({ page }: { page: Page }) {
         )}
         <a
           href={primaryAction.href}
-          {...(primaryAction.external ? externalProps : {})}
           className="inline-flex h-14 items-center justify-center gap-2 bg-cobalt text-base uppercase tracking-[0.08em] text-paper"
         >
           {primaryAction.label}
-          {primaryAction.external && <span className="sr-only"> (itinéraire, nouvel onglet)</span>}
         </a>
       </nav>
 

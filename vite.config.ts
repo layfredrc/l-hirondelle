@@ -30,17 +30,15 @@ function cnFontSubset(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const booking = loadEnv(mode, process.cwd()).VITE_BOOKING ?? ''
+  const booking = loadEnv(mode, process.cwd()).VITE_BOOKING === 'demo' ? 'demo' : 'api'
   return {
     plugins: [react(), tailwindcss(), cnFontSubset(), ...(booking === 'api' ? [localApi(loadEnv(mode, process.cwd(), ''))] : [])],
-    // toujours défini, même vide : le code de la réservation en ligne disparaît du build publié
+    // le serveur partout ; 'demo' (npm run demo) garde tout dans le navigateur
     define: { 'import.meta.env.VITE_BOOKING': JSON.stringify(booking) },
-    // trois pages : l'accueil, la carte (/carte/) et « À propos » (/a-propos/) ;
-    // la réservation et la commande en ligne ne sortent qu'avec VITE_BOOKING ('demo' ou 'api'), jamais du site publié ;
     // la gestion est une application à part (gestion/vite.config.ts), jointe ici pour la démo seulement
     build: {
       rollupOptions: {
-        input: ['index.html', 'carte/index.html', 'a-propos/index.html', ...(booking ? ['reservation/index.html', 'commander/index.html'] : []), ...(booking === 'demo' ? ['gestion/index.html'] : [])],
+        input: ['index.html', 'carte/index.html', 'a-propos/index.html', 'reservation/index.html', 'commander/index.html', ...(booking === 'demo' ? ['gestion/index.html'] : [])],
       },
     },
   }

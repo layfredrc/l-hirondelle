@@ -25,7 +25,7 @@ import { cartTotal, firstPickup, type Line, type OrderState, pickupTimes } from 
 const url = process.env.TEST_DATABASE_URL
 // jamais la base du restaurant : seulement une base locale
 assert.ok(url && ['localhost', '127.0.0.1'].includes(new URL(url).hostname), 'TEST_DATABASE_URL doit viser une base locale')
-Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40), VITE_BOOKING: 'api' })
+Object.assign(process.env, { STAFF_PASSWORD: 'mot de passe de test', SESSION_SECRET: 's'.repeat(40) })
 
 const db = new Pool({ connectionString: url })
 await db.query('drop view if exists occupancy, pickups; drop table if exists customers, tickets, printer, emails, reservations, closures, settings, attempts, orders, order_settings, sold_out')
@@ -736,11 +736,6 @@ on('site')
 assert.equal((await staff.GET(req('GET'))).status, 503)
 process.env.DATABASE_URL = url
 assert.equal((await booking.GET(req('GET'))).status, 503)
-// sans l'interrupteur (site publié), la fonction du site n'existe pas
-on('site')
-delete process.env.VITE_BOOKING
-assert.equal((await booking.GET(req('GET'))).status, 404)
-assert.equal((await order.GET(req('GET'))).status, 404)
 
 await db.end()
 console.log('api OK')

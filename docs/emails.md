@@ -21,7 +21,7 @@ Textes : `src/data/emails.ts`. Mise en page et envoi : `server/mail.ts`.
 
 1. **Neon** : recoller tout `db/schema.sql` dans SQL Editor → Run. **Avant de fusionner** : sans cela, le back-office en ligne ne lit plus les réservations.
 2. **Brevo** : créer un compte, vérifier une adresse d'expéditeur (Senders), créer une clé API. Si Brevo limite les clés à des adresses IP autorisées, désactiver cette limite : Vercel n'a pas d'adresse fixe.
-3. **Vercel**, dans les **deux** projets (`l-hirondelle` en Preview seulement, `l-hirondelle-gestion` en Production) :
+3. **Vercel**, dans les **deux** projets (`l-hirondelle` en Production et Preview, `l-hirondelle-gestion` en Production) :
 
    | Nom | Valeur |
    |---|---|

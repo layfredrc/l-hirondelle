@@ -6,7 +6,7 @@ Référence étudiée le 24/12/2026 : la page de commande de Baan Thaï 2 (`www.
 
 `npm run demo`, puis `/commander/` (client) et `/gestion/#commandes` (restaurant), dans deux onglets : une commande passée dans l'un apparaît dans l'autre, et le client voit son statut changer. Tout reste dans le navigateur.
 
-En vrai (Neon) : `/commander/` sur l'aperçu Vercel du site, et l'onglet Commandes du projet `l-hirondelle-gestion`. **Jamais sur le site publié**, qui n'a pas `VITE_BOOKING`. Mise en route : rejouer `db/schema.sql` dans Neon (`docs/reservation-serveur.md`).
+En vrai (Neon) : `/commander/` sur le site publié et ses aperçus, et l'onglet Commandes du projet `l-hirondelle-gestion`. Mise en route : rejouer `db/schema.sql` dans Neon (`docs/reservation-serveur.md`).
 
 ## Ce qu'on a repris de Wix
 

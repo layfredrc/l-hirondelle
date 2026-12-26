@@ -117,9 +117,6 @@ export type NavContent = {
   reserveLabel: string
   /** Lien vers la commande en ligne (header, menu burger, footer) : libellé choisi par le client, 25/12/2026. */
   orderLabel: string
-  /** Action principale sans numéro : venir (itinéraire), jamais un bouton mort. */
-  visitLabel: string
-  visitHref: string
   /** Menu plein écran : nom accessible, boutons (lecteurs d'écran) et liens. */
   navigationLabel: string
   openLabel: string
@@ -129,6 +126,9 @@ export type NavContent = {
 
 const DIRECTIONS_HREF = 'https://www.google.com/maps/dir/?api=1&destination=43+Quai+Richelieu%2C+33000+Bordeaux'
 
+export const bookingHref = '/reservation/'
+export const orderHref = '/commander/'
+
 export const nav: NavContent = {
   menuLabel: 'La Carte',
   menuHref: '/carte/',
@@ -136,8 +136,6 @@ export const nav: NavContent = {
   accessHref: '#acces',
   reserveLabel: 'Réserver',
   orderLabel: 'Click & Collect',
-  visitLabel: 'Venir ce soir',
-  visitHref: DIRECTIONS_HREF,
   navigationLabel: 'Navigation principale',
   // TODO(client) : deux libellés provisoires, absents du copywriting (lus par les lecteurs d'écran, jamais affichés)
   openLabel: 'Ouvrir la navigation',
@@ -147,29 +145,16 @@ export const nav: NavContent = {
     { label: about.label, href: about.href },
     { label: 'La carte', href: '/carte/' },
     { label: 'Horaires & accès', href: '#acces' },
-    { label: 'Réserver', href: '#reserver' },
+    { label: 'Click & Collect', href: orderHref },
+    { label: 'Réserver', href: bookingHref },
   ],
 }
 
-/**
- * Réservation en ligne, selon VITE_BOOKING : 'demo' (dans le navigateur, `npm run demo`) ou 'api' (serveur de test).
- * Vide sur le site publié, qui garde la réservation par téléphone.
- */
-export const onlineBooking = import.meta.env.VITE_BOOKING !== ''
+/** Réservation et commande en ligne : le serveur (api/) partout, ou le navigateur seul avec `npm run demo` (VITE_BOOKING=demo). */
 const testServer = import.meta.env.VITE_BOOKING === 'api'
-export const bookingHref = '/reservation/'
-/** Commande à emporter : comme la réservation, démo ou serveur de test, jamais sur le site publié. */
-export const onlineOrder = onlineBooking
-export const orderHref = '/commander/'
-if (onlineBooking) nav.overlayLinks[nav.overlayLinks.length - 1].href = bookingHref
-if (onlineOrder) nav.overlayLinks.splice(-1, 0, { label: nav.orderLabel, href: orderHref })
 
-/** Action principale partout (hero, barre mobile, footer) : réserver en ligne (démo), sinon appeler dès qu'un numéro existe, sinon l'itinéraire. */
-export const primaryAction = onlineBooking
-  ? { label: nav.reserveLabel, href: bookingHref, external: false }
-  : contact.phone
-  ? { label: nav.reserveLabel, href: `tel:${contact.phone.tel}`, external: false }
-  : { label: nav.visitLabel, href: nav.visitHref, external: true }
+/** Action principale partout (hero, header, barre mobile) : réserver en ligne. */
+export const primaryAction = { label: nav.reserveLabel, href: bookingHref }
 
 export * from './menu'
 export type MenuSection = CarteSection & { /** Photo d'ambiance de la section : colonne collée sur desktop, au-dessus du titre sur mobile. */ photo?: Photo }
@@ -183,7 +168,6 @@ export type InvitationContent = {
   title: string
   /** Titre du bloc « Réserver » (h2 de l'Acte 5 du copywriting). */
   heading: string
-  phoneLabel: string
   todayLabel: string
   navLabel: string
   text: string
@@ -194,7 +178,6 @@ export type InvitationContent = {
   hours: { days: string; slots: string[] }[]
   accessLabel: string
   access: string[]
-  callCta: string
   secondaryCta: { label: string; href: string }
   mapLabel: string
   closing: string
@@ -204,7 +187,6 @@ export const invitation: InvitationContent = {
   eyebrow: 'Nous trouver',
   title: 'Venir',
   heading: 'Poussez la porte du 43 Quai Richelieu',
-  phoneLabel: 'Téléphone',
   todayLabel: "Aujourd'hui",
   navLabel: 'Navigation',
   text: 'À deux pas du Pont de Pierre, face à la Garonne.',
@@ -215,7 +197,6 @@ export const invitation: InvitationContent = {
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A
   access: ['Tram A & C — Porte de Bourgogne', 'Tram C — Place de la Bourse'],
-  callCta: 'Appeler pour réserver',
   secondaryCta: { label: 'Itinéraire Google Maps', href: DIRECTIONS_HREF },
   mapLabel: 'Ouvrir dans Google Maps',
   closing: "L'Hirondelle · Cuisine du Hunan à Bordeaux",

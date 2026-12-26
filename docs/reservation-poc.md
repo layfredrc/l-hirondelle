@@ -1,6 +1,6 @@
 # Réservation en ligne : démo et proposition
 
-Statut (24/12/2026) : **démo**, à montrer aux gérants. Le site publié ne change pas : la réservation y reste par téléphone.
+Statut (24/12/2026) : **démo**, à montrer aux gérants. Depuis le 26/12/2026, le site publié réserve en ligne avec le serveur (`docs/reservation-serveur.md`) ; cette démo sans serveur reste pour le local.
 
 Serveur de test : `docs/reservation-serveur.md`.
 
@@ -8,7 +8,7 @@ Serveur de test : `docs/reservation-serveur.md`.
 
 - `npm run demo`, puis `/` (section Réserver), `/reservation/` et `/gestion/`. Ouvrir les deux dernières dans deux onglets : une réservation faite dans l'un apparaît dans l'autre.
 - `npm run build:demo` : version statique dans `dist-demo/`, à héberger à part.
-- `npm run build` (site publié) n'embarque ni ces pages, ni le stockage, ni les réservations fictives.
+- `npm run build` (site publié) n'embarque ni le stockage de la démo, ni les réservations fictives.
 
 ## Ce que fait la démo
 

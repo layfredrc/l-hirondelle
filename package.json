@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "demo": "vite --mode demo",
-    "dev:api": "VITE_BOOKING=api vite",
     "dev:gestion": "vite gestion",
     "build:gestion": "tsc -b && vite build gestion",
     "build:demo": "tsc -b && vite build --mode demo --outDir dist-demo",
