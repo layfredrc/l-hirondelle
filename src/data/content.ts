@@ -176,6 +176,7 @@ export type InvitationContent = {
   address: { street: string; city: string }
   hoursLabel: string
   hours: { days: string; slots: string[] }[]
+  closureLabel: string
   closuresLabel: string
   accessLabel: string
   access: string[]
@@ -195,6 +196,7 @@ export const invitation: InvitationContent = {
   address: { street: restaurant.street, city: restaurant.city },
   hoursLabel: 'Horaires',
   hours,
+  closureLabel: 'Fermeture exceptionnelle',
   closuresLabel: 'Fermetures exceptionnelles',
   accessLabel: 'Accès',
   // Place de la Bourse est desservie par le tram C, pas le A

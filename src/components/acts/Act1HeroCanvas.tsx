@@ -6,6 +6,7 @@ import { openStatus } from '../../lib/closures'
 
 // à part : les fermetures viennent du serveur, le hero s'affiche sans les attendre
 const LiveStatus = lazy(() => import('../LiveStatus').catch(() => ({ default: () => openStatus([], invitation.hours) })))
+const HeroClosure = lazy(() => import('../HeroClosure').catch(() => ({ default: () => null })))
 
 /** Le vol (5 s, générée par scripts/prepare-intro.mjs) et sa dernière image, visuel fixe du hero. */
 const VIDEO_URL = '/intro/vol.mp4'
@@ -410,6 +411,9 @@ export function Act1HeroCanvas({ playIntro }: { playIntro: boolean }) {
                 </span>
               ))}
             </p>
+            <Suspense>
+              <HeroClosure />
+            </Suspense>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={primaryAction.href}

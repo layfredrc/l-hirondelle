@@ -52,7 +52,7 @@ React, shadcn/ui, TanStack Query. Cinq écrans, un cadre commun (`Shell.tsx`) : 
 
 ## Fermer un jour ou un service
 - **Fermer la journée** (Réservations, à côté de la date) ou l'interrupteur d'un service, aujourd'hui ou un autre jour. « Défaire » ou « Rouvrir la journée » pour revenir en arrière.
-- Le site suit (`src/lib/closures.ts`) : « Fermé aujourd'hui · ouvre demain à 12h00 » sur l'accueil, « Fermetures exceptionnelles » sous les horaires du footer, une ligne sur `/reservation/` et `/commander/`. Ni table ni retrait à ces heures-là, contrôlé aussi par le serveur.
+- Le site suit (`src/lib/closures.ts`) : « Fermé aujourd'hui · ouvre demain à 12h00 » et les deux prochaines fermetures dans le bandeau bleu de l'accueil, « Fermetures exceptionnelles » sous les horaires du footer, une ligne sur `/reservation/` et `/commander/`. Ni table ni retrait à ces heures-là, contrôlé aussi par le serveur.
 - Rien n'est annulé tout seul : `ClosedNotice.tsx` liste les réservations et commandes à prévenir. Pas de rappel « À demain » pour un service fermé.
 - **Click & Collect seul** : l'interrupteur en haut de Commandes, sans toucher à la salle. Il reste fermé jusqu'à ce qu'on le rouvre.
 - La fiche Google n'est pas reliée : la modifier à part. Pour une salle pleine, ne pas fermer : baisser les couverts dans Réglages.
