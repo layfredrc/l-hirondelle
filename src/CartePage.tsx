@@ -10,11 +10,11 @@ const sections = fullMenu.sections.filter((section) => section.items.length > 0)
 const photos = sections.flatMap((section) => (section.photo ? [section.photo] : []))
 
 /** Une rangée : nom en gras et prix sur la même ligne (mobile compris), chinois dessous, puis la description, plus claire. */
-function DishRow({ item }: { item: MenuItem }) {
+function DishRow({ item, as: Name = 'h3' }: { item: MenuItem; as?: 'h3' | 'h4' }) {
   return (
     <li>
       <div className="flex items-baseline justify-between gap-x-5">
-        <h3 className="font-sans text-base leading-[1.4] font-bold uppercase">{item.name}</h3>
+        <Name className="font-sans text-base leading-[1.4] font-bold uppercase">{item.name}</Name>
         <p className={`shrink-0 whitespace-nowrap tabular-nums ${item.price ? 'leading-[1.4] font-bold' : 'text-sm leading-[1.6] text-ink-soft'}`}>
           {item.price ?? fullMenu.priceTbc}
         </p>
@@ -42,6 +42,23 @@ function DishRow({ item }: { item: MenuItem }) {
       )}
     </li>
   )
+}
+
+type Section = (typeof sections)[number]
+
+/** Les lignes d'une section ; boissons et vins, plus nombreux, se suivent par groupe et plus serrés. */
+function SectionItems({ section }: { section: Section }) {
+  const groups = [...new Set(section.items.map((item) => item.group))]
+  return groups.map((group) => (
+    <div key={group ?? section.id} className={group ? 'mt-10 first-of-type:mt-7' : 'mt-7'}>
+      {group && <h3 className="text-xl leading-[1.2] text-cobalt uppercase md:text-2xl">{group}</h3>}
+      <ul className={group ? 'mt-5 space-y-5' : 'space-y-9'}>
+        {section.items.filter((item) => item.group === group).map((item) => (
+          <DishRow key={`${item.name} ${item.price}`} item={item} as={group ? 'h4' : 'h3'} />
+        ))}
+      </ul>
+    </div>
+  ))
 }
 
 /**
@@ -83,11 +100,8 @@ export function CartePage() {
                 <h2 id={`${section.id}-titre`} className="border-b border-ink pb-3 text-[clamp(24px,7.6vw,32px)] leading-[1.15] uppercase md:text-[clamp(28px,2.8vw,44px)]">
                   {section.label}
                 </h2>
-                <ul className="mt-7 space-y-9">
-                  {section.items.map((item) => (
-                    <DishRow key={`${item.name} ${item.price}`} item={item} />
-                  ))}
-                </ul>
+                <SectionItems section={section} />
+                {section.mention && <p className="mt-8 text-sm leading-[1.6] text-ink-soft">{section.mention}</p>}
               </section>
             ))}
           </div>

@@ -2,6 +2,8 @@
 
 Source : les deux cartes envoyées par la patronne le 23/12/2026. Règle : pour un plat commun, garder le **nom de la carte française**, orthographe corrigée.
 
+Carte papier photographiée en salle le 26/12/2026 : mêmes plats et mêmes prix, plus les desserts, les boissons et les vins, ajoutés à `/carte/`. Les six plats « à confirmer » ci-dessous n'ont pas le même prix sur les deux cartes.
+
 ## Plats communs (24)
 
 | Chinois | N° carte française | Nom français | Sur `/carte/` |
@@ -51,7 +53,7 @@ Ce sont les onze plats de la Carte Secrète (accueil). Noms français proposés,
 
 ## Seulement sur la carte française (16)
 
-Noms chinois à demander. Sur `/carte/` : A2 (`辣子鸡`) et E1 (`水煮鱼`), reconnus à leur description.
+Noms chinois à demander. Tous sur `/carte/` depuis le 26/12/2026 ; A2 (`辣子鸡`) et E1 (`水煮鱼`), reconnus à leur description, y ont leur nom chinois.
 
 | N° | Nom français |
 |---|---|

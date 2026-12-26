@@ -5,10 +5,11 @@ import { cents, choice, type OrderSection } from '../lib/order.ts'
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 /**
- * Carte à emporter : celle de /carte/, plats au prix confirmé seulement.
+ * Carte à emporter : celle de /carte/, plats au prix confirmé seulement, sans les sections servies en salle (`dineIn`).
  * TODO(client) : quels plats partent à emporter (plaque chauffante, bar entier vapeur ?), et au même prix ?
  */
 export const takeaway: OrderSection[] = menu.sections
+  .filter((s) => !s.dineIn)
   .map((s) => ({
     id: s.id,
     label: s.label,
