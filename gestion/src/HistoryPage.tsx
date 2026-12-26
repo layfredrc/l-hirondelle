@@ -64,7 +64,7 @@ function PastOrders(props: ListProps) {
   const [ticket, setTicket] = useState<PastOrder | null>(null)
   return (
     <Paged onPage={props.onPage} onClear={props.onClear} page={props.query.page} result={result}>
-      {ticket && <ReceiptDialog meal={{ order: ticket }} onClose={() => setTicket(null)} />}
+      {ticket && <ReceiptDialog order={ticket} onClose={() => setTicket(null)} />}
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

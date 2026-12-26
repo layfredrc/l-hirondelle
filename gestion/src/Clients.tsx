@@ -4,6 +4,7 @@ import { ChevronRightIcon, MailIcon, ReceiptTextIcon, SearchIcon, Trash2Icon } f
 import { receipt, staff, staffClients } from '../../src/data/content'
 import { parisNow } from '../../src/lib/booking'
 import { type Customer, type CustomerQuery, type CustomerSort, readablePhone, SORTS, VISITS } from '../../src/lib/customers'
+import type { PastOrder } from '../../src/lib/history'
 import { importCustomers, loadCustomer, loadCustomers, removeCustomers } from '../../src/lib/historyStore'
 import { fmt } from '../../src/lib/openStatus'
 import { euros } from '../../src/lib/order'
@@ -14,7 +15,8 @@ import { PageHeader } from './PageHeader'
 import { Paged } from './Paged'
 import { shortDate, usePage, useSettled } from './paging'
 import { Phone } from './Phone'
-import { type Meal, ReceiptDialog } from './ReceiptDialog'
+import { type Guest, MealBuilder } from './MealBuilder'
+import { ReceiptDialog } from './ReceiptDialog'
 import { BookingStatus, OrderStatusBadge } from './Status'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -29,13 +31,16 @@ export default function Clients() {
   const [sort, setSort] = useState<CustomerSort>('recent')
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState<Customer | null>(null)
+  const [meal, setMeal] = useState<Guest | null>(null)
   const query: CustomerQuery = { page, q: useSettled(q).trim(), sort }
   const result = usePage('clients', loadCustomers, query)
+  if (meal) return <MealBuilder guest={meal} onClose={() => setMeal(null)} />
   return (
     <>
       <PageHeader title={staffClients.title}>
         <ExportMenu />
         <ImportDialog />
+        <Button onClick={() => setMeal({ name: '' })}><ReceiptTextIcon />{receipt.create}</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-60 grow sm:max-w-sm">
@@ -80,16 +85,16 @@ export default function Clients() {
         </Table>
       </Paged>
       <p className="mt-3 text-sm text-muted-foreground">{staffClients.note}</p>
-      {open && <Sheet c={open} onClose={() => setOpen(null)} />}
+      {open && <Sheet c={open} onClose={() => setOpen(null)} onMeal={(guest) => { setOpen(null); setMeal(guest) }} />}
     </>
   )
 }
 
-type Visit = { id: string; date: string; time: number; title: string; text: string; amount: string | null; badge: ReactNode; meal: Meal | null }
+type Visit = { id: string; date: string; time: number; title: string; text: string; amount: string | null; badge: ReactNode; ticket: (() => void) | null }
 
-function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
+function Sheet({ c, onClose, onMeal }: { c: Customer; onClose: () => void; onMeal: (guest: Guest) => void }) {
   const { data, isError, refetch } = useQuery({ queryKey: ['historique', 'client', c.key], queryFn: () => loadCustomer(c.key) })
-  const [meal, setMeal] = useState<Meal | null>(null)
+  const [order, setOrder] = useState<PastOrder | null>(null)
   const remove = () => {
     void act(() => removeCustomers([c.key]), staffClients.removed, () => importCustomers([{ name: c.name, phone: c.phone, email: c.email, note: c.note }]))
     onClose()
@@ -98,12 +103,12 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
   const visits: Visit[] = [
     ...(data?.orders ?? []).map((o) => ({
       id: o.id, date: o.date, time: o.time, title: staffClients.order(o.number), text: o.lines.map((l) => `${l.qty}× ${l.name}`).join(', '), amount: euros(o.total),
-      badge: <OrderStatusBadge status={o.status} />, meal: o.status === 'cancelled' ? null : { order: o },
+      badge: <OrderStatusBadge status={o.status} />, ticket: o.status === 'cancelled' ? null : () => setOrder(o),
     })),
     ...(data?.reservations ?? []).map((r) => ({
       id: r.id, date: r.date, time: r.time, title: staffClients.table(r.party), text: r.note, amount: null,
       // pas de note pour un repas qui n'a pas eu lieu
-      badge: <BookingStatus status={r.status} />, meal: (r.status === 'seated' || r.status === 'confirmed') && r.date <= today ? { reservation: r } : null,
+      badge: <BookingStatus status={r.status} />, ticket: (r.status === 'seated' || r.status === 'confirmed') && r.date <= today ? () => onMeal({ name: r.name, date: r.date, party: r.party }) : null,
     })),
   ].sort((a, b) => b.date.localeCompare(a.date) || b.time - a.time)
   const facts = [
@@ -128,7 +133,10 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
           {facts.map((f) => <div key={f.label} className="grid content-between gap-0.5 p-2.5 sm:p-3"><dt className="text-xs text-muted-foreground sm:text-sm">{f.label}</dt><dd className="font-semibold tabular-nums sm:text-lg">{f.value}</dd></div>)}
         </dl>
         <section aria-labelledby="visits" className="min-w-0">
-          <h3 id="visits" className="font-semibold">{staffClients.visits}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="visits" className="font-semibold">{staffClients.visits}</h3>
+            <Button variant="outline" size="sm" onClick={() => onMeal({ name: c.name })}><ReceiptTextIcon />{receipt.create}</Button>
+          </div>
           {isError && !data ? (
             <div role="alert" className="grid justify-items-start gap-3 py-4"><p>{staff.offline}</p><Button variant="outline" onClick={() => void refetch()}>{staff.retry}</Button></div>
           ) : !data ? (
@@ -143,7 +151,7 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">{v.title}{v.amount && <span className="font-medium tabular-nums">{v.amount}</span>}{v.badge}</p>
                     {v.text && <p className="break-words text-muted-foreground">{v.text}</p>}
                   </div>
-                  {v.meal && <Button variant="outline" size="sm" aria-label={`${receipt.action} : ${v.title}, ${shortDate(v.date)}`} onClick={() => setMeal(v.meal)}><ReceiptTextIcon /><span className="max-sm:sr-only">{receipt.action}</span></Button>}
+                  {v.ticket && <Button variant="outline" size="sm" aria-label={`${receipt.action} : ${v.title}, ${shortDate(v.date)}`} onClick={v.ticket}><ReceiptTextIcon /><span className="max-sm:sr-only">{receipt.action}</span></Button>}
                 </li>
               ))}
             </ul>
@@ -151,7 +159,7 @@ function Sheet({ c, onClose }: { c: Customer; onClose: () => void }) {
           {data && Math.max(data.orders.length, data.reservations.length) === VISITS && <p className="border-t pt-3 text-sm text-muted-foreground">{staffClients.recentOnly}</p>}
         </section>
         {c.imported && <Button variant="ghost" size="sm" className="w-fit text-destructive" onClick={remove}><Trash2Icon />{staffClients.remove}</Button>}
-        {meal && <ReceiptDialog meal={meal} onClose={() => setMeal(null)} />}
+        {order && <ReceiptDialog order={order} onClose={() => setOrder(null)} />}
       </DialogContent>
     </Dialog>
   )

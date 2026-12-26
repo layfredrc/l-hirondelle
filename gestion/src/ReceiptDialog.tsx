@@ -1,38 +1,23 @@
-import { type FormEvent, type ReactNode, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { type FormEvent, useState } from 'react'
 import { PrinterIcon } from 'lucide-react'
-import { receipt, staffHome } from '../../src/data/content'
-import { TEST } from '../../src/data/emails'
-import { restaurant } from '../../src/data/hours'
-import { formatDate } from '../../src/lib/booking'
-import { amount } from '../../src/lib/customers'
-import type { PastOrder, PastReservation } from '../../src/lib/history'
-import { fmt } from '../../src/lib/openStatus'
-import { euros } from '../../src/lib/order'
+import { receipt } from '../../src/data/content'
+import type { PastOrder } from '../../src/lib/history'
+import { Dishes, MealNote, PrintArea } from './Slips'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from './ui/dialog'
 import { Input, Label } from './ui/input'
 import { Segmented } from './ui/segmented'
+import { KINDS, type Kind } from './receiptKinds'
 
-/** Une commande (plats et total connus) ou un repas en salle (la base n'en connaît que les couverts). */
-export type Meal = { order: PastOrder; reservation?: undefined } | { reservation: PastReservation; order?: undefined }
-type Kind = keyof typeof receipt.kinds
-const KINDS = Object.keys(receipt.kinds) as Kind[]
-
-/** Ticket remis au client : détail des plats, note de repas, ou les deux. Imprimé par le navigateur, sur n'importe quelle imprimante de l'appareil. */
-export function ReceiptDialog({ meal, onClose }: { meal: Meal; onClose: () => void }) {
-  const { order, reservation } = meal
-  const visit = order ?? reservation
-  const [chosen, setKind] = useState<Kind>('dishes')
-  const [name, setName] = useState(visit.name)
-  const [count, setCount] = useState(String(reservation?.party ?? 1))
-  const [typed, setTyped] = useState('')
-  const kind: Kind = order ? chosen : 'meal'
-  const total = order ? order.total : amount(typed)
+/** Ticket d'une commande : détail des plats, note de repas, ou les deux. Imprimé par le navigateur, sur n'importe quelle imprimante de l'appareil. Sans commande : MealBuilder.tsx. */
+export function ReceiptDialog({ order, onClose }: { order: PastOrder; onClose: () => void }) {
+  const [kind, setKind] = useState<Kind>('dishes')
+  const [name, setName] = useState(order.name)
+  const [count, setCount] = useState('1')
   const slips = (
     <>
-      {order && kind !== 'meal' && <Dishes o={order} />}
-      {kind !== 'dishes' && <MealNote visit={visit} takeaway={!!order} number={order?.number ?? 0} name={name} count={count} total={total} />}
+      {kind !== 'meal' && <Dishes title={receipt.dishesTitle} number={order.number} date={order.date} time={order.time} name={order.name} lines={order.lines} total={order.total} />}
+      {kind !== 'dishes' && <MealNote date={order.date} place={receipt.takeaway} number={order.number} name={name} count={count} total={order.total} />}
     </>
   )
   const print = (e: FormEvent) => {
@@ -44,74 +29,21 @@ export function ReceiptDialog({ meal, onClose }: { meal: Meal; onClose: () => vo
       <DialogContent className="grid-cols-[minmax(0,1fr)]">
         <div className="grid gap-2">
           <DialogTitle>{receipt.action}</DialogTitle>
-          <DialogDescription>{order ? receipt.text : receipt.noDishes}</DialogDescription>
+          <DialogDescription>{receipt.text}</DialogDescription>
         </div>
         <form onSubmit={print} className="grid gap-5">
-          {order && <div className="w-fit max-w-full"><Segmented label={receipt.kind} value={kind} onChange={setKind} options={KINDS.map((value) => ({ value, text: receipt.kinds[value] }))} /></div>}
+          <div className="w-fit max-w-full"><Segmented label={receipt.kind} value={kind} onChange={setKind} options={KINDS} /></div>
           {kind !== 'dishes' && (
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 grid gap-2"><Label htmlFor="r-name">{receipt.name}</Label><Input id="r-name" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></div>
               <div className="grid content-start gap-2"><Label htmlFor="r-count">{receipt.meals}</Label><Input id="r-count" type="number" required min={1} max={99} value={count} onChange={(e) => setCount(e.target.value)} /></div>
-              {reservation && <div className="grid content-start gap-2"><Label htmlFor="r-amount">{receipt.amount}</Label><Input id="r-amount" inputMode="decimal" autoComplete="off" required value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="r-hint" /><p id="r-hint" className="text-xs text-muted-foreground">{receipt.amountHint}</p></div>}
             </div>
           )}
           <section aria-label={receipt.preview} className="grid justify-items-center gap-4 rounded-lg bg-muted p-4">{slips}</section>
-          <DialogFooter className="sticky -bottom-6 -mx-6 -mb-6 border-t bg-card px-6 py-4"><Button type="submit" disabled={kind !== 'dishes' && total === null}><PrinterIcon />{receipt.print}</Button></DialogFooter>
+          <DialogFooter className="sticky -bottom-6 -mx-6 -mb-6 border-t bg-card px-6 py-4"><Button type="submit"><PrinterIcon />{receipt.print}</Button></DialogFooter>
         </form>
-        {createPortal(<div id="impression">{slips}</div>, document.body)}
+        <PrintArea>{slips}</PrintArea>
       </DialogContent>
     </Dialog>
-  )
-}
-
-/** Largeur utile d'un rouleau de 80 mm ; noir sur blanc, sans aplat (gestion.css pour l'impression). */
-function Slip({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <article className="ticket-client w-full max-w-[72mm] bg-white p-4 text-[13px] leading-snug text-black">
-      <header className="grid gap-0.5 text-center">
-        {(TEST || import.meta.env.VITE_BOOKING !== 'api') && <p className="font-semibold">{receipt.test}</p>}
-        <p className="text-lg font-semibold">{staffHome.brand}</p>
-        <p>{restaurant.street}, {restaurant.city}</p>
-        <p>{restaurant.phone.display}</p>
-      </header>
-      <h3 className="mt-3 border-y border-black py-1.5 text-center text-base font-semibold">{title}</h3>
-      {children}
-      <p className="mt-3 text-center text-xs">{receipt.legal}</p>
-    </article>
-  )
-}
-const Line = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex justify-between gap-3"><dt>{label}</dt><dd className="min-w-0 text-right break-words">{children}</dd></div>
-const Total = ({ total }: { total: number | null }) => <p className="mt-2 flex justify-between gap-3 border-t border-black pt-2 text-base font-semibold"><span>{receipt.total}</span><span className="tabular-nums">{total === null ? '–' : euros(total)}</span></p>
-const fullDate = (date: string) => formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' })
-
-function Dishes({ o }: { o: PastOrder }) {
-  return (
-    <Slip title={receipt.dishesTitle}>
-      <p className="mt-2">{o.number > 0 && <span className="block">{receipt.number(o.number)}</span>}<span className="block">{fullDate(o.date)}, {fmt(o.time)}</span><span className="block break-words">{o.name}</span></p>
-      <ul className="mt-2 grid gap-1.5 border-t border-black pt-2">
-        {o.lines.map((l, i) => (
-          <li key={i} className="grid grid-cols-[1.5rem_1fr_auto] gap-1.5">
-            <span className="tabular-nums">{l.qty}×</span>
-            <span className="min-w-0 break-words">{l.name}{l.cn && <span lang="zh-Hans" className="block">{l.cn}</span>}{l.choices.map((c) => <span key={c} className="block text-xs">{c}</span>)}{l.note && <span className="block text-xs">{l.note}</span>}</span>
-            <span className="tabular-nums">{euros(l.unit * l.qty)}</span>
-          </li>
-        ))}
-      </ul>
-      <Total total={o.total} />
-    </Slip>
-  )
-}
-
-function MealNote({ visit, takeaway, number, name, count, total }: { visit: { date: string }; takeaway: boolean; number: number; name: string; count: string; total: number | null }) {
-  return (
-    <Slip title={receipt.mealTitle}>
-      <dl className="mt-2 grid gap-1">
-        <Line label="Date">{fullDate(visit.date)}</Line>
-        {number > 0 && <Line label="Commande">n° {number}</Line>}
-        {name.trim() && <Line label={receipt.name}>{name}</Line>}
-        <Line label={takeaway ? receipt.takeaway : receipt.dineIn}>{count || '–'} repas</Line>
-      </dl>
-      <Total total={total} />
-    </Slip>
   )
 }

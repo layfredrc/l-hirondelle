@@ -32,8 +32,10 @@ React, shadcn/ui, TanStack Query. Cinq écrans, un cadre commun (`Shell.tsx`) : 
 - Ces fichiers contiennent des données personnelles : n'importer que des clients informés, et ne rien leur envoyer sans leur accord.
 
 ## Le ticket client
-- `ReceiptDialog.tsx`, ouvert depuis une fiche, une commande (menu du ticket, « Terminées ») ou l'historique : **plats**, **note de repas**, ou **les deux** (deux feuilles).
-- Repas en salle : les plats et l'addition ne sont pas dans la base. Seule la note est possible, et la maison recopie le montant de la caisse ; il n'est pas enregistré.
+- Contenu au choix : **plats**, **note de repas**, ou **les deux** (deux feuilles). Rien n'est enregistré.
+- **Commande** : `ReceiptDialog.tsx`, ouvert depuis la fiche du client, la commande (menu du ticket, « Terminées ») ou l'historique. Plats et total connus.
+- **Nouvelle fiche repas** : `MealBuilder.tsx`, une page entière ouverte depuis « Clients », la fiche d'un client ou une de ses réservations. Client cherché dans le répertoire (`ClientPicker.tsx`) ou nom tapé à la main ; un nom tapé ne crée pas de client.
+- Les plats s'y ajoutent en touchant des tuiles (`mealCard.ts` : carte, puis Carte Secrète), ou « Autre chose » pour une boisson ou un plat du jour. Le prix de la carte est proposé et se corrige (supplément d'un menu) ; sans prix confirmé, la maison le saisit. Le total est leur somme. Pour la note seule, elle recopie le montant de la caisse.
 - Imprimé par le navigateur, sur l'imprimante de l'appareil (rouleau de 80 mm ou A4). L'imprimante de cuisine (`impression.md`) n'est pas utilisée.
 - Ni SIRET ni TVA tant que la maison ne les a pas donnés : le ticket dit qu'il ne remplace pas celui de la caisse. « ESSAI » disparaît avec `TEST` (`src/data/emails.ts`).
 

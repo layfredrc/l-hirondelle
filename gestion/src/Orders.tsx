@@ -177,7 +177,7 @@ export default function Orders() {
         <SoldOutDialog soldOut={state.soldOut} />
         <OrderSettingsDialog settings={state.settings} />
       </PageHeader>
-      {ticket && <ReceiptDialog meal={{ order: ticket }} onClose={() => setTicket(null)} />}
+      {ticket && <ReceiptDialog order={ticket} onClose={() => setTicket(null)} />}
       <div className="grid gap-8">
         <OrderDrag orders={state.orders} onMove={move}>
           <div className="grid gap-6 md:grid-cols-3">
